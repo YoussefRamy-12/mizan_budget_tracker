@@ -1,0 +1,471 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../categories/presentation/providers/category_providers.dart';
+import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../data/services/file_handler.dart';
+import '../../domain/entities/backup_data.dart';
+import '../providers/backup_providers.dart';
+
+class BackupDialog extends ConsumerStatefulWidget {
+  const BackupDialog({super.key});
+
+  static Future<void> show(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => const BackupDialog(),
+    );
+  }
+
+  @override
+  ConsumerState<BackupDialog> createState() => _BackupDialogState();
+}
+
+class _BackupDialogState extends ConsumerState<BackupDialog>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+  final _pasteCtrl = TextEditingController();
+
+  BackupData? _previewData;
+  String? _errorMessage;
+  bool _isProcessing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _pasteCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleExportDownload() async {
+    setState(() => _isProcessing = true);
+    try {
+      await ref.read(backupServiceProvider).downloadBackupFile();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Backup file download started'),
+            backgroundColor: AppColors.mint,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _errorMessage = 'Failed to download backup: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  Future<void> _handleExportCopy() async {
+    setState(() => _isProcessing = true);
+    try {
+      final json = await ref.read(backupServiceProvider).exportBackupJson();
+      await Clipboard.setData(ClipboardData(text: json));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Backup JSON copied to clipboard'),
+            backgroundColor: AppColors.mint,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _errorMessage = 'Failed to copy backup: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  Future<void> _handlePickFile() async {
+    setState(() {
+      _errorMessage = null;
+      _previewData = null;
+      _isProcessing = true;
+    });
+
+    try {
+      final content = await FileHandler.pickJsonFile();
+      if (content == null || content.trim().isEmpty) {
+        setState(() => _isProcessing = false);
+        return;
+      }
+
+      final parsed =
+          ref.read(backupServiceProvider).validateBackupString(content);
+      setState(() {
+        _previewData = parsed;
+        _isProcessing = false;
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage = e.toString();
+        _isProcessing = false;
+      });
+    }
+  }
+
+  void _handleValidatePasted() {
+    setState(() {
+      _errorMessage = null;
+      _previewData = null;
+    });
+
+    try {
+      final parsed =
+          ref.read(backupServiceProvider).validateBackupString(_pasteCtrl.text);
+      setState(() => _previewData = parsed);
+    } catch (e) {
+      setState(() => _errorMessage = e.toString());
+    }
+  }
+
+  Future<void> _handleConfirmRestore() async {
+    if (_previewData == null) return;
+
+    setState(() => _isProcessing = true);
+    try {
+      final service = ref.read(backupServiceProvider);
+      await service.restoreBackup(_previewData!);
+
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Backup restored successfully: ${_previewData!.categories.length} categories and ${_previewData!.transactions.length} transactions loaded.',
+            ),
+            backgroundColor: AppColors.mint,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+          _errorMessage = 'Failed to restore backup: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final categories =
+        ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
+    final transactions =
+        ref.watch(transactionListNotifierProvider).valueOrNull ?? [];
+
+    return AlertDialog(
+      title: const Row(
+        children: [
+          Icon(Icons.backup_outlined, color: AppColors.violet),
+          SizedBox(width: 10),
+          Text('Data Backup & Restore'),
+        ],
+      ),
+      content: SizedBox(
+        width: 520,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TabBar(
+              controller: _tabController,
+              labelColor: AppColors.violet,
+              indicatorColor: AppColors.violet,
+              tabs: const [
+                Tab(text: 'Export Backup'),
+                Tab(text: 'Restore Backup'),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (_errorMessage != null) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.coral.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: AppColors.coral.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline,
+                        color: AppColors.coral, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: const TextStyle(
+                          color: AppColors.coral,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            SizedBox(
+              height: 320,
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  // Export Tab
+                  SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Export all transactions, categories, and budgets stored on this device into a standardized JSON backup file.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.white.withValues(alpha: 0.05)
+                                    : Colors.black.withValues(alpha: 0.03),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outline
+                                  .withValues(alpha: 0.15),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Current Local Data',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text('• Categories: ${categories.length}'),
+                              Text('• Transactions: ${transactions.length}'),
+                              const Text('• Format: Mizan Backup v1 (JSON)'),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: _isProcessing
+                                    ? null
+                                    : _handleExportDownload,
+                                icon: const Icon(Icons.download_rounded),
+                                label: const Text('Download .json file'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppColors.violet,
+                                  foregroundColor: Colors.white,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            OutlinedButton.icon(
+                              onPressed:
+                                  _isProcessing ? null : _handleExportCopy,
+                              icon: const Icon(Icons.copy_rounded, size: 18),
+                              label: const Text('Copy JSON'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Restore Tab
+                  SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_previewData == null) ...[
+                          Text(
+                            'Restore your financial data from a previously exported Mizan JSON backup file.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          FilledButton.tonalIcon(
+                            onPressed: _isProcessing ? null : _handlePickFile,
+                            icon: const Icon(Icons.file_open_outlined),
+                            label: const Text('Choose backup file (.json)'),
+                          ),
+                          const SizedBox(height: 14),
+                          const Text(
+                            'Or paste backup JSON content directly:',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: _pasteCtrl,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              hintText: 'Paste {"version": 1, ...} here',
+                              contentPadding: EdgeInsets.all(10),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: OutlinedButton(
+                              onPressed:
+                                  _isProcessing ? null : _handleValidatePasted,
+                              child: const Text('Validate & Preview'),
+                            ),
+                          ),
+                        ] else ...[
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppColors.mint.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.mint.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Row(
+                                  children: [
+                                    Icon(Icons.check_circle_outline,
+                                        color: AppColors.mint, size: 20),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Valid Backup Verified',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.mint,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  '• Exported: ${DateFormat('d MMM yyyy, HH:mm').format(_previewData!.exportedAt)}',
+                                ),
+                                Text(
+                                  '• Categories to restore: ${_previewData!.categories.length}',
+                                ),
+                                Text(
+                                  '• Transactions to restore: ${_previewData!.transactions.length}',
+                                ),
+                                Text(
+                                  '• Backup Format: ${_previewData!.app} v${_previewData!.version}',
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.coral.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Row(
+                              children: [
+                                Icon(Icons.warning_amber_rounded,
+                                    color: AppColors.coral, size: 18),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Warning: Restoring will overwrite existing records with this backup.',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.coral,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              OutlinedButton(
+                                onPressed: () {
+                                  setState(() => _previewData = null);
+                                },
+                                child: const Text('Back'),
+                              ),
+                              const Spacer(),
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppColors.coral,
+                                  foregroundColor: Colors.white,
+                                ),
+                                onPressed: _isProcessing
+                                    ? null
+                                    : _handleConfirmRestore,
+                                child: _isProcessing
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text('Confirm Restore'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isProcessing ? null : () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Mizan Budget Tracker",
+  "short_name": "Mizan",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#101322",
+  "theme_color": "#7967F8",
+  "description": "A personal budget tracker"
+}
