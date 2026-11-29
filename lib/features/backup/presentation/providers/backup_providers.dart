@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../shared/data/data_sources/budget_storage_data_source.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
@@ -13,11 +15,19 @@ final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(storage, ref);
 });
 
+final restoreSnapshotExistsProvider = FutureProvider<bool>((ref) {
+  return ref.read(backupServiceProvider).hasRestoreSnapshot();
+});
+
 class BackupService {
   BackupService(this._storage, this._ref);
 
+  static const String restoreSnapshotKey = 'mizan_pre_restore_snapshot';
+
   final BudgetStorageDataSource _storage;
   final Ref _ref;
+
+  SharedPreferences get _preferences => _ref.read(sharedPreferencesProvider);
 
   Future<BackupData> getCurrentBackupData() async {
     final state = await _storage.loadState();
@@ -49,16 +59,86 @@ class BackupService {
     return BackupParser.parseAndValidate(jsonContent);
   }
 
+  Future<bool> hasRestoreSnapshot() async {
+    await _preferences.reload();
+    return _preferences.getString(restoreSnapshotKey) != null;
+  }
+
   Future<void> restoreBackup(BackupData backup) async {
+    // Read the latest persisted state, not potentially stale provider state.
+    final previousState = await _storage.loadState();
+    final snapshotJson = BackupParser.serializeBackup(
+      categories: previousState.categories,
+      transactions: previousState.transactions,
+    );
+
+    await _preferences.reload();
+    final snapshotSaved = await _preferences.setString(
+      restoreSnapshotKey,
+      snapshotJson,
+    );
+    if (!snapshotSaved) {
+      throw const StorageFailure(
+        'Could not save a recovery snapshot. No data was changed.',
+      );
+    }
+
     final newState = BudgetStoredState(
       categories: backup.categories,
       transactions: backup.transactions,
     );
-    await _storage.saveState(newState);
 
-    // Invalidate state providers to trigger reactive reload across entire app
+    try {
+      await _storage.saveState(newState);
+    } catch (restoreError) {
+      try {
+        await _storage.saveState(previousState);
+        _invalidateDataProviders();
+      } catch (rollbackError) {
+        throw StorageFailure(
+          'Restore failed and automatic recovery could not be completed. '
+          'Your pre-restore snapshot is still available. '
+          'Restore error: $restoreError. Rollback error: $rollbackError',
+        );
+      }
+      throw StorageFailure(
+        'Restore failed. Your previous data was restored automatically. '
+        'Details: $restoreError',
+      );
+    }
+
+    _invalidateDataProviders();
+    _ref.invalidate(restoreSnapshotExistsProvider);
+  }
+
+  Future<void> undoLastRestore() async {
+    await _preferences.reload();
+    final snapshotJson = _preferences.getString(restoreSnapshotKey);
+    if (snapshotJson == null) {
+      throw const StorageFailure('There is no restore to undo.');
+    }
+
+    final snapshot = BackupParser.parseAndValidate(snapshotJson);
+    final previousState = BudgetStoredState(
+      categories: snapshot.categories,
+      transactions: snapshot.transactions,
+    );
+
+    // Keep the snapshot until the restored state is fully persisted.
+    await _storage.saveState(previousState);
+    final removed = await _preferences.remove(restoreSnapshotKey);
+    if (!removed) {
+      throw const StorageFailure(
+        'Your previous data was restored, but the recovery snapshot could not be cleared.',
+      );
+    }
+
+    _invalidateDataProviders();
+    _ref.invalidate(restoreSnapshotExistsProvider);
+  }
+
+  void _invalidateDataProviders() {
     _ref.invalidate(categoryListNotifierProvider);
     _ref.invalidate(transactionListNotifierProvider);
   }
 }
-
