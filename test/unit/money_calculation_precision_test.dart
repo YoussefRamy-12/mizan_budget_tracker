@@ -25,5 +25,9 @@ void main() {
       type: TxType.expense, date: DateTime(2026, 10, 1)));
     expect(AnalyticsCalculator.calculateExpensesByCategoryMinorUnits(transactions)['food'], 1000);
     expect(AnalyticsCalculator.calculateExpensesByCategory(transactions)['food'], 10.0);
+    expect(AnalyticsCalculator.calculateDailyAverageMinorUnits(101, 2), 51);
+    expect(AnalyticsCalculator.calculateProjectedSpendMinorUnits(101, 2, 30), 1515);
+    expect(AnalyticsCalculator.calculateNetCashFlowMinorUnits(1000, 250), 750);
+    expect(AnalyticsCalculator.calculateSavingsRateMinorUnits(1000, 250), 75.0);
   });
 }
