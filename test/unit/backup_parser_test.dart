@@ -215,6 +215,120 @@ void main() {
         )),
       );
     });
+
+    test('rejects duplicate category IDs', () {
+      final payload = jsonEncode({
+        'version': 1,
+        'app': 'mizan',
+        'data': {
+          'categories': [testCategory.toJson(), testCategory.toJson()],
+          'transactions': [],
+        },
+      });
+
+      expect(
+        () => BackupParser.parseAndValidate(payload),
+        throwsA(isA<ValidationFailure>().having(
+          (e) => e.message,
+          'message',
+          contains('Duplicate category ID "cat_groceries"'),
+        )),
+      );
+    });
+
+    test('rejects duplicate transaction IDs', () {
+      final payload = jsonEncode({
+        'version': 1,
+        'app': 'mizan',
+        'data': {
+          'categories': [testCategory.toJson()],
+          'transactions': [testTx.toJson(), testTx.toJson()],
+        },
+      });
+
+      expect(
+        () => BackupParser.parseAndValidate(payload),
+        throwsA(isA<ValidationFailure>().having(
+          (e) => e.message,
+          'message',
+          contains('Duplicate transaction ID "tx_coffee"'),
+        )),
+      );
+    });
+
+    test('rejects expense transactions with unknown category IDs', () {
+      final orphanedTransaction = testTx.copyWith(
+        categoryId: 'category_that_does_not_exist',
+      );
+      final payload = jsonEncode({
+        'version': 1,
+        'app': 'mizan',
+        'data': {
+          'categories': [testCategory.toJson()],
+          'transactions': [orphanedTransaction.toJson()],
+        },
+      });
+
+      expect(
+        () => BackupParser.parseAndValidate(payload),
+        throwsA(isA<ValidationFailure>().having(
+          (e) => e.message,
+          'message',
+          contains('references unknown category'),
+        )),
+      );
+    });
+
+    test('accepts income transactions using the reserved income category', () {
+      final income = MoneyTransaction(
+        id: 'tx_salary',
+        title: 'Salary',
+        categoryId: 'income',
+        amount: 10000,
+        type: TxType.income,
+        date: DateTime(2026, 10, 1),
+      );
+      final payload = jsonEncode({
+        'version': 1,
+        'app': 'mizan',
+        'data': {
+          'categories': [testCategory.toJson()],
+          'transactions': [income.toJson()],
+        },
+      });
+
+      final backup = BackupParser.parseAndValidate(payload);
+      expect(backup.transactions.single.id, 'tx_salary');
+      expect(backup.transactions.single.categoryId, 'income');
+      expect(backup.transactions.single.type, TxType.income);
+    });
+
+    test('rejects income transactions that do not use the reserved category', () {
+      final invalidIncome = MoneyTransaction(
+        id: 'tx_salary',
+        title: 'Salary',
+        categoryId: 'cat_groceries',
+        amount: 10000,
+        type: TxType.income,
+        date: DateTime(2026, 10, 1),
+      );
+      final payload = jsonEncode({
+        'version': 1,
+        'app': 'mizan',
+        'data': {
+          'categories': [testCategory.toJson()],
+          'transactions': [invalidIncome.toJson()],
+        },
+      });
+
+      expect(
+        () => BackupParser.parseAndValidate(payload),
+        throwsA(isA<ValidationFailure>().having(
+          (e) => e.message,
+          'message',
+          contains('must use the "income" category'),
+        )),
+      );
+    });
   });
 }
-
