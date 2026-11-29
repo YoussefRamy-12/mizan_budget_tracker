@@ -118,7 +118,10 @@ class BackupService {
       throw const StorageFailure('There is no restore to undo.');
     }
 
-    final snapshot = BackupParser.parseAndValidate(snapshotJson);
+    final snapshot = BackupParser.parseAndValidate(
+      snapshotJson,
+      enforceImportLimits: false,
+    );
     final previousState = BudgetStoredState(
       categories: snapshot.categories,
       transactions: snapshot.transactions,
