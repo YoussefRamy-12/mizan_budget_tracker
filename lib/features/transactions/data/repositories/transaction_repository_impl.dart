@@ -9,13 +9,13 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
   @override
   Future<List<MoneyTransaction>> getTransactions() async {
-    // loadState reloads SharedPreferences immediately before this read-modify-write.
     final state = await _storageDataSource.loadState();
     return state.transactions;
   }
 
   @override
   Future<void> addTransaction(MoneyTransaction transaction) async {
+    // Always reload the backing store before reading and merging state.
     final state = await _storageDataSource.loadState();
     final updatedTransactions = [transaction, ...state.transactions];
     await _storageDataSource.saveState(
@@ -25,6 +25,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
   @override
   Future<void> updateTransaction(MoneyTransaction transaction) async {
+    // Always reload the backing store before reading and merging state.
     final state = await _storageDataSource.loadState();
     final updatedTransactions = state.transactions.map((t) {
       return t.id == transaction.id ? transaction : t;
@@ -36,6 +37,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
   @override
   Future<void> deleteTransaction(String id) async {
+    // Always reload the backing store before reading and merging state.
     final state = await _storageDataSource.loadState();
     final updatedTransactions =
         state.transactions.where((t) => t.id != id).toList();
