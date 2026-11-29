@@ -94,7 +94,9 @@ class BackupService {
       try {
         await _storage.saveState(previousState);
         _invalidateDataProviders();
+        _ref.invalidate(restoreSnapshotExistsProvider);
       } catch (rollbackError) {
+        _ref.invalidate(restoreSnapshotExistsProvider);
         throw StorageFailure(
           'Restore failed and automatic recovery could not be completed. '
           'Your pre-restore snapshot is still available. '
