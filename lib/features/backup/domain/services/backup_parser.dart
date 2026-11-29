@@ -7,6 +7,7 @@ import '../entities/backup_data.dart';
 abstract final class BackupParser {
   static const int currentVersion = 1;
   static const String appIdentifier = 'mizan';
+  static const String incomeCategoryId = 'income';
 
   static BackupData parseAndValidate(String jsonString) {
     if (jsonString.trim().isEmpty) {
@@ -48,34 +49,41 @@ abstract final class BackupParser {
       app = appVal;
 
       final exp = map['exportedAt'] as String?;
-      exportedAt = (exp != null ? DateTime.tryParse(exp) : null) ?? DateTime.now();
+      exportedAt =
+          (exp != null ? DateTime.tryParse(exp) : null) ?? DateTime.now();
 
       final data = map['data'];
       if (data is! Map) {
-        throw const ValidationFailure('Backup "data" section must be a JSON object');
+        throw const ValidationFailure(
+            'Backup "data" section must be a JSON object');
       }
       final dataMap = Map<String, dynamic>.from(data);
 
       if (dataMap['categories'] is! List) {
-        throw const ValidationFailure('Backup data is missing a valid "categories" list');
+        throw const ValidationFailure(
+            'Backup data is missing a valid "categories" list');
       }
       if (dataMap['transactions'] is! List) {
-        throw const ValidationFailure('Backup data is missing a valid "transactions" list');
+        throw const ValidationFailure(
+            'Backup data is missing a valid "transactions" list');
       }
 
       rawCategories = dataMap['categories'] as List;
       rawTransactions = dataMap['transactions'] as List;
-    } else if (map.containsKey('categories') && map.containsKey('transactions')) {
-      // Legacy unversioned storage payload
+    } else if (map.containsKey('categories') &&
+        map.containsKey('transactions')) {
+      // Legacy unversioned storage payload.
       version = 1;
       app = appIdentifier;
       exportedAt = DateTime.now();
 
       if (map['categories'] is! List) {
-        throw const ValidationFailure('Backup data is missing a valid "categories" list');
+        throw const ValidationFailure(
+            'Backup data is missing a valid "categories" list');
       }
       if (map['transactions'] is! List) {
-        throw const ValidationFailure('Backup data is missing a valid "transactions" list');
+        throw const ValidationFailure(
+            'Backup data is missing a valid "transactions" list');
       }
 
       rawCategories = map['categories'] as List;
@@ -86,6 +94,7 @@ abstract final class BackupParser {
     }
 
     final categories = <BudgetCategory>[];
+    final categoryIds = <String>{};
     for (int i = 0; i < rawCategories.length; i++) {
       final item = rawCategories[i];
       if (item is! Map) {
@@ -94,15 +103,22 @@ abstract final class BackupParser {
       final catMap = Map<String, dynamic>.from(item);
       final id = catMap['id'];
       if (id is! String || id.trim().isEmpty) {
-        throw ValidationFailure('Category at index $i is missing a valid non-empty "id"');
+        throw ValidationFailure(
+            'Category at index $i is missing a valid non-empty "id"');
       }
+      if (!categoryIds.add(id)) {
+        throw ValidationFailure('Duplicate category ID "$id" in backup');
+      }
+
       final name = catMap['name'];
       if (name is! String || name.trim().isEmpty) {
-        throw ValidationFailure('Category "$id" is missing a valid non-empty "name"');
+        throw ValidationFailure(
+            'Category "$id" is missing a valid non-empty "name"');
       }
       final limit = catMap['monthlyLimit'];
       if (limit != null && limit is! num) {
-        throw ValidationFailure('Category "$id" has an invalid "monthlyLimit" (must be numeric)');
+        throw ValidationFailure(
+            'Category "$id" has an invalid "monthlyLimit" (must be numeric)');
       }
       if (limit is num && limit < 0) {
         throw ValidationFailure('Category "$id" has a negative "monthlyLimit"');
@@ -112,19 +128,27 @@ abstract final class BackupParser {
     }
 
     final transactions = <MoneyTransaction>[];
+    final transactionIds = <String>{};
     for (int i = 0; i < rawTransactions.length; i++) {
       final item = rawTransactions[i];
       if (item is! Map) {
-        throw ValidationFailure('Transaction at index $i is not a valid object');
+        throw ValidationFailure(
+            'Transaction at index $i is not a valid object');
       }
       final txMap = Map<String, dynamic>.from(item);
       final id = txMap['id'];
       if (id is! String || id.trim().isEmpty) {
-        throw ValidationFailure('Transaction at index $i is missing a valid non-empty "id"');
+        throw ValidationFailure(
+            'Transaction at index $i is missing a valid non-empty "id"');
       }
+      if (!transactionIds.add(id)) {
+        throw ValidationFailure('Duplicate transaction ID "$id" in backup');
+      }
+
       final amount = txMap['amount'];
       if (amount is! num || amount <= 0) {
-        throw ValidationFailure('Transaction "$id" has an invalid amount (must be a positive number)');
+        throw ValidationFailure(
+            'Transaction "$id" has an invalid amount (must be a positive number)');
       }
       final type = txMap['type'];
       if (type != 'expense' && type != 'income') {
@@ -132,7 +156,22 @@ abstract final class BackupParser {
       }
       final dateStr = txMap['date'];
       if (dateStr is! String || DateTime.tryParse(dateStr) == null) {
-        throw ValidationFailure('Transaction "$id" has an invalid or unparseable date: "$dateStr"');
+        throw ValidationFailure(
+            'Transaction "$id" has an invalid or unparseable date: "$dateStr"');
+      }
+
+      final categoryId = txMap['categoryId'];
+      if (categoryId is! String || categoryId.trim().isEmpty) {
+        throw ValidationFailure(
+            'Transaction "$id" is missing a valid non-empty "categoryId"');
+      }
+      if (type == 'expense' && !categoryIds.contains(categoryId)) {
+        throw ValidationFailure(
+            'Expense transaction "$id" references unknown category "$categoryId"');
+      }
+      if (type == 'income' && categoryId != incomeCategoryId) {
+        throw ValidationFailure(
+            'Income transaction "$id" must use the "$incomeCategoryId" category');
       }
 
       transactions.add(MoneyTransaction.fromJson(txMap));
@@ -162,4 +201,3 @@ abstract final class BackupParser {
     return encoder.convert(backup.toJson());
   }
 }
-
