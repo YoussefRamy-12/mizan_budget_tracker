@@ -15,7 +15,7 @@ abstract final class BackupParser {
   static const int maximumFileSizeBytes = 10 * 1024 * 1024;
   static const int maximumRecordCount = 50000;
   // Category limits use the largest exactly representable integer in JS/web.
-  static const int maximumCategoryLimitMinorUnits = 9007199254740991;
+  static const int maximumCategoryLimitMinorUnits = MoneyUnits.maximumSafeMinorUnits;
 
   static BackupData parseAndValidate(
     String jsonString, {
