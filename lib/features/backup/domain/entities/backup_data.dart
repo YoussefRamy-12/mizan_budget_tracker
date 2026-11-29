@@ -23,7 +23,7 @@ class BackupData {
   final List<MoneyTransaction> transactions;
 
   Map<String, dynamic> toJson() => {
-    'version': version,
+    'version': currentVersion,
     'app': app,
     'exportedAt': exportedAt.toIso8601String(),
     'data': {

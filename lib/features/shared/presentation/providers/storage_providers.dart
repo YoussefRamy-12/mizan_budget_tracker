@@ -15,7 +15,7 @@ final storageChangesProvider = StreamProvider<int>((ref) {
   if (kIsWeb) {
     final listener = ((web.Event event) {
       final storageEvent = event as web.StorageEvent;
-      if (storageEvent.key == SharedPreferencesBudgetDataSource.storageKey) {
+      if (storageEvent.key == SharedPreferencesBudgetDataSource.browserStorageKey) {
         controller.add(DateTime.now().microsecondsSinceEpoch);
       }
     }).toJS;

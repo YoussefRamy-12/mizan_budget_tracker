@@ -10,6 +10,8 @@ abstract final class MoneyUnits {
     final exponent = int.tryParse(m.group(4) ?? '0') ?? 0;
     final digits = BigInt.parse(m.group(2)! + fraction);
     final shift = 2 - (fraction.length - exponent);
+    if (shift > 16 && digits != BigInt.zero) throw RangeError('Monetary value outside supported range');
+    if (shift < 0 && -shift > digits.toString().length) return 0;
     BigInt result;
     if (shift >= 0) {
       result = digits * BigInt.from(10).pow(shift);

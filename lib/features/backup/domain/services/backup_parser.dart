@@ -6,7 +6,7 @@ import '../../../transactions/domain/entities/money_transaction.dart';
 import '../entities/backup_data.dart';
 
 abstract final class BackupParser {
-  static const int currentVersion = 2;
+  static const int currentVersion = BackupData.currentVersion;
   static const String appIdentifier = 'mizan';
   static const String incomeCategoryId = 'income';
 

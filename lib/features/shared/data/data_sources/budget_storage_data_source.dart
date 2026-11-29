@@ -24,6 +24,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
   SharedPreferencesBudgetDataSource(this._prefs);
   final SharedPreferences _prefs;
   static const String storageKey = 'mizan_budget_state_v1';
+  // SharedPreferences web prefixes keys in localStorage with "flutter.".
+  static const String browserStorageKey = 'flutter.mizan_budget_state_v1';
   static const int currentSchemaVersion = 2;
   static const String recoverySnapshotKey = 'mizan_budget_state_v1_pre_v2_snapshot';
 
