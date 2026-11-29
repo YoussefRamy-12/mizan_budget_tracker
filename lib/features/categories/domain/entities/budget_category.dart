@@ -16,8 +16,25 @@ class BudgetCategory {
   final int colorValue;
   final double monthlyLimit;
 
-  // ignore: non_const_argument_for_const_parameter
-  IconData get icon => IconData(iconCode, fontFamily: 'MaterialIcons');
+  /// Resolves persisted icon code points to compile-time constants so Flutter
+  /// can safely tree-shake the Material Icons font for web release builds.
+  ///
+  /// The app currently offers this fixed icon set for categories. Unknown
+  /// values (for example, from an older or external backup) use a safe
+  /// category icon instead of constructing a non-constant IconData.
+  IconData get icon {
+    if (iconCode == Icons.restaurant.codePoint) return Icons.restaurant;
+    if (iconCode == Icons.directions_bus.codePoint) {
+      return Icons.directions_bus;
+    }
+    if (iconCode == Icons.shopping_bag.codePoint) return Icons.shopping_bag;
+    if (iconCode == Icons.receipt_long.codePoint) return Icons.receipt_long;
+    if (iconCode == Icons.favorite.codePoint) return Icons.favorite;
+    if (iconCode == Icons.sports_esports.codePoint) return Icons.sports_esports;
+    if (iconCode == Icons.more_horiz.codePoint) return Icons.more_horiz;
+    return Icons.category;
+  }
+
   Color get color => Color(colorValue);
 
   BudgetCategory copyWith({
