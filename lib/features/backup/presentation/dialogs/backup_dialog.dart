@@ -49,6 +49,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       if (error.message.contains('restored automatically')) {
         return 'Restore failed. Your previous data was recovered automatically.';
       }
+      if (error.message.contains('previous data was restored')) {
+        return 'Your previous data was restored, but the recovery snapshot could not be cleared.';
+      }
       if (error.message.contains('recovery snapshot')) {
         return 'A recovery snapshot could not be saved. No data was changed.';
       }
