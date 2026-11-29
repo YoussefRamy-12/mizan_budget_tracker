@@ -118,7 +118,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       final row = Map<String, dynamic>.from(item);
       if (row['id'] is! String || (row['id'] as String).trim().isEmpty ||
           row['name'] is! String || (row['name'] as String).trim().isEmpty ||
-          row['monthlyLimit'] is! int || (row['monthlyLimit'] as int) < 0) {
+          row['monthlyLimit'] is! int || (row['monthlyLimit'] as int) < 0 ||
+          (row['iconCode'] != null && row['iconCode'] is! num) ||
+          (row['colorValue'] != null && row['colorValue'] is! num)) {
         throw const FormatException('Invalid category data in schema v2');
       }
       if (!categoryIds.add(row['id'] as String)) throw const FormatException('Duplicate category ID');
@@ -131,7 +133,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           row['amount'] is! int || (row['amount'] as int) <= 0 ||
           (row['type'] != 'income' && row['type'] != 'expense') ||
           row['date'] is! String || DateTime.tryParse(row['date'] as String) == null ||
-          row['categoryId'] is! String || (row['categoryId'] as String).trim().isEmpty) {
+          row['categoryId'] is! String || (row['categoryId'] as String).trim().isEmpty ||
+          (row['title'] != null && row['title'] is! String) ||
+          (row['note'] != null && row['note'] is! String)) {
         throw const FormatException('Invalid transaction data in schema v2');
       }
       if (!transactionIds.add(row['id'] as String)) throw const FormatException('Duplicate transaction ID');

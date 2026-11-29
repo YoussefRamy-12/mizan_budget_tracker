@@ -85,5 +85,18 @@ void main() {
       expect(prefs.getString(SharedPreferencesBudgetDataSource.storageKey), corrupt);
       expect(prefs.getString(SharedPreferencesBudgetDataSource.recoverySnapshotKey), isNull);
     });
+    test('rejects corrupted schema v2 payload without overwriting it', () async {
+      final corrupt = jsonEncode({
+        'schemaVersion': 2,
+        'categories': [{'id': 'food', 'name': 'Food', 'iconCode': 1, 'colorValue': 1, 'monthlyLimit': 1.5}],
+        'transactions': [],
+      });
+      SharedPreferences.setMockInitialValues({SharedPreferencesBudgetDataSource.storageKey: corrupt});
+      final prefs = await SharedPreferences.getInstance();
+      final source = SharedPreferencesBudgetDataSource(prefs);
+      await expectLater(source.loadState(), throwsA(isA<StorageFailure>()));
+      expect(prefs.getString(SharedPreferencesBudgetDataSource.storageKey), corrupt);
+    });
+
   });
 }
