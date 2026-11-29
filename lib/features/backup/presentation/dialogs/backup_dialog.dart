@@ -41,7 +41,10 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       }
       return error.message;
     }
-    if (error is FormatException) return error.message.toString();
+    if (error is FormatException &&
+        error.message.toString().contains('Backup file is too large')) {
+      return 'Backup file is too large. Maximum supported size is 10 MB.';
+    }
     if (error is StorageFailure) {
       if (error.message.contains('recovery could not be completed')) {
         return 'Restore and automatic recovery both failed. Your recovery snapshot is still available.';
