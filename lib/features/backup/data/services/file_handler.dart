@@ -1,5 +1,5 @@
 import 'file_handler_stub.dart'
-    if (dart.library.html) 'file_handler_web.dart';
+    if (dart.library.js_interop) 'file_handler_web.dart';
 
 abstract final class FileHandler {
   static Future<void> downloadJson({
@@ -10,4 +10,3 @@ abstract final class FileHandler {
 
   static Future<String?> pickJsonFile() => pickFileImpl();
 }
-
