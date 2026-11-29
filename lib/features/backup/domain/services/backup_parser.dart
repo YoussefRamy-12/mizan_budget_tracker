@@ -17,11 +17,15 @@ abstract final class BackupParser {
   // Category limits use the largest exactly representable integer in JS/web.
   static const int maximumCategoryLimitMinorUnits = 9007199254740991;
 
-  static BackupData parseAndValidate(String jsonString) {
+  static BackupData parseAndValidate(
+    String jsonString, {
+    bool enforceImportLimits = true,
+  }) {
     if (jsonString.trim().isEmpty) {
       throw const ValidationFailure('Backup data is empty.');
     }
-    if (utf8.encode(jsonString).length > maximumFileSizeBytes) {
+    if (enforceImportLimits &&
+        utf8.encode(jsonString).length > maximumFileSizeBytes) {
       throw const ValidationFailure(
         'Backup file is too large. Maximum supported size is 10 MB.',
       );
@@ -83,7 +87,8 @@ abstract final class BackupParser {
 
     final rawCategories = data['categories'] as List;
     final rawTransactions = data['transactions'] as List;
-    if (rawCategories.length + rawTransactions.length > maximumRecordCount) {
+    if (enforceImportLimits &&
+        rawCategories.length + rawTransactions.length > maximumRecordCount) {
       throw const ValidationFailure(
         'This backup contains too many records. Maximum supported is 50,000 records.',
       );
@@ -126,8 +131,13 @@ abstract final class BackupParser {
 
       final limitMinorUnits = sourceVersion == 1
           ? _convertLegacyAmount(limit, 'Category "$id" monthlyLimit')
-          : _requireInt(limit, 'Category "$id" monthlyLimit');
-      if (limitMinorUnits > maximumCategoryLimitMinorUnits) {
+          : _requireInt(
+                limit,
+                'Category "$id" monthlyLimit',
+                enforceMaximum: enforceImportLimits,
+              );
+      if (enforceImportLimits &&
+          limitMinorUnits > maximumCategoryLimitMinorUnits) {
         throw ValidationFailure(
           'Category "$id" monthly limit exceeds the maximum supported value.',
         );
@@ -192,13 +202,18 @@ abstract final class BackupParser {
 
       final amountMinorUnits = sourceVersion == 1
           ? _convertLegacyAmount(amount, 'Transaction "$id" amount')
-          : _requireInt(amount, 'Transaction "$id" amount');
+          : _requireInt(
+                amount,
+                'Transaction "$id" amount',
+                enforceMaximum: enforceImportLimits,
+              );
       if (amountMinorUnits <= 0) {
         throw ValidationFailure(
           'Transaction "$id" amount must be greater than zero.',
         );
       }
-      if (amountMinorUnits > TransactionValidator.maximumAmountMinorUnits) {
+      if (enforceImportLimits &&
+          amountMinorUnits > TransactionValidator.maximumAmountMinorUnits) {
         throw ValidationFailure(
           'Transaction "$id" exceeds the maximum allowed amount.',
         );
@@ -226,13 +241,18 @@ abstract final class BackupParser {
     }
   }
 
-  static int _requireInt(num value, String field) {
+  static int _requireInt(
+    num value,
+    String field, {
+    bool enforceMaximum = true,
+  }) {
     if (value is! int) {
       throw ValidationFailure(
         '$field must be integer piastres in backup v2.',
       );
     }
-    if (value < 0 || value > MoneyUnits.maximumSafeMinorUnits) {
+    if (enforceMaximum &&
+        (value < 0 || value > MoneyUnits.maximumSafeMinorUnits)) {
       throw ValidationFailure('$field exceeds the maximum supported value.');
     }
     return value;
