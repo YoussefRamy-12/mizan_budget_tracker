@@ -6,9 +6,21 @@ Future<void> downloadFileImpl({
   required String content,
 }) async {
   final bytes = utf8.encode(content);
-  final blob = html.Blob([bytes], 'application/json');
+  final blob = html.Blob([bytes], 'application/json;charset=utf-8');
   final url = html.Url.createObjectUrlFromBlob(blob);
-  html.Url.revokeObjectUrl(url);
+  final anchor = html.AnchorElement(href: url)
+    ..download = fileName
+    ..style.display = 'none';
+
+  try {
+    html.document.body?.append(anchor);
+    anchor.click();
+  } finally {
+    anchor.remove();
+    // Give the browser time to start reading the Blob before revoking its URL.
+    await Future<void>.delayed(const Duration(seconds: 1));
+    html.Url.revokeObjectUrl(url);
+  }
 }
 
 Future<String?> pickFileImpl() async {
