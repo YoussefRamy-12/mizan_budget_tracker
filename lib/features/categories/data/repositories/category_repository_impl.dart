@@ -9,6 +9,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   @override
   Future<List<BudgetCategory>> getCategories() async {
+    // loadState reloads SharedPreferences immediately before this read-modify-write.
     final state = await _storageDataSource.loadState();
     return state.categories;
   }

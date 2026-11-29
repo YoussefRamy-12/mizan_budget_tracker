@@ -7,7 +7,7 @@ import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart'
 void main() {
   group('BudgetCalculator', () {
     final categories = [
-      const BudgetCategory(
+      BudgetCategory(
           id: 'food',
           name: 'Food',
           iconCode: 1,

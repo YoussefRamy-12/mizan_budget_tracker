@@ -9,6 +9,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
   @override
   Future<List<MoneyTransaction>> getTransactions() async {
+    // loadState reloads SharedPreferences immediately before this read-modify-write.
     final state = await _storageDataSource.loadState();
     return state.transactions;
   }

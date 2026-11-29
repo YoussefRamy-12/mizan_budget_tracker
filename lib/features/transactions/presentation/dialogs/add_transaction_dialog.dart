@@ -112,7 +112,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
         final updated = existing.copyWith(
           title: resolvedTitle,
           categoryId: _type == TxType.income ? 'income' : _selectedCategory!.id,
-          amount: amount,
+          amountMinorUnits: amount,
           type: _type,
           date: _date,
           note: _noteCtrl.text.trim(),
@@ -123,7 +123,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
         await notifier.addTransaction(
           type: _type,
           categoryId: _selectedCategory?.id,
-          amount: amount,
+          amountMinorUnits: amount,
           title: _titleCtrl.text,
           note: _noteCtrl.text,
           date: _date,

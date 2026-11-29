@@ -34,8 +34,8 @@ void main() {
     });
 
     test('parseAmount parses cleaned values correctly', () {
-      expect(TransactionValidator.parseAmount('1,250.75'), 1250.75);
-      expect(TransactionValidator.parseAmount('50'), 50.0);
+      expect(TransactionValidator.parseAmount('1,250.75'), 125075);
+      expect(TransactionValidator.parseAmount('50'), 5000);
       expect(TransactionValidator.parseAmount('invalid'), isNull);
       expect(TransactionValidator.parseAmount('-10'), isNull);
     });
