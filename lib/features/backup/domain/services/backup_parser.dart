@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import '../../../../core/errors/failures.dart';
 import '../../../../core/money/money_units.dart';
 import '../../../categories/domain/entities/budget_category.dart';
@@ -10,70 +11,140 @@ abstract final class BackupParser {
   static const String appIdentifier = 'mizan';
   static const String incomeCategoryId = 'income';
 
+  static const int maximumFileSizeBytes = 10 * 1024 * 1024;
+  static const int maximumRecordCount = 50000;
+  static const int maximumTransactionAmountMinorUnits = 10000000000;
+  // Category limits use the largest exactly representable integer in JS/web.
+  static const int maximumCategoryLimitMinorUnits = 9007199254740991;
+
   static BackupData parseAndValidate(String jsonString) {
-    if (jsonString.trim().isEmpty) throw const ValidationFailure('Backup data is empty');
+    if (jsonString.trim().isEmpty) {
+      throw const ValidationFailure('Backup data is empty.');
+    }
+    if (utf8.encode(jsonString).length > maximumFileSizeBytes) {
+      throw const ValidationFailure(
+        'Backup file is too large. Maximum supported size is 10 MB.',
+      );
+    }
+
     final dynamic decoded;
-    try { decoded = jsonDecode(jsonString); }
-    catch (error) { throw ValidationFailure('Invalid JSON format: $error'); }
-    if (decoded is! Map) throw const ValidationFailure('Backup data must be a JSON object');
+    try {
+      decoded = jsonDecode(jsonString);
+    } catch (error) {
+      throw ValidationFailure('Invalid JSON format: $error');
+    }
+    if (decoded is! Map) {
+      throw const ValidationFailure('Backup data must be a JSON object.');
+    }
+
     final map = Map<String, dynamic>.from(decoded);
     int sourceVersion;
     String app = appIdentifier;
     DateTime exportedAt = DateTime.now();
     Map<String, dynamic> data;
+
     if (map.containsKey('version') && map.containsKey('data')) {
       final version = map['version'];
       if (version is! int || (version != 1 && version != currentVersion)) {
-        throw ValidationFailure('Unsupported backup version: $version. Supported versions are 1 and $currentVersion.');
+        throw ValidationFailure(
+          'Unsupported backup version: $version. Supported versions are 1 and $currentVersion.',
+        );
       }
       sourceVersion = version;
       final appValue = map['app'] as String? ?? appIdentifier;
-      if (appValue != appIdentifier) throw ValidationFailure('Incompatible backup application identifier: "$appValue".');
+      if (appValue != appIdentifier) {
+        throw ValidationFailure(
+          'Incompatible backup application identifier: "$appValue".',
+        );
+      }
       app = appValue;
-      exportedAt = DateTime.tryParse(map['exportedAt'] as String? ?? '') ?? DateTime.now();
-      if (map['data'] is! Map) throw const ValidationFailure('Backup "data" section must be a JSON object');
+      exportedAt =
+          DateTime.tryParse(map['exportedAt'] as String? ?? '') ??
+              DateTime.now();
+      if (map['data'] is! Map) {
+        throw const ValidationFailure(
+          'Backup "data" section must be a JSON object.',
+        );
+      }
       data = Map<String, dynamic>.from(map['data'] as Map);
-    } else if (map.containsKey('categories') && map.containsKey('transactions')) {
+    } else if (map.containsKey('categories') &&
+        map.containsKey('transactions')) {
       sourceVersion = 1;
       data = map;
     } else {
-      throw const ValidationFailure('Unrecognized backup format');
+      throw const ValidationFailure('Unrecognized backup format.');
     }
+
     if (data['categories'] is! List || data['transactions'] is! List) {
-      throw const ValidationFailure('Backup must contain categories and transactions lists');
+      throw const ValidationFailure(
+        'Backup must contain categories and transactions lists.',
+      );
+    }
+
+    final rawCategories = data['categories'] as List;
+    final rawTransactions = data['transactions'] as List;
+    if (rawCategories.length + rawTransactions.length > maximumRecordCount) {
+      throw const ValidationFailure(
+        'This backup contains too many records. Maximum supported is 50,000 records.',
+      );
     }
 
     final categories = <BudgetCategory>[];
     final categoryIds = <String>{};
-    final rawCategories = data['categories'] as List;
     for (var i = 0; i < rawCategories.length; i++) {
       final item = rawCategories[i];
-      if (item is! Map) throw ValidationFailure('Category at index $i is not a valid object');
+      if (item is! Map) {
+        throw ValidationFailure('Category at index $i is not a valid object.');
+      }
       final row = Map<String, dynamic>.from(item);
       final id = row['id'];
       final name = row['name'];
       final limit = row['monthlyLimit'] ?? 0;
       if (id is! String || id.trim().isEmpty) {
-        throw ValidationFailure('Category at index $i is missing a valid non-empty "id"');
+        throw ValidationFailure(
+          'Category at index $i is missing a valid non-empty "id".',
+        );
       }
-      if (!categoryIds.add(id)) throw ValidationFailure('Duplicate category ID "$id" in backup');
+      if (!categoryIds.add(id)) {
+        throw ValidationFailure('Duplicate category ID "$id" in backup.');
+      }
       if (name is! String || name.trim().isEmpty) {
-        throw ValidationFailure('Category "$id" is missing a valid non-empty "name"');
+        throw ValidationFailure(
+          'Category "$id" is missing a valid non-empty "name".',
+        );
       }
-      if (limit is! num) throw ValidationFailure('Category "$id" has an invalid "monthlyLimit" (must be numeric)');
-      if (limit < 0) throw ValidationFailure('Category "$id" has a negative "monthlyLimit"');
-      row['monthlyLimit'] = sourceVersion == 1
-          ? MoneyUnits.fromLegacyJsonNumber(limit)
+      if (limit is! num) {
+        throw ValidationFailure(
+          'Category "$id" has an invalid "monthlyLimit" (must be numeric).',
+        );
+      }
+      if (limit < 0) {
+        throw ValidationFailure(
+          'Category "$id" has a negative "monthlyLimit".',
+        );
+      }
+
+      final limitMinorUnits = sourceVersion == 1
+          ? _convertLegacyAmount(limit, 'Category "$id" monthlyLimit')
           : _requireInt(limit, 'Category "$id" monthlyLimit');
+      if (limitMinorUnits > maximumCategoryLimitMinorUnits) {
+        throw ValidationFailure(
+          'Category "$id" monthly limit exceeds the maximum supported value.',
+        );
+      }
+      row['monthlyLimit'] = limitMinorUnits;
       categories.add(BudgetCategory.fromJson(row));
     }
 
     final transactions = <MoneyTransaction>[];
     final transactionIds = <String>{};
-    final rawTransactions = data['transactions'] as List;
     for (var i = 0; i < rawTransactions.length; i++) {
       final item = rawTransactions[i];
-      if (item is! Map) throw ValidationFailure('Transaction at index $i is not a valid object');
+      if (item is! Map) {
+        throw ValidationFailure(
+          'Transaction at index $i is not a valid object.',
+        );
+      }
       final row = Map<String, dynamic>.from(item);
       final id = row['id'];
       final amount = row['amount'];
@@ -81,45 +152,103 @@ abstract final class BackupParser {
       final date = row['date'];
       final categoryId = row['categoryId'];
       if (id is! String || id.trim().isEmpty) {
-        throw ValidationFailure('Transaction at index $i is missing a valid non-empty "id"');
+        throw ValidationFailure(
+          'Transaction at index $i is missing a valid non-empty "id".',
+        );
       }
-      if (!transactionIds.add(id)) throw ValidationFailure('Duplicate transaction ID "$id" in backup');
+      if (!transactionIds.add(id)) {
+        throw ValidationFailure('Duplicate transaction ID "$id" in backup.');
+      }
       if (amount is! num || amount <= 0) {
-        throw ValidationFailure('Transaction "$id" has an invalid amount (must be a positive number)');
+        throw ValidationFailure(
+          'Transaction "$id" has an invalid amount (must be a positive number).',
+        );
       }
       if (type != 'income' && type != 'expense') {
-        throw ValidationFailure('Transaction "$id" has an invalid type: "$type"');
+        throw ValidationFailure(
+          'Transaction "$id" has an invalid type: "$type".',
+        );
       }
       if (date is! String || DateTime.tryParse(date) == null) {
-        throw ValidationFailure('Transaction "$id" has an invalid or unparseable date: "$date"');
+        throw ValidationFailure(
+          'Transaction "$id" has an invalid or unparseable date: "$date".',
+        );
       }
       if (categoryId is! String || categoryId.trim().isEmpty) {
-        throw ValidationFailure('Transaction "$id" is missing a valid non-empty "categoryId"');
+        throw ValidationFailure(
+          'Transaction "$id" is missing a valid non-empty "categoryId".',
+        );
       }
       if (type == 'expense' && !categoryIds.contains(categoryId)) {
-        throw ValidationFailure('Expense transaction "$id" references unknown category "$categoryId"');
+        throw ValidationFailure(
+          'Expense transaction "$id" references unknown category "$categoryId".',
+        );
       }
       if (type == 'income' && categoryId != incomeCategoryId) {
-        throw ValidationFailure('Income transaction "$id" must use the "income" category');
+        throw ValidationFailure(
+          'Income transaction "$id" must use the "income" category.',
+        );
       }
-      row['amount'] = sourceVersion == 1
-          ? MoneyUnits.fromLegacyJsonNumber(amount)
+
+      final amountMinorUnits = sourceVersion == 1
+          ? _convertLegacyAmount(amount, 'Transaction "$id" amount')
           : _requireInt(amount, 'Transaction "$id" amount');
+      if (amountMinorUnits <= 0) {
+        throw ValidationFailure(
+          'Transaction "$id" amount must be greater than zero.',
+        );
+      }
+      if (amountMinorUnits > maximumTransactionAmountMinorUnits) {
+        throw ValidationFailure(
+          'Transaction "$id" exceeds the maximum allowed amount.',
+        );
+      }
+      row['amount'] = amountMinorUnits;
       transactions.add(MoneyTransaction.fromJson(row));
     }
-    return BackupData(version: sourceVersion, app: app, exportedAt: exportedAt,
-      categories: categories, transactions: transactions);
+
+    return BackupData(
+      version: sourceVersion,
+      app: app,
+      exportedAt: exportedAt,
+      categories: categories,
+      transactions: transactions,
+    );
+  }
+
+  static int _convertLegacyAmount(num value, String field) {
+    try {
+      return MoneyUnits.fromLegacyJsonNumber(value);
+    } on RangeError {
+      throw ValidationFailure('$field exceeds the maximum supported value.');
+    } on FormatException {
+      throw ValidationFailure('$field is not a valid monetary value.');
+    }
   }
 
   static int _requireInt(num value, String field) {
-    if (value is! int) throw ValidationFailure('$field must be integer piastres in backup v2');
+    if (value is! int) {
+      throw ValidationFailure(
+        '$field must be integer piastres in backup v2.',
+      );
+    }
+    if (value < 0 || value > MoneyUnits.maximumSafeMinorUnits) {
+      throw ValidationFailure('$field exceeds the maximum supported value.');
+    }
     return value;
   }
 
-  static String serializeBackup({required List<BudgetCategory> categories,
-    required List<MoneyTransaction> transactions}) {
-    final backup = BackupData(version: currentVersion, app: appIdentifier,
-      exportedAt: DateTime.now(), categories: categories, transactions: transactions);
+  static String serializeBackup({
+    required List<BudgetCategory> categories,
+    required List<MoneyTransaction> transactions,
+  }) {
+    final backup = BackupData(
+      version: currentVersion,
+      app: appIdentifier,
+      exportedAt: DateTime.now(),
+      categories: categories,
+      transactions: transactions,
+    );
     return const JsonEncoder.withIndent('  ').convert(backup.toJson());
   }
 }
