@@ -4,6 +4,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/money/money_units.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
+import '../../../transactions/domain/validation/transaction_validator.dart';
 import '../entities/backup_data.dart';
 
 abstract final class BackupParser {
@@ -13,7 +14,6 @@ abstract final class BackupParser {
 
   static const int maximumFileSizeBytes = 10 * 1024 * 1024;
   static const int maximumRecordCount = 50000;
-  static const int maximumTransactionAmountMinorUnits = 10000000000;
   // Category limits use the largest exactly representable integer in JS/web.
   static const int maximumCategoryLimitMinorUnits = 9007199254740991;
 
@@ -198,7 +198,7 @@ abstract final class BackupParser {
           'Transaction "$id" amount must be greater than zero.',
         );
       }
-      if (amountMinorUnits > maximumTransactionAmountMinorUnits) {
+      if (amountMinorUnits > TransactionValidator.maximumAmountMinorUnits) {
         throw ValidationFailure(
           'Transaction "$id" exceeds the maximum allowed amount.',
         );
