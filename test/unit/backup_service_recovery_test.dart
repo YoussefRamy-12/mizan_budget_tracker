@@ -79,6 +79,13 @@ void main() {
   tearDown(() => container.dispose());
 
   test('saves the current state snapshot before applying an import', () async {
+    storage.beforeSave = () {
+      expect(
+        preferences.getString(BackupService.restoreSnapshotKey),
+        isNotNull,
+        reason: 'Snapshot must be durable before the first state overwrite.',
+      );
+    };
     await service.restoreBackup(importedBackup);
 
     final snapshotJson = preferences.getString(BackupService.restoreSnapshotKey);
@@ -132,12 +139,14 @@ class _MemoryBudgetStorage implements BudgetStorageDataSource {
 
   BudgetStoredState state;
   bool failNextSaveAfterWriting = false;
+  void Function()? beforeSave;
 
   @override
   Future<BudgetStoredState> loadState() async => state;
 
   @override
   Future<void> saveState(BudgetStoredState newState) async {
+    beforeSave?.call();
     state = newState;
     if (failNextSaveAfterWriting) {
       failNextSaveAfterWriting = false;
