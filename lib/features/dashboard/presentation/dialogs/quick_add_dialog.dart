@@ -61,7 +61,7 @@ class _QuickAddDialogState extends ConsumerState<QuickAddDialog> {
       await ref.read(transactionListNotifierProvider.notifier).addTransaction(
             type: TxType.expense,
             categoryId: cat.id,
-            amount: value,
+            amountMinorUnits: value,
             title: _noteCtrl.text.trim().isEmpty ? cat.name : _noteCtrl.text.trim(),
             note: _noteCtrl.text.trim(),
           );
