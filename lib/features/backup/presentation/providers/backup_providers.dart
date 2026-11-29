@@ -72,14 +72,22 @@ class BackupService {
       transactions: previousState.transactions,
     );
 
-    await _preferences.reload();
-    final snapshotSaved = await _preferences.setString(
-      restoreSnapshotKey,
-      snapshotJson,
-    );
-    if (!snapshotSaved) {
-      throw const StorageFailure(
-        'Could not save a recovery snapshot. No data was changed.',
+    try {
+      await _preferences.reload();
+      final snapshotSaved = await _preferences.setString(
+        restoreSnapshotKey,
+        snapshotJson,
+      );
+      if (!snapshotSaved) {
+        throw const StorageFailure(
+          'Could not save a recovery snapshot. No data was changed.',
+        );
+      }
+    } catch (snapshotError) {
+      if (snapshotError is StorageFailure) rethrow;
+      throw StorageFailure(
+        'Could not save a recovery snapshot. No data was changed. '
+        'Details: $snapshotError',
       );
     }
 
