@@ -13,8 +13,9 @@ abstract final class CurrencyFormatters {
     final absolute = minorUnits.abs();
     final pounds = absolute ~/ 100;
     final piastres = absolute % 100;
-    final fraction = piastres == 0 ? '' :
-        '.' + piastres.toString().padLeft(2, '0').replaceFirst(RegExp(r'0$'), '');
-    return 'EGP ' + (negative ? '-' : '') + _wholeFormat.format(pounds) + fraction;
+    final fraction = piastres == 0
+        ? ''
+        : '.${piastres.toString().padLeft(2, '0').replaceFirst(RegExp(r'0$'), '')}';
+    return 'EGP ${negative ? '-' : ''}${_wholeFormat.format(pounds)}$fraction';
   }
 }

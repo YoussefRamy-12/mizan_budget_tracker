@@ -135,7 +135,7 @@ void main() {
 
       final updatedState = BudgetStoredState(
         categories: [newCat],
-        transactions: [],
+        transactions: const [],
       );
 
       await dataSource.saveState(updatedState);

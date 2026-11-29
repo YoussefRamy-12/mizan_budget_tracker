@@ -13,7 +13,7 @@ void main() {
           iconCode: 1,
           colorValue: 1,
           monthlyLimit: 3000),
-      const BudgetCategory(
+      BudgetCategory(
           id: 'transport',
           name: 'Transport',
           iconCode: 2,
