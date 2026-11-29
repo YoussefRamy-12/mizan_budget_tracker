@@ -1,5 +1,6 @@
 abstract final class MoneyUnits {
   static const int piastresPerPound = 100;
+  static const int maximumSafeMinorUnits = 9007199254740991;
   static int fromEgp(num value) => fromDecimalString(value.toString());
   static int parseEgp(String value) => fromDecimalString(value.replaceAll(',', '').trim());
   static int fromDecimalString(String input) {
@@ -22,7 +23,7 @@ abstract final class MoneyUnits {
       result = quotient + (remainder * BigInt.two >= divisor ? BigInt.one : BigInt.zero);
     }
     if (negative) result = -result;
-    if (result < BigInt.from(-9007199254740991) || result > BigInt.from(9007199254740991)) {
+    if (result < BigInt.from(-maximumSafeMinorUnits) || result > BigInt.from(maximumSafeMinorUnits)) {
       throw RangeError('Monetary value outside supported range');
     }
     return result.toInt();
