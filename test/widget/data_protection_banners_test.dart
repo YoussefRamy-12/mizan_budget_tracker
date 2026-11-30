@@ -121,8 +121,29 @@ void main() {
       lastSuccessfulBackupKey,
       DateTime.now().subtract(const Duration(days: 15)).toIso8601String(),
     );
-    await tester.pumpWidget(await createHarness(prefs));
+    await tester.pumpWidget(createHarness(prefs));
 
     expect(find.text('It’s time to back up your data'), findsOneWidget);
   });
+  testWidgets('records the timestamp after a successful export', (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(firstLaunchDismissedKey, true);
+    await tester.pumpWidget(createHarness(prefs, transactions: 1));
+
+    final exportedAt = DateTime.now();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DataProtectionBanners)),
+    );
+    await container
+        .read(dataProtectionControllerProvider.notifier)
+        .recordSuccessfulBackupExport(at: exportedAt);
+    await tester.pumpAndSettle();
+
+    expect(find.text('It’s time to back up your data'), findsNothing);
+    expect(
+      DateTime.parse(prefs.getString(lastSuccessfulBackupKey)!),
+      exportedAt,
+    );
+  });
+
 }
