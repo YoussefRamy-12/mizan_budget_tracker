@@ -10,10 +10,10 @@ import 'package:budget_glass/features/shared/presentation/providers/storage_prov
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<Widget> createHarness(
+  Widget createHarness(
     SharedPreferences prefs, {
     int transactions = 0,
-  }) async {
+  }) {
     return ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
@@ -35,7 +35,7 @@ void main() {
 
   testWidgets('shows first-launch notice until dismissed', (tester) async {
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(await createHarness(prefs));
+    await tester.pumpWidget(createHarness(prefs));
 
     expect(find.text('Keep your financial data safe'), findsOneWidget);
     await tester.tap(find.byTooltip('Dismiss'));
@@ -49,7 +49,7 @@ void main() {
       (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(firstLaunchDismissedKey, true);
-    await tester.pumpWidget(await createHarness(prefs, transactions: 2));
+    await tester.pumpWidget(createHarness(prefs, transactions: 2));
 
     expect(find.text('It’s time to back up your data'), findsOneWidget);
     expect(
@@ -62,7 +62,7 @@ void main() {
       (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(firstLaunchDismissedKey, true);
-    await tester.pumpWidget(await createHarness(prefs));
+    await tester.pumpWidget(createHarness(prefs));
 
     expect(find.text('It’s time to back up your data'), findsNothing);
   });
@@ -71,7 +71,7 @@ void main() {
     final now = DateTime.now();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(firstLaunchDismissedKey, true);
-    await tester.pumpWidget(await createHarness(prefs, transactions: 1));
+    await tester.pumpWidget(createHarness(prefs, transactions: 1));
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(DataProtectionBanners)),
@@ -96,7 +96,19 @@ void main() {
       lastSuccessfulBackupKey,
       DateTime.now().subtract(const Duration(days: 2)).toIso8601String(),
     );
-    await tester.pumpWidget(await createHarness(prefs, transactions: 3));
+    await tester.pumpWidget(createHarness(prefs, transactions: 3));
+
+    expect(find.text('It’s time to back up your data'), findsNothing);
+  });
+
+  testWidgets('does not remind at exactly fourteen days', (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(firstLaunchDismissedKey, true);
+    await prefs.setString(
+      lastSuccessfulBackupKey,
+      DateTime.now().subtract(const Duration(days: 14)).toIso8601String(),
+    );
+    await tester.pumpWidget(createHarness(prefs, transactions: 1));
 
     expect(find.text('It’s time to back up your data'), findsNothing);
   });
