@@ -9,6 +9,7 @@ import '../features/backup/presentation/dialogs/backup_dialog.dart';
 import '../features/budgets/presentation/pages/budgets_page.dart';
 import '../features/categories/presentation/providers/category_providers.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../features/data_protection/presentation/widgets/data_protection_banners.dart';
 import '../features/transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../features/transactions/presentation/pages/transactions_page.dart';
 import '../features/transactions/presentation/providers/transaction_providers.dart';
@@ -79,6 +80,10 @@ class HomeShell extends ConsumerWidget {
                   child: Column(
                     children: [
                       _buildTopBar(context, ref, dark, wide, currentTab),
+                      DataProtectionBanners(
+                        transactionCount: transactionsAsync.valueOrNull?.length ?? 0,
+                        onOpenBackup: () => BackupDialog.show(context),
+                      ),
                       Expanded(
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 240),
