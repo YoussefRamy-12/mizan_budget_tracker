@@ -291,7 +291,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
               ),
             ],
             SizedBox(
-              height: 320,
+              height: 280,
               child: TabBarView(
                 controller: _tabController,
                 children: [
