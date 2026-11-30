@@ -19,8 +19,8 @@ void main() {
   late BackupService service;
 
   final originalState = BudgetStoredState(
-    categories: [
-      const BudgetCategory.minorUnits(
+    categories: const [
+      BudgetCategory.minorUnits(
         id: 'food',
         name: 'Food',
         iconCode: 1,
@@ -44,8 +44,8 @@ void main() {
     version: 2,
     app: 'mizan',
     exportedAt: DateTime(2026, 11, 30),
-    categories: [
-      const BudgetCategory.minorUnits(
+    categories: const [
+      BudgetCategory.minorUnits(
         id: 'travel',
         name: 'Travel',
         iconCode: 2,
@@ -88,7 +88,8 @@ void main() {
     };
     await service.restoreBackup(importedBackup);
 
-    final snapshotJson = preferences.getString(BackupService.restoreSnapshotKey);
+    final snapshotJson =
+        preferences.getString(BackupService.restoreSnapshotKey);
     expect(snapshotJson, isNotNull);
     final snapshot = service.validateBackupString(snapshotJson!);
     expect(snapshot.categories, originalState.categories);
@@ -118,7 +119,8 @@ void main() {
     );
   });
 
-  test('undo restores the pre-import state and consumes the snapshot', () async {
+  test('undo restores the pre-import state and consumes the snapshot',
+      () async {
     await service.restoreBackup(importedBackup);
     expect(await service.hasRestoreSnapshot(), isTrue);
 
