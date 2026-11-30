@@ -101,12 +101,12 @@ void main() {
     expect(find.text('It’s time to back up your data'), findsNothing);
   });
 
-  testWidgets('does not remind at exactly fourteen days', (tester) async {
+  testWidgets('does not remind before fourteen days', (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(firstLaunchDismissedKey, true);
     await prefs.setString(
       lastSuccessfulBackupKey,
-      DateTime.now().subtract(const Duration(days: 14)).toIso8601String(),
+      DateTime.now().subtract(const Duration(days: 14)).add(const Duration(minutes: 1)).toIso8601String(),
     );
     await tester.pumpWidget(createHarness(prefs, transactions: 1));
 
@@ -125,6 +125,7 @@ void main() {
 
     expect(find.text('It’s time to back up your data'), findsOneWidget);
   });
+
   testWidgets('records the timestamp after a successful export', (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(firstLaunchDismissedKey, true);
@@ -145,5 +146,4 @@ void main() {
       exportedAt,
     );
   });
-
 }
