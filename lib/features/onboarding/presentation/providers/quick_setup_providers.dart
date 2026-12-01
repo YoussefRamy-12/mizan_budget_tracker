@@ -25,6 +25,17 @@ class QuickSetupController {
 
   Future<void> saveDraft(Map<String, dynamic> draft) async {
     final state = await _storage.loadState();
+    final referencedCategoryIds = state.transactions
+        .where((transaction) => transaction.categoryId != 'income')
+        .map((transaction) => transaction.categoryId)
+        .toSet();
+    final retainedLegacy = replaceExisting
+        ? state.categories
+            .where((category) => referencedCategoryIds.contains(category.id))
+            .map((category) => category.copyWith(monthlyLimitMinorUnits: 0))
+            .toList()
+        : state.categories;
+    final committedCategories = [...retainedLegacy, ...categories];
     final settings = <String, dynamic>{
       ...state.settings,
       'setupCompleted': false,
@@ -39,6 +50,7 @@ class QuickSetupController {
     required int incomeMinor,
     required String planName,
     required List<Map<String, dynamic>> buckets,
+    bool replaceExisting = false,
   }) async {
     final state = await _storage.loadState();
     final categories = <BudgetCategory>[];
@@ -81,7 +93,7 @@ class QuickSetupController {
     };
     // One JSON write commits categories, their limits, the plan and completion.
     await _storage.saveState(
-      state.copyWith(categories: categories, settings: settings),
+      state.copyWith(categories: committedCategories, settings: settings),
     );
     _ref.invalidate(categoryListNotifierProvider);
     _ref.invalidate(transactionListNotifierProvider);
