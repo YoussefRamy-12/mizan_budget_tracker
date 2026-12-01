@@ -1,10 +1,9 @@
+@Tags(['ui-snapshot'])
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:test_api/scaffolding.dart' show Tags;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:budget_glass/app/home_shell.dart';
@@ -99,7 +98,6 @@ const viewports = <Viewport>[
 late Viewport activeViewport;
 late SharedPreferences prefs;
 
-@Tags(['ui-snapshot'])
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final scenarios = <String, Future<void> Function(WidgetTester)>{
@@ -131,8 +129,9 @@ void main() {
           await scenario.value(tester);
           await tester.pumpAndSettle(const Duration(milliseconds: 100));
           final pendingException = tester.takeException();
-          if (pendingException != null)
+          if (pendingException != null) {
             errors.add(FlutterErrorDetails(exception: pendingException));
+          }
           final report = buildReport(tester, viewport, scenario.key, errors);
           Directory('docs/ui_snapshots').createSync(recursive: true);
           File('docs/ui_snapshots/${scenario.key}__${viewport.name}.txt')
@@ -194,50 +193,54 @@ ProviderScope scope({required bool empty, required Widget child}) =>
     ], child: child);
 
 Future<void> pumpSetup(WidgetTester t, int step) async {
+  final setupSettings = <String, dynamic>{
+    'draft': {
+      'step': step,
+      'planName': '50 / 30 / 20',
+      'income': '25000',
+      'buckets': [
+        {
+          'id': 'needs',
+          'name': 'Needs',
+          'percentage': 50,
+          'type': 'spending',
+          'categories': [
+            {'name': 'Food', 'amountMinor': 1250000}
+          ]
+        },
+        {
+          'id': 'wants',
+          'name': 'Wants',
+          'percentage': 30,
+          'type': 'spending',
+          'categories': [
+            {'name': 'Shopping', 'amountMinor': 750000}
+          ]
+        },
+        {
+          'id': 'savings',
+          'name': 'Savings',
+          'percentage': 20,
+          'type': 'saving',
+          'categories': [
+            {'name': 'Savings', 'amountMinor': 500000}
+          ]
+        },
+      ]
+    }
+  };
   await t.pumpWidget(capture(
-      ProviderScope(
-          child: MaterialApp(
-              theme: AppTheme.buildTheme(
-                  activeViewport.dark ? Brightness.dark : Brightness.light),
-              home: QuickSetupPage(settings: {
-                'draft': {
-                  'step': step,
-                  'planName': '50 / 30 / 20',
-                  'income': '25000',
-                  'buckets': [
-                    {
-                      'id': 'needs',
-                      'name': 'Needs',
-                      'percentage': 50,
-                      'type': 'spending',
-                      'categories': [
-                        {'name': 'Food', 'amountMinor': 1250000}
-                      ]
-                    },
-                    {
-                      'id': 'wants',
-                      'name': 'Wants',
-                      'percentage': 30,
-                      'type': 'spending',
-                      'categories': [
-                        {'name': 'Shopping', 'amountMinor': 750000}
-                      ]
-                    },
-                    {
-                      'id': 'savings',
-                      'name': 'Savings',
-                      'percentage': 20,
-                      'type': 'saving',
-                      'categories': [
-                        {'name': 'Savings', 'amountMinor': 500000}
-                      ]
-                    },
-                  ]
-                }
-              }))),
-      activeViewport));
+    ProviderScope(
+      child: MaterialApp(
+        theme: AppTheme.buildTheme(
+          activeViewport.dark ? Brightness.dark : Brightness.light,
+        ),
+        home: QuickSetupPage(settings: setupSettings),
+      ),
+    ),
+    activeViewport,
+  ));
 }
-
 Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
   await t.pumpWidget(capture(
       scope(
@@ -391,10 +394,13 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   contrast(b, 'onPrimary / primary', c.onPrimary, c.primary);
   contrast(b, 'onSecondary / secondary', c.onSecondary, c.secondary);
   b.writeln('\nLAYOUT OVERFLOW / CLIPPING EXCEPTIONS');
-  if (errors.isEmpty)
+  if (errors.isEmpty) {
     b.writeln('None captured during pump.');
-  else
-    for (final e in errors) b.writeln('[FLAG] ${e.exception}');
+  } else {
+    for (final e in errors) {
+      b.writeln('[FLAG] ${e.exception}');
+    }
+  }
   b.writeln('\nWIDGET OUTLINE (top 6 levels; framework internals omitted)');
   final rootElement = t.element(find.byKey(const ValueKey('snapshot-capture')));
   void outline(Element e, int d) {
@@ -463,7 +469,9 @@ void writeSummary() {
     output.writeln(
         'No flagged small targets, WCAG contrast failures, or captured layout exceptions were found in the generated reports.');
   } else {
-    for (final finding in findings) output.writeln(finding);
+    for (final finding in findings) {
+      output.writeln(finding);
+    }
   }
   File('docs/ui_snapshots/SUMMARY.md').writeAsStringSync(output.toString());
 }
