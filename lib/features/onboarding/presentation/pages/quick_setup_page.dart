@@ -145,10 +145,11 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   bool _validateReview() {
     final amounts = _bucketAmounts();
     for (var i = 0; i < _buckets.length; i++) {
-      final total = _buckets[i].categories.fold<int>(
-        0, (sum, category) => sum + category.amountMinor,
+      final total = _buckets[i].categories.fold<BigInt>(
+        BigInt.zero,
+        (sum, category) => sum + BigInt.from(category.amountMinor),
       );
-      if (total != amounts[i]) {
+      if (total != BigInt.from(amounts[i])) {
         _error = '${_buckets[i].name}: category amounts must total EGP ${(amounts[i] / 100).toStringAsFixed(2)}.';
         return false;
       }
