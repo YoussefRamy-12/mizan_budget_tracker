@@ -79,4 +79,35 @@ abstract final class QuickSetupStrings {
   static const menuBudgetPlan = 'Budget plan';
   static const exportBudgetPlan = 'Export budget plan';
   static const exportFailed = 'Could not export plan:';
+  static const newBucket = 'New bucket';
+  static const newCategory = 'New category';
+  static const needs = 'Needs';
+  static const wants = 'Wants';
+  static const savings = 'Savings';
+  static const investments = 'Investments';
+  static const giving = 'Giving';
+  static const selectedPlan = 'Selected';
+  static const monthlyIncomeLabel = 'Monthly income';
+  static const incomePrefix = 'EGP ';
+  static const reviewIncome = 'Income';
+  static const percentLabel = '%';
+  static const customPlanName = 'Custom';
+  static const notSet = 'Not set';
+  static const categoryFallback = 'Category';
+  static const bucketFallback = 'Bucket';
+  static const totalAllocated = 'Total allocated';
+  static const remaining = 'Remaining';
+  static const recalculateLimits = 'Recalculate limits from plan';
+  static const recalculatePreviewTitle = 'Review limit changes';
+  static const recalculateDescription =
+      'These category limits will be recalculated from your saved plan and monthly income. Nothing changes until you confirm.';
+  static const oldLimit = 'Current';
+  static const newLimit = 'Proposed';
+  static const confirmRecalculate = 'Confirm recalculation';
+  static const limitsUpdated = 'Budget limits updated from your plan.';
+  static const noPlanToRecalculate =
+      'Save a budget plan and monthly income before recalculating limits.';
+  static String categoryAmountMismatch(String bucketName, String amount) =>
+      '$bucketName: category amounts must total EGP $amount.';
+
 }
