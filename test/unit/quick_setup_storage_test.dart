@@ -143,7 +143,7 @@ void main() {
     expect(updated.categories.any((category) => category.id == 'food'), isTrue);
     expect(updated.categories.any((category) => category.id == 'unused'), isFalse);
     expect(
-      updated.categories.singleWhere((category) => category.id == 'food')
+      updated.categories.where((category) => category.id == 'food').single
           .monthlyLimitMinorUnits,
       0,
     );
