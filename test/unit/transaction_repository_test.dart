@@ -24,21 +24,21 @@ void main() {
   Future<void> seedCategories() async {
     final state = await dataSource.loadState();
     await dataSource.saveState(state.copyWith(categories: [
-      BudgetCategory.minorUnits(
+      const BudgetCategory.minorUnits(
         id: 'food',
         name: 'Food',
         iconCode: 1,
         colorValue: 1,
         monthlyLimitMinorUnits: 100000,
       ),
-      BudgetCategory.minorUnits(
+      const BudgetCategory.minorUnits(
         id: 'fun',
         name: 'Fun',
         iconCode: 2,
         colorValue: 2,
         monthlyLimitMinorUnits: 50000,
       ),
-      BudgetCategory.minorUnits(
+      const BudgetCategory.minorUnits(
         id: 'transport',
         name: 'Transport',
         iconCode: 3,
