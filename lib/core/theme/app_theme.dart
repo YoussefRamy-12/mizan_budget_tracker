@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
 import 'app_design_tokens.dart';
 import 'app_typography.dart';
 
@@ -98,6 +97,15 @@ abstract final class AppTheme {
         ),
       ),
       visualDensity: VisualDensity.standard,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
 
@@ -105,5 +113,5 @@ abstract final class AppTheme {
   }
 
   static Color legacyAccent(bool dark) =>
-      dark ? AppColors.violetLight : AppColors.violet;
+      dark ? AppDesignTokens.darkAccentText : AppDesignTokens.lightAccentText;
 }
