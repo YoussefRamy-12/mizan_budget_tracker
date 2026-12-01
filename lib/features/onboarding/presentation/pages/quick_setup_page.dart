@@ -456,7 +456,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: TextFormField(initialValue: bucket.name, decoration: const InputDecoration(labelText: 'Bucket name'), onChanged: (value) => bucket.name = value)),
+                          Expanded(child: TextFormField(initialValue: bucket.name, maxLength: 40, decoration: const InputDecoration(labelText: 'Bucket name'), onChanged: (value) => bucket.name = value)),
                           const SizedBox(width: 10),
                           SizedBox(width: 82, child: TextFormField(initialValue: bucket.percentage.toString(), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: '%'), onChanged: (value) => setState(() => bucket.percentage = int.tryParse(value) ?? 0))),
                           IconButton(tooltip: 'Remove bucket', onPressed: _buckets.length <= 1 ? null : () => setState(() => _buckets.removeAt(index)), icon: const Icon(Icons.delete_outline)),
@@ -467,11 +467,11 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                         final categoryIndex = categoryEntry.key;
                         final category = categoryEntry.value;
                         return Row(children: [
-                          Expanded(child: TextFormField(initialValue: category.name, decoration: const InputDecoration(labelText: 'Category'), onChanged: (value) => category.name = value)),
+                          Expanded(child: TextFormField(initialValue: category.name, maxLength: 40, decoration: const InputDecoration(labelText: 'Category'), onChanged: (value) => category.name = value)),
                           IconButton(tooltip: 'Remove category', onPressed: bucket.categories.length <= 1 ? null : () => setState(() => bucket.categories.removeAt(categoryIndex)), icon: const Icon(Icons.remove_circle_outline)),
                         ]);
                       }),
-                      Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => setState(() => bucket.categories.add(_SetupCategory(name: 'New category'))), icon: const Icon(Icons.add), label: const Text('Add category'))),
+                      Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _buckets.fold<int>(0, (sum, item) => sum + item.categories.length) >= 30 ? null : () => setState(() => bucket.categories.add(_SetupCategory(name: 'New category'))), icon: const Icon(Icons.add), label: const Text('Add category'))),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Saving bucket'),
