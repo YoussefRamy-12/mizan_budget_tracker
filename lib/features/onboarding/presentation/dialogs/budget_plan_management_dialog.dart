@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
 import '../pages/quick_setup_page.dart';
+import '../quick_setup_strings.dart';
 
 abstract final class BudgetPlanManagementDialog {
   static Future<void> show(BuildContext context, WidgetRef ref) async {
@@ -52,36 +53,36 @@ abstract final class BudgetPlanManagementDialog {
     final mode = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Budget plan'),
+        title: const Text(QuickSetupStrings.managementTitle),
         content: SizedBox(
           width: 440,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Current plan: ${plan is Map ? plan['name'] ?? 'Not set' : 'Not set'}'),
+              Text('${QuickSetupStrings.currentPlan}: ${plan is Map ? plan['name'] ?? 'Not set' : 'Not set'}'),
               const SizedBox(height: 8),
-              Text('Existing categories: ${stored.categories.length}'),
-              Text('Saved transactions: ${stored.transactions.length}'),
+              Text('${QuickSetupStrings.existingCategories}: ${stored.categories.length}'),
+              Text('${QuickSetupStrings.savedTransactions}: ${stored.transactions.length}'),
               const SizedBox(height: 12),
-              const Text('Choose how to apply your revised plan. A preview of the proposed buckets and limits appears in the setup review step.'),
+              const Text(QuickSetupStrings.chooseApplyMode),
               const SizedBox(height: 10),
-              const Text('Merge keeps existing categories and adds the new plan categories. Replace removes unused categories, but retains categories referenced by saved transactions as legacy categories. Transactions are never deleted.'),
+              const Text('${QuickSetupStrings.mergeExplanation} ${QuickSetupStrings.replaceExplanation}'),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, null),
-            child: const Text('Cancel'),
+            child: const Text(QuickSetupStrings.cancel),
           ),
           OutlinedButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Merge'),
+            child: const Text(QuickSetupStrings.mergeTitle),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Replace unused categories'),
+            child: const Text(QuickSetupStrings.replaceTitle),
           ),
         ],
       ),
