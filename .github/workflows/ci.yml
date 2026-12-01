@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - tooling/ui-snapshot-audit
 
 permissions:
   contents: write
