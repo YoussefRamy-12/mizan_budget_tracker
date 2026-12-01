@@ -71,7 +71,7 @@ void main() {
 
     test('rejects a plan file larger than 256 KB', () {
       expect(
-        () => BudgetPlanValidator.parse(' ' * (256 * 1024 + 1)),
+        () => BudgetPlanValidator.parse(List<String>.filled(256 * 1024 + 1, ' ').join()),
         throwsFormatException,
       );
     });
