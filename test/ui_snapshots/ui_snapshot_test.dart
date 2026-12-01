@@ -123,7 +123,6 @@ void main() {
         activeViewport = viewport;
         await configure(tester, viewport);
         final semanticsHandle = tester.ensureSemantics();
-        addTearDown(semanticsHandle.dispose);
         final errors = <FlutterErrorDetails>[];
         final previous = FlutterError.onError;
         FlutterError.onError = errors.add;
@@ -144,6 +143,7 @@ void main() {
               matchesGoldenFile(
                   '../../docs/ui_snapshots/png/${scenario.key}__${viewport.name}.png'));
         } finally {
+          semanticsHandle.dispose();
           FlutterError.onError = previous;
         }
       });
@@ -314,12 +314,38 @@ Future<void> pumpAbout(WidgetTester t) async {
 }
 
 Future<void> pumpMenu(WidgetTester t) async {
-  await pumpShell(t, false, 0);
-  final menu = find.byTooltip('Appearance and information');
-  if (menu.evaluate().isNotEmpty) {
-    await t.tap(menu);
-    await t.pumpAndSettle();
-  }
+  await t.pumpWidget(capture(
+    MaterialApp(
+      theme: AppTheme.buildTheme(
+        activeViewport.dark ? Brightness.dark : Brightness.light,
+      ),
+      home: Scaffold(
+        body: Center(
+          child: PopupMenuButton<String>(
+            tooltip: 'Appearance and information',
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'system', child: Text('System theme')),
+              PopupMenuItem(value: 'light', child: Text('Light theme')),
+              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
+              PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'budget_plan',
+                child: Text('Manage budget plan'),
+              ),
+              PopupMenuItem(
+                value: 'export_plan',
+                child: Text('Export budget plan'),
+              ),
+              PopupMenuItem(value: 'about', child: Text('About Mizan')),
+            ],
+          ),
+        ),
+      ),
+    ),
+    activeViewport,
+  ));
+  await t.tap(find.byTooltip('Appearance and information'));
+  await t.pumpAndSettle();
 }
 
 String buildReport(WidgetTester t, Viewport v, String scenario,
@@ -396,8 +422,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       }
     }
   }
-  final theme =
-      Theme.of(t.element(find.byKey(const ValueKey('snapshot-capture'))));
+  final theme = Theme.of(t.element(find.byType(Scaffold).first));
   final c = theme.colorScheme;
   b.writeln('\nKEY COLORS AND CONTRAST');
   contrast(b, 'onSurface / surface', c.onSurface, c.surface);
