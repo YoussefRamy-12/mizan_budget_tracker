@@ -2,7 +2,44 @@ abstract final class MoneyUnits {
   static const int piastresPerPound = 100;
   static const int maximumSafeMinorUnits = 9007199254740991;
   static int fromEgp(num value) => fromDecimalString(value.toString());
-  static int parseEgp(String value) => fromDecimalString(value.replaceAll(',', '').trim());
+  /// Parses common monetary input forms:
+  /// - 12,50 and 1.234,50 use a decimal comma.
+  /// - 1,234.50 uses a grouping comma and decimal point.
+  /// - 1,250 uses a grouping comma when the final group has three digits.
+  static int parseEgp(String value) {
+    final input = value.trim();
+    if (input.isEmpty) throw const FormatException('Amount is empty');
+
+    final commaCount = ','.allMatches(input).length;
+    final dotCount = '.'.allMatches(input).length;
+    var normalized = input;
+
+    if (commaCount > 0 && dotCount > 0) {
+      if (input.lastIndexOf(',') > input.lastIndexOf('.')) {
+        normalized = input.replaceAll('.', '').replaceAll(',', '.');
+      } else {
+        normalized = input.replaceAll(',', '');
+      }
+    } else if (commaCount == 1) {
+      final comma = input.lastIndexOf(',');
+      final fractionalDigits = input.length - comma - 1;
+      normalized = fractionalDigits == 1 || fractionalDigits == 2
+          ? input.replaceFirst(',', '.')
+          : input.replaceAll(',', '');
+    } else if (commaCount > 1) {
+      final lastComma = input.lastIndexOf(',');
+      final trailingDigits = input.length - lastComma - 1;
+      if (trailingDigits == 1 || trailingDigits == 2) {
+        normalized = input.substring(0, lastComma).replaceAll(',', '') +
+            '.' +
+            input.substring(lastComma + 1);
+      } else {
+        normalized = input.replaceAll(',', '');
+      }
+    }
+
+    return fromDecimalString(normalized);
+  }
   static int fromDecimalString(String input) {
     final m = RegExp(r'^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$').firstMatch(input);
     if (m == null) throw FormatException('Invalid monetary value: $input');
