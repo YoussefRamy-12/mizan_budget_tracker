@@ -26,14 +26,15 @@ class BudgetPlanValidator {
     var total = 0;
     var categoryCount = 0;
     final ids = <String>{};
-    for (final item in buckets) {
+    for (var index = 0; index < buckets.length; index++) {
+      final item = buckets[index];
       if (item is! Map) throw const FormatException('Invalid bucket.');
       final bucket = Map<String, dynamic>.from(item);
-      final id = bucket['id'];
+      final id = bucket['id'] ?? 'bucket_$index';
       final name = bucket['name'];
       final percent = bucket['percent'];
       if (id is! String || id.trim().isEmpty || !ids.add(id)) {
-        throw const FormatException('Bucket IDs must be unique non-empty text.');
+        throw const FormatException('Bucket IDs must be unique non-empty text when supplied.');
       }
       if (name is! String) throw const FormatException('Invalid bucket name.');
       _validateName(name, 'Bucket name');
@@ -66,7 +67,7 @@ class BudgetPlanValidator {
       'buckets': buckets.map((item) {
         final bucket = Map<String, dynamic>.from(item as Map);
         return {
-          'id': bucket['id'],
+          'id': id,
           'name': bucket['name'],
           'percent': bucket['percent'],
           if (bucket['suggestedCategoryNames'] != null)
