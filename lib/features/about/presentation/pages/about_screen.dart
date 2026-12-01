@@ -24,7 +24,7 @@ class AboutScreen extends StatelessWidget {
         ],
       ),
       content: const SizedBox(
-        width: 380,
+        width: 320,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,8 +52,8 @@ class AboutScreen extends StatelessWidget {
       ),
       actions: [
         TextButton(
-          onPressed: null,
-          child: Text(''),
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
         ),
       ],
     );
