@@ -20,7 +20,7 @@ run_step() {
 }
 
 run_step 'flutter pub get' flutter pub get
-run_step 'dart format --set-exit-code lib test' dart format --set-exit-code lib test
+run_step 'dart format --set-exit-if-changed --output=none lib test' dart format --set-exit-if-changed --output=none lib test
 run_step 'flutter analyze' flutter analyze
 run_step 'flutter test' flutter test
 run_step 'flutter build web --release --base-href /' flutter build web --release --base-href /
