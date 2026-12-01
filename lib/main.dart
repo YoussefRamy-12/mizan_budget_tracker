@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'features/data_protection/data/storage_persistence_service.dart';
+import 'features/data_protection/presentation/providers/data_protection_providers.dart';
 import 'features/shared/presentation/providers/storage_providers.dart';
 
 void main() {
@@ -24,7 +26,26 @@ void main() {
 
     ErrorWidget.builder = (details) => const _FriendlyErrorWidget();
 
-    final prefs = await SharedPreferences.getInstance();
+    late final SharedPreferences prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } catch (error, stackTrace) {
+      debugPrint('Mizan startup failed while opening local storage: $error\\n$stackTrace');
+      runApp(const _StartupErrorApp());
+      return;
+    }
+
+    var persistenceStatus = StoragePersistenceStatus.error;
+    try {
+      persistenceStatus = await requestStoragePersistence();
+    } catch (error, stackTrace) {
+      debugPrint('Could not request persistent browser storage: $error\\n$stackTrace');
+    }
+    try {
+      await prefs.setString(storagePersistenceStatusKey, persistenceStatus.name);
+    } catch (error) {
+      debugPrint('Could not save browser persistence status: $error');
+    }
 
     runApp(
       ProviderScope(
@@ -37,6 +58,18 @@ void main() {
   }, (error, stackTrace) {
     debugPrint('Uncaught zone error: $error\n$stackTrace');
   });
+}
+
+class _StartupErrorApp extends StatelessWidget {
+  const _StartupErrorApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(body: _FriendlyErrorWidget()),
+    );
+  }
 }
 
 class _FriendlyErrorWidget extends StatelessWidget {
