@@ -28,11 +28,10 @@ void main() {
 
     expect(find.text('A clearer picture of your money.'), findsOneWidget);
     expect(find.text('I already have a backup'), findsOneWidget);
-    final payload = jsonDecode(prefs.getString(
-      SharedPreferencesBudgetDataSource.storageKey,
-    )!) as Map<String, dynamic>;
-    expect(payload['categories'], isEmpty);
-    expect(payload['transactions'], isEmpty);
+    expect(
+      prefs.getString(SharedPreferencesBudgetDataSource.storageKey),
+      isNull,
+    );
   });
 
   testWidgets('refresh at Review resumes wizard and does not auto-complete',
