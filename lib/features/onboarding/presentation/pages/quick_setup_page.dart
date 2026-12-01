@@ -730,8 +730,20 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                 ),
               );
             }),
+            const Divider(height: 24),
             Text(
-                'Every bucket must balance exactly. Change category amounts, not the plan total.',
+              '${QuickSetupStrings.totalAllocated}: EGP ${(totalAllocated.toDouble() / 100).toStringAsFixed(2)}',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            Text(
+              '${QuickSetupStrings.remaining}: EGP ${(remaining.toDouble() / 100).toStringAsFixed(2)}',
+              style: TextStyle(
+                color: remaining == BigInt.zero ? AppColors.mint : AppColors.coral,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(QuickSetupStrings.reviewBalance,
                 style: Theme.of(context).textTheme.bodySmall),
           ],
         );
