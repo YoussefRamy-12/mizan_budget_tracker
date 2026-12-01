@@ -1,9 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:budget_glass/core/errors/failures.dart';
 import 'package:budget_glass/features/shared/data/data_sources/budget_storage_data_source.dart';
+import 'package:budget_glass/features/shared/presentation/providers/storage_providers.dart';
+import 'package:budget_glass/features/onboarding/presentation/providers/quick_setup_providers.dart';
+import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
+import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
+import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 
 void main() {
   setUp(() {
@@ -80,4 +86,67 @@ void main() {
     await expectLater(source.loadState(), throwsA(isA<StorageFailure>()));
     expect(prefs.getString(SharedPreferencesBudgetDataSource.storageKey), raw);
   });
+  test('replace mode preserves transactions and referenced legacy categories', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final source = SharedPreferencesBudgetDataSource(prefs);
+    final empty = await source.loadState();
+    final food = BudgetCategory.minorUnits(
+      id: 'food',
+      name: 'Food',
+      iconCode: 1,
+      colorValue: 1,
+      monthlyLimitMinorUnits: 50000,
+    );
+    final unused = BudgetCategory.minorUnits(
+      id: 'unused',
+      name: 'Unused',
+      iconCode: 1,
+      colorValue: 1,
+      monthlyLimitMinorUnits: 25000,
+    );
+    final transaction = MoneyTransaction.minorUnits(
+      id: 'expense-1',
+      title: 'Groceries',
+      categoryId: 'food',
+      amountMinorUnits: 1000,
+      type: TxType.expense,
+      date: DateTime(2026, 12, 1),
+      note: '',
+    );
+    await source.saveState(empty.copyWith(
+      categories: [food, unused],
+      transactions: [transaction],
+    ));
+
+    final container = ProviderContainer(overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(quickSetupControllerProvider).completeSetup(
+      incomeMinor: 100000,
+      planName: 'Custom',
+      replaceExisting: true,
+      buckets: [
+        {
+          'id': 'needs',
+          'name': 'Needs',
+          'percentage': 100,
+          'type': 'spending',
+          'categories': [{'name': 'Essentials', 'amountMinor': 100000}],
+        },
+      ],
+    );
+
+    final updated = await source.loadState();
+    expect(updated.transactions.single.id, 'expense-1');
+    expect(updated.transactions.single.categoryId, 'food');
+    expect(updated.categories.any((category) => category.id == 'food'), isTrue);
+    expect(updated.categories.any((category) => category.id == 'unused'), isFalse);
+    expect(
+      updated.categories.singleWhere((category) => category.id == 'food')
+          .monthlyLimitMinorUnits,
+      0,
+    );
+  });
+
 }
