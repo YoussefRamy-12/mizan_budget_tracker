@@ -162,6 +162,33 @@ void main() {
     expect(transactions.any((t) => t.id == 'demo1'), isFalse);
   });
 
+  test('re-adding a deleted transaction preserves an intervening write',
+      () async {
+    await seedTransactions();
+    final initial = await repository.getTransactions();
+    final original = initial.firstWhere((transaction) => transaction.id == 'demo1');
+
+    await repository.deleteTransaction(original.id);
+
+    final intervening = MoneyTransaction(
+      id: 'intervening-write',
+      title: 'Lunch',
+      categoryId: 'food',
+      amount: 120,
+      type: TxType.expense,
+      date: DateTime(2026, 12, 6),
+      note: 'Saved after deletion',
+    );
+    await repository.addTransaction(intervening);
+    await repository.addTransaction(original);
+
+    final restored = await repository.getTransactions();
+    expect(restored, contains(original));
+    expect(restored, contains(intervening));
+    expect(restored.where((transaction) => transaction.id == original.id),
+        hasLength(1));
+  });
+
   test('deleting a transaction updates recalculation accurately', () async {
     await seedTransactions();
     final beforeDelete = await repository.getTransactions();
