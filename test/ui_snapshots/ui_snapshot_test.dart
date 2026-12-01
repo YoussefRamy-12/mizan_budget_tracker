@@ -241,6 +241,7 @@ Future<void> pumpSetup(WidgetTester t, int step) async {
     activeViewport,
   ));
 }
+
 Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
   await t.pumpWidget(capture(
       scope(
