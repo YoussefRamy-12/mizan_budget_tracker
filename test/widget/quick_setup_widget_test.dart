@@ -21,6 +21,13 @@ void main() {
         child: const MaterialApp(home: QuickSetupGate()),
       );
 
+  Future<void> tapVisibleText(WidgetTester tester, String value) async {
+    final finder = find.text(value);
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('fresh browser shows welcome and has no demo data',
       (tester) async {
     final prefs = await preferences();
@@ -131,8 +138,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Customize your buckets'), findsOneWidget);
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
+    await tapVisibleText(tester, 'Continue');
     expect(find.textContaining('total exactly 100%'), findsOneWidget);
     expect(find.text('Customize your buckets'), findsOneWidget);
   });
@@ -178,8 +184,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Finish setup'));
-    await tester.pumpAndSettle();
+    await tapVisibleText(tester, 'Finish setup');
 
     final payload = jsonDecode(prefs.getString(
       SharedPreferencesBudgetDataSource.storageKey,
@@ -203,8 +208,7 @@ void main() {
     await tester.pumpWidget(gate(prefs));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('I already have a backup'));
-    await tester.pumpAndSettle();
+    await tapVisibleText(tester, 'I already have a backup');
     expect(find.text('Data Backup & Restore'), findsOneWidget);
     expect(find.text('Restore Backup'), findsOneWidget);
   });
