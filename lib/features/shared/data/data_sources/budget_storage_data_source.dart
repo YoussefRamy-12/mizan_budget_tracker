@@ -5,20 +5,34 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/money/money_units.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
-import '../defaults/default_seed_data.dart';
 
 @immutable
 class BudgetStoredState {
-  const BudgetStoredState(
-      {required this.categories, required this.transactions});
+  const BudgetStoredState({
+    required this.categories,
+    required this.transactions,
+    this.settings = const {
+      'setupCompleted': false,
+      'setupStep': 'welcome',
+      'monthlyIncomeMinor': 0,
+      'currency': 'EGP',
+      'plan': null,
+      'draft': null,
+    },
+  });
   final List<BudgetCategory> categories;
   final List<MoneyTransaction> transactions;
-  BudgetStoredState copyWith(
-          {List<BudgetCategory>? categories,
-          List<MoneyTransaction>? transactions}) =>
-      BudgetStoredState(
-          categories: categories ?? this.categories,
-          transactions: transactions ?? this.transactions);
+  final Map<String, dynamic> settings;
+
+  BudgetStoredState copyWith({
+    List<BudgetCategory>? categories,
+    List<MoneyTransaction>? transactions,
+    Map<String, dynamic>? settings,
+  }) => BudgetStoredState(
+    categories: categories ?? this.categories,
+    transactions: transactions ?? this.transactions,
+    settings: settings ?? this.settings,
+  );
 }
 
 abstract class BudgetStorageDataSource {
@@ -32,67 +46,139 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
   static const String storageKey = 'mizan_budget_state_v1';
   // SharedPreferences web prefixes keys in localStorage with "flutter.".
   static const String browserStorageKey = 'flutter.mizan_budget_state_v1';
-  static const int currentSchemaVersion = 2;
+  static const int currentSchemaVersion = 3;
   static const String recoverySnapshotKey =
       'mizan_budget_state_v1_pre_v2_snapshot';
+  static const String preV3SnapshotKey =
+      'mizan_budget_state_v1_pre_v3_snapshot';
 
   @override
   Future<BudgetStoredState> loadState() async {
-    // SharedPreferences' legacy API caches values in memory. reload() refreshes
-    // its cache from localStorage before each repository read-modify-write.
     await _prefs.reload();
     final raw = _prefs.getString(storageKey);
     if (raw == null) {
-      final initial = BudgetStoredState(
-          categories: DefaultSeedData.createDefaultCategories(),
-          transactions: DefaultSeedData.createDefaultTransactions());
-      await saveState(initial);
-      return initial;
+      final fresh = BudgetStoredState(
+        categories: const [],
+        transactions: const [],
+        settings: const {
+          'setupCompleted': false,
+          'setupStep': 'welcome',
+          'monthlyIncomeMinor': 0,
+          'currency': 'EGP',
+          'plan': null,
+          'draft': null,
+        },
+      );
+      await saveState(fresh);
+      return fresh;
     }
+
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! Map) {
         throw const FormatException('Stored payload must be an object');
       }
-      final map = Map<String, dynamic>.from(decoded);
-      final version = map['schemaVersion'] ?? 1;
-      if (version is! int) {
+      var map = Map<String, dynamic>.from(decoded);
+      var version = map['schemaVersion'] ?? 1;
+      if (version is! int || version < 1) {
         throw const FormatException('Invalid schemaVersion');
       }
-      if (version == 1) {
-        final migrated = _migrateV1(map);
-        _validateV2(migrated);
-        if (_prefs.getString(recoverySnapshotKey) == null) {
-          try {
-            final saved = await _prefs.setString(recoverySnapshotKey, raw);
-            if (!saved) {
-              throw const StorageFailure(
-                  'Could not preserve the pre-migration recovery snapshot. Migration was not applied.');
-            }
-          } catch (error) {
-            if (error is StorageFailure) rethrow;
-            if (_isQuotaExceeded(error)) {
-              throw const StorageFailure(
-                  'Your browser storage is full. Export a backup and free up storage before migrating your budget.');
-            }
-            rethrow;
-          }
-        }
-        final state = _stateFromV2(migrated);
-        await _writePayload(migrated);
-        return state;
+      // Never downgrade or rewrite a payload produced by a newer application.
+      if (version > currentSchemaVersion) {
+        throw FormatException(
+          'Stored schema $version is newer than supported schema $currentSchemaVersion. This app will not write to it.',
+        );
       }
+
+      if (version == 1) {
+        final migratedV2 = _migrateV1(map);
+        _validateV2(migratedV2);
+        if (_prefs.getString(recoverySnapshotKey) == null) {
+          await _saveSnapshot(recoverySnapshotKey, raw);
+        }
+        map = migratedV2;
+        version = 2;
+      }
+
+      if (version == 2) {
+        _validateV2(map);
+        if (_prefs.getString(preV3SnapshotKey) == null) {
+          // The exact source payload is retained before the v2 -> v3 write.
+          await _saveSnapshot(preV3SnapshotKey, raw);
+        }
+        // A payload existed before v3 migration, so this is an existing
+        // installation regardless of whether its category list is empty.
+        final upgraded = <String, dynamic>{
+          ...map,
+          'schemaVersion': currentSchemaVersion,
+          'settings': _defaultSettings(setupCompleted: true),
+        };
+        _validateV3(upgraded);
+        await _writePayload(upgraded);
+        return _stateFromV3(upgraded);
+      }
+
       if (version != currentSchemaVersion) {
         throw FormatException('Unsupported storage schema version: $version');
       }
-      _validateV2(map);
-      return _stateFromV2(map);
+      _validateV3(map);
+      final settings = _normalizedSettings(map['settings']);
+      if (!mapEquals(settings, map['settings'])) {
+        map = {...map, 'settings': settings};
+      }
+      return _stateFromV3(map);
     } on StorageFailure {
       rethrow;
     } catch (error) {
       debugPrint('Error reading stored budget state: $error');
       throw StorageFailure(
-          'Stored budget data is invalid. Your original data was preserved. Details: $error');
+        'Stored budget data is invalid. Your original data was preserved. Details: $error',
+      );
+    }
+  }
+
+  Map<String, dynamic> _defaultSettings({required bool setupCompleted}) => {
+        'setupCompleted': setupCompleted,
+        'setupStep': 'welcome',
+        'monthlyIncomeMinor': 0,
+        'currency': 'EGP',
+        'plan': null,
+        'draft': null,
+      };
+
+  Map<String, dynamic> _normalizedSettings(dynamic value) {
+    final settings = Map<String, dynamic>.from(value as Map);
+    const steps = {
+      'welcome',
+      'currency',
+      'income',
+      'choosePlan',
+      'customize',
+      'review',
+      'finish',
+    };
+    if (!steps.contains(settings['setupStep'])) {
+      settings['setupStep'] = 'welcome';
+    }
+    return settings;
+  }
+
+  Future<void> _saveSnapshot(String key, String raw) async {
+    try {
+      final saved = await _prefs.setString(key, raw);
+      if (!saved) {
+        throw const StorageFailure(
+          'Could not preserve the pre-migration recovery snapshot. Migration was not applied.',
+        );
+      }
+    } catch (error) {
+      if (error is StorageFailure) rethrow;
+      if (_isQuotaExceeded(error)) {
+        throw const StorageFailure(
+          'Your browser storage is full. Export a backup and free up storage before migrating your budget.',
+        );
+      }
+      throw StorageFailure('Could not save migration snapshot: $error');
     }
   }
 
@@ -133,7 +219,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     }
     return {
       ...v1,
-      'schemaVersion': currentSchemaVersion,
+      'schemaVersion': 2,
       'categories': migratedCategories,
       'transactions': migratedTransactions
     };
@@ -199,15 +285,35 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     }
   }
 
-  BudgetStoredState _stateFromV2(Map<String, dynamic> map) => BudgetStoredState(
-      categories: (map['categories'] as List)
-          .map((item) =>
-              BudgetCategory.fromJson(Map<String, dynamic>.from(item as Map)))
-          .toList(),
-      transactions: (map['transactions'] as List)
-          .map((item) =>
-              MoneyTransaction.fromJson(Map<String, dynamic>.from(item as Map)))
-          .toList());
+  void _validateV3(Map<String, dynamic> map) {
+    _validateV2(map);
+    final settings = map['settings'];
+    if (settings is! Map) {
+      throw const FormatException('Schema v3 payload must contain settings.');
+    }
+    final value = Map<String, dynamic>.from(settings);
+    if (value['setupCompleted'] is! bool ||
+        value['setupStep'] is! String ||
+        value['monthlyIncomeMinor'] is! int ||
+        (value['monthlyIncomeMinor'] as int) < 0 ||
+        value['currency'] != 'EGP' ||
+        (value['plan'] != null && value['plan'] is! Map) ||
+        (value['draft'] != null && value['draft'] is! Map)) {
+      throw const FormatException('Invalid settings in schema v3.');
+    }
+  }
+
+  BudgetStoredState _stateFromV3(Map<String, dynamic> map) => BudgetStoredState(
+        categories: (map['categories'] as List)
+            .map((item) => BudgetCategory.fromJson(
+                Map<String, dynamic>.from(item as Map)))
+            .toList(),
+        transactions: (map['transactions'] as List)
+            .map((item) => MoneyTransaction.fromJson(
+                Map<String, dynamic>.from(item as Map)))
+            .toList(),
+        settings: _normalizedSettings(map['settings']),
+      );
 
   Future<void> _writePayload(Map<String, dynamic> payload) async {
     try {
@@ -233,12 +339,26 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
   @override
   Future<void> saveState(BudgetStoredState state) async {
+    await _prefs.reload();
+    final raw = _prefs.getString(storageKey);
+    if (raw != null) {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        final version = decoded['schemaVersion'] ?? 1;
+        if (version is int && version > currentSchemaVersion) {
+          throw StorageFailure(
+            'Stored schema $version is newer than supported schema $currentSchemaVersion. This app will not write to it.',
+          );
+        }
+      }
+    }
     final payload = {
       'schemaVersion': currentSchemaVersion,
       'categories': state.categories.map((e) => e.toJson()).toList(),
-      'transactions': state.transactions.map((e) => e.toJson()).toList()
+      'transactions': state.transactions.map((e) => e.toJson()).toList(),
+      'settings': _normalizedSettings(state.settings),
     };
-    _validateV2(payload);
+    _validateV3(payload);
     await _writePayload(payload);
   }
 }
