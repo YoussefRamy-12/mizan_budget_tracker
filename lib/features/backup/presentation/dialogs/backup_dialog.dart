@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../data_protection/data/storage_persistence_status.dart';
 import '../../../data_protection/presentation/providers/data_protection_providers.dart';
@@ -32,7 +33,41 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
 
   BackupData? _previewData;
   String? _errorMessage;
+  String? _technicalDetails;
   bool _isProcessing = false;
+
+  String _friendlyError(Object error, {required String fallback}) {
+    if (error is ValidationFailure) {
+      if (error.message.startsWith('Invalid JSON format:')) {
+        return 'This backup file is not valid JSON.';
+      }
+      return error.message;
+    }
+    if (error is FormatException &&
+        error.message.toString().contains('Backup file is too large')) {
+      return 'Backup file is too large. Maximum supported size is 10 MB.';
+    }
+    if (error is StorageFailure) {
+      if (error.message.contains('recovery could not be completed')) {
+        return 'Restore and automatic recovery both failed. Your recovery snapshot is still available.';
+      }
+      if (error.message.contains('restored automatically')) {
+        return 'Restore failed. Your previous data was recovered automatically.';
+      }
+      if (error.message.contains('previous data was restored')) {
+        return 'Your previous data was restored, but the recovery snapshot could not be cleared.';
+      }
+      if (error.message.contains('recovery snapshot')) {
+        return 'A recovery snapshot could not be saved. No data was changed.';
+      }
+    }
+    return fallback;
+  }
+
+  void _showError(Object error, {required String fallback}) {
+    _errorMessage = _friendlyError(error, fallback: fallback);
+    _technicalDetails = error.toString();
+  }
 
   @override
   void initState() {
@@ -64,7 +99,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = 'Failed to download backup: $e');
+        setState(() => _showError(e, fallback: 'Could not download your backup. Please try again.'));
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -89,7 +124,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = 'Failed to copy backup: $e');
+        setState(() => _showError(e, fallback: 'Could not copy your backup. Please try again.'));
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -99,6 +134,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
   Future<void> _handlePickFile() async {
     setState(() {
       _errorMessage = null;
+      _technicalDetails = null;
       _previewData = null;
       _isProcessing = true;
     });
@@ -106,7 +142,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
     try {
       final content = await FileHandler.pickJsonFile();
       if (content == null || content.trim().isEmpty) {
-        setState(() => _isProcessing = false);
+        if (mounted) setState(() => _isProcessing = false);
         return;
       }
 
@@ -117,16 +153,19 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
         _isProcessing = false;
       });
     } catch (e) {
-      setState(() {
-        _errorMessage = e.toString();
-        _isProcessing = false;
-      });
+      if (mounted) {
+        setState(() {
+          _showError(e, fallback: 'Could not read or validate this backup file.');
+          _isProcessing = false;
+        });
+      }
     }
   }
 
   void _handleValidatePasted() {
     setState(() {
       _errorMessage = null;
+      _technicalDetails = null;
       _previewData = null;
     });
 
@@ -135,7 +174,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
           ref.read(backupServiceProvider).validateBackupString(_pasteCtrl.text);
       setState(() => _previewData = parsed);
     } catch (e) {
-      setState(() => _errorMessage = e.toString());
+      setState(() => _showError(e, fallback: 'This backup could not be validated. Check the file and try again.'));
     }
   }
 
@@ -163,14 +202,64 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       if (mounted) {
         setState(() {
           _isProcessing = false;
-          _errorMessage = 'Failed to restore backup: $e';
+          _showError(e, fallback: 'Could not restore this backup. Your existing data has been protected where possible.');
         });
       }
     }
   }
 
+  Future<void> _handleUndoRestore() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Undo last restore?'),
+        content: const Text(
+          'This will replace the current data with the snapshot saved immediately before the last restore.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Undo restore'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+      _technicalDetails = null;
+    });
+    try {
+      await ref.read(backupServiceProvider).undoLastRestore();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Previous data restored successfully.'),
+          backgroundColor: AppColors.mint,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        setState(() => _showError(
+          error,
+          fallback: 'Could not undo the last restore. The recovery snapshot has been kept.',
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final restoreSnapshot = ref.watch(restoreSnapshotExistsProvider);
     final categories =
         ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
     final transactions =
@@ -200,6 +289,17 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (restoreSnapshot.valueOrNull == true) ...[
+              Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  onPressed: _isProcessing ? null : _handleUndoRestore,
+                  icon: const Icon(Icons.undo_rounded, size: 18),
+                  label: const Text('Undo last restore'),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
@@ -277,13 +377,40 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                         color: AppColors.coral, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        _errorMessage!,
-                        style: const TextStyle(
-                          color: AppColors.coral,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _errorMessage!,
+                            style: const TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (_technicalDetails != null) ...[
+                            const SizedBox(height: 4),
+                            ExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              childrenPadding: const EdgeInsets.only(bottom: 4),
+                              dense: true,
+                              title: const Text(
+                                'Technical details',
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                              ),
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: SelectableText(
+                                    _technicalDetails!,
+                                    style: const TextStyle(fontSize: 10),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ],
@@ -337,7 +464,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               const SizedBox(height: 6),
                               Text('• Categories: ${categories.length}'),
                               Text('• Transactions: ${transactions.length}'),
-                              const Text('• Format: Mizan Backup v1 (JSON)'),
+                              const Text('• Format: Mizan Backup v2 (JSON)'),
                             ],
                           ),
                         ),
