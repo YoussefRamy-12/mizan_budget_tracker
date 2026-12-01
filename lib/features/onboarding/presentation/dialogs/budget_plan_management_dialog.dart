@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
+import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../budget_plan/domain/services/budget_plan_recalculator.dart';
 import '../pages/quick_setup_page.dart';
 import '../quick_setup_strings.dart';
@@ -178,6 +179,7 @@ abstract final class BudgetPlanManagementDialog {
         );
         if (confirmed == true && context.mounted) {
           await service.apply();
+          ref.invalidate(categoryListNotifierProvider);
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text(QuickSetupStrings.limitsUpdated)),
