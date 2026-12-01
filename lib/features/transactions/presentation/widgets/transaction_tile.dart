@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/formatting/currency_formatters.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../domain/entities/money_transaction.dart';
@@ -97,8 +97,8 @@ class TransactionTile extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: transaction.type == TxType.income
-                          ? AppColors.mint
-                          : AppColors.coral,
+                          ? AppDesignTokens.darkAccentText
+                          : AppDesignTokens.warningFill,
                     ),
                   ),
                 ],
@@ -113,7 +113,7 @@ class TransactionTile extends StatelessWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.coral,
+              backgroundColor: AppDesignTokens.warningFill,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
@@ -131,8 +131,8 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = transaction.type == TxType.income
-        ? AppColors.mint
-        : (category?.color ?? AppColors.violet);
+        ? AppDesignTokens.darkAccentText
+        : (category?.color ?? AppDesignTokens.accentFill);
 
     final showActions = canEdit || canDelete;
 
@@ -188,7 +188,7 @@ class TransactionTile extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 fontSize: compact ? 12 : 13,
                 color: transaction.type == TxType.income
-                    ? AppColors.mint
+                    ? AppDesignTokens.darkAccentText
                     : Theme.of(context).colorScheme.onSurface,
               ),
             ),
