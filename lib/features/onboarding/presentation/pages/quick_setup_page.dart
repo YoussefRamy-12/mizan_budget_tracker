@@ -7,6 +7,7 @@ import '../../../backup/presentation/dialogs/backup_dialog.dart';
 import '../../../budget_plan/domain/services/budget_plan_calculator.dart';
 import '../../../budget_plan/domain/services/budget_plan_validator.dart';
 import '../providers/quick_setup_providers.dart';
+import '../quick_setup_strings.dart';
 
 class QuickSetupPage extends ConsumerStatefulWidget {
   const QuickSetupPage({
@@ -25,13 +26,13 @@ class QuickSetupPage extends ConsumerStatefulWidget {
 class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   final _incomeController = TextEditingController();
   int _step = 0;
-  String _planName = '50/30/20';
+  String _planName = QuickSetupStrings.template503020;
   List<_SetupBucket> _buckets = [];
   String? _error;
   bool _saving = false;
 
   static const _stepNames = [
-    'Welcome', 'Currency', 'Monthly income', 'Choose plan',
+    'Welcome', 'Currency', QuickSetupStrings.incomeTitle, 'Choose plan',
     'Customize', 'Review', 'Finish',
   ];
 
@@ -52,7 +53,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         )).toList();
       }
     }
-    if (_buckets.isEmpty) _selectTemplate('50/30/20');
+    if (_buckets.isEmpty) _selectTemplate(QuickSetupStrings.template503020);
   }
 
   @override
@@ -62,7 +63,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   }
 
   void _selectTemplate(String name) {
-    final specs = name == '50/15/15/15/5'
+    final specs = name == QuickSetupStrings.templateFive
         ? [
             ('Needs', 50, 'spending'),
             ('Wants', 15, 'spending'),
@@ -104,7 +105,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
     } catch (error) {
       if (mounted) setState(() {
         _saving = false;
-        _error = 'Could not save this step. Your progress is still on this screen. Please try again.';
+        _error = QuickSetupStrings.couldNotSaveStep;
       });
     }
   }
@@ -131,12 +132,12 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
     if (_buckets.isEmpty || _buckets.any((bucket) =>
         bucket.name.trim().isEmpty || bucket.categories.isEmpty ||
         bucket.categories.any((category) => category.name.trim().isEmpty))) {
-      _error = 'Every bucket needs a name and at least one category.';
+      _error = QuickSetupStrings.invalidCustomize;
       return false;
     }
     if (_buckets.fold<int>(0, (sum, bucket) => sum + bucket.percentage) != 100 ||
         _buckets.any((bucket) => bucket.percentage < 1 || bucket.percentage > 100)) {
-      _error = 'Bucket percentages must be whole numbers that total exactly 100%.';
+      _error = QuickSetupStrings.invalidPercentages;
       return false;
     }
     return true;
@@ -166,7 +167,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
           return;
         case 2:
           if (_incomeMinor <= 0) {
-            setState(() => _error = 'Enter a monthly income greater than zero.');
+            setState(() => _error = QuickSetupStrings.invalidIncome);
             return;
           }
           await _saveDraft(3);
@@ -188,7 +189,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
           return;
       }
     } on FormatException {
-      setState(() => _error = 'Enter a valid EGP amount.');
+      setState(() => _error = QuickSetupStrings.invalidMoney);
     } on ArgumentError catch (error) {
       setState(() => _error = error.message.toString());
     }
@@ -210,7 +211,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
     } catch (error) {
       if (mounted) setState(() {
         _saving = false;
-        _error = 'Mizan could not save your budget. Your setup is not complete. Please try again.';
+        _error = QuickSetupStrings.saveFailed;
       });
     }
   }
@@ -230,7 +231,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
       final accepted = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text('Import ${plan['name']}?'),
+          title: Text('${QuickSetupStrings.importTitle} ${plan['name']}?'),
           content: SizedBox(
             width: 420,
             child: Column(
@@ -245,8 +246,8 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Apply plan')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(QuickSetupStrings.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text(QuickSetupStrings.applyPlan)),
           ],
         ),
       );
@@ -273,7 +274,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
     } catch (error) {
       if (mounted) setState(() {
         _saving = false;
-        _error = 'This plan file could not be validated: $error';
+        _error = '${QuickSetupStrings.importInvalid} $error';
       });
     }
   }
@@ -311,7 +312,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                           child: const Icon(Icons.auto_graph_rounded, color: Colors.white),
                         ),
                         const SizedBox(width: 12),
-                        const Text('mizan', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                        const Text(QuickSetupStrings.brand, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
                         const Spacer(),
                         Text('${_step + 1} / 7', style: Theme.of(context).textTheme.labelLarge),
                       ],
@@ -344,14 +345,14 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                         if (_step > 0)
                           OutlinedButton(
                             onPressed: _saving ? null : _back,
-                            child: const Text('Back'),
+                            child: const Text(QuickSetupStrings.back),
                           ),
                         const Spacer(),
                         FilledButton(
                           onPressed: _saving ? null : _continue,
                           child: _saving
                               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : Text(_step == 6 ? 'Finish setup' : 'Continue'),
+                              : Text(_step == 6 ? QuickSetupStrings.finishSetup : QuickSetupStrings.continueLabel),
                         ),
                       ],
                     ),
@@ -373,9 +374,9 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
           children: [
             const Icon(Icons.account_balance_wallet_rounded, size: 42, color: AppColors.violet),
             const SizedBox(height: 16),
-            const Text('A clearer picture of your money.', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.welcomeTitle, style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800)),
             const SizedBox(height: 10),
-            const Text('Set up your monthly budget in a few simple steps. Your data stays in this browser; Mizan has no account or cloud sync.'),
+            const Text(QuickSetupStrings.welcomeBody),
             const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: _saving ? null : () async {
@@ -383,7 +384,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                 ref.invalidate(quickSetupStateProvider);
               },
               icon: const Icon(Icons.restore_rounded),
-              label: const Text('I already have a backup'),
+              label: const Text(QuickSetupStrings.restoreBackup),
             ),
           ],
         );
@@ -391,24 +392,24 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Your currency', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            Text(QuickSetupStrings.currencyTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             SizedBox(height: 12),
-            ListTile(leading: Icon(Icons.currency_exchange), title: Text('Egyptian Pound'), subtitle: Text('EGP — Egyptian Pound'), trailing: Icon(Icons.check_circle, color: AppColors.mint)),
-            Text('Mizan currently supports EGP. All amounts are stored precisely in piastres.'),
+            ListTile(leading: Icon(Icons.currency_exchange), title: Text(QuickSetupStrings.egyptianPound), subtitle: Text(QuickSetupStrings.currencyCode), trailing: Icon(Icons.check_circle, color: AppColors.mint)),
+            Text(QuickSetupStrings.currencyBody),
           ],
         );
       case 2:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Monthly income', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.incomeTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            const Text('What amount do you want to plan with each month?'),
+            const Text(QuickSetupStrings.incomeQuestion),
             const SizedBox(height: 18),
             TextField(
               controller: _incomeController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Monthly income', prefixText: 'EGP ', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: QuickSetupStrings.incomeTitle, prefixText: 'EGP ', border: OutlineInputBorder()),
             ),
           ],
         );
@@ -416,11 +417,11 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Choose your plan', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.choosePlanTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 14),
-            _planOption('50/30/20', 'Needs 50% · Wants 30% · Savings 20%'),
+            _planOption(QuickSetupStrings.template503020, QuickSetupStrings.template503020Description),
             const SizedBox(height: 8),
-            _planOption('50/15/15/15/5', 'Needs · Wants · Savings · Investments · Giving'),
+            _planOption(QuickSetupStrings.templateFive, QuickSetupStrings.templateFiveDescription),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => setState(() {
@@ -432,9 +433,9 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                 ];
               }),
               icon: const Icon(Icons.tune_rounded),
-              label: const Text('Create a custom plan'),
+              label: const Text(QuickSetupStrings.customPlan),
             ),
-            TextButton.icon(onPressed: _importPlan, icon: const Icon(Icons.file_upload_outlined), label: const Text('Import plan JSON')),
+            TextButton.icon(onPressed: _importPlan, icon: const Icon(Icons.file_upload_outlined), label: const Text(QuickSetupStrings.importPlan)),
             Text('Selected: $_planName', style: Theme.of(context).textTheme.labelLarge),
           ],
         );
@@ -442,9 +443,9 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Customize your buckets', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.customizeTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text('Adjust bucket names and percentages. Total: ${_buckets.fold<int>(0, (sum, bucket) => sum + bucket.percentage)}%'),
+            Text('${QuickSetupStrings.adjustBuckets} ${_buckets.fold<int>(0, (sum, bucket) => sum + bucket.percentage)}%'),
             const SizedBox(height: 12),
             ..._buckets.asMap().entries.map((entry) {
               final index = entry.key;
@@ -457,10 +458,10 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: TextFormField(initialValue: bucket.name, maxLength: 40, decoration: const InputDecoration(labelText: 'Bucket name'), onChanged: (value) => bucket.name = value)),
+                          Expanded(child: TextFormField(initialValue: bucket.name, maxLength: 40, decoration: const InputDecoration(labelText: QuickSetupStrings.bucketName), onChanged: (value) => bucket.name = value)),
                           const SizedBox(width: 10),
                           SizedBox(width: 82, child: TextFormField(initialValue: bucket.percentage.toString(), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: '%'), onChanged: (value) => setState(() => bucket.percentage = int.tryParse(value) ?? 0))),
-                          IconButton(tooltip: 'Remove bucket', onPressed: _buckets.length <= 1 ? null : () => setState(() => _buckets.removeAt(index)), icon: const Icon(Icons.delete_outline)),
+                          IconButton(tooltip: QuickSetupStrings.removeBucket, onPressed: _buckets.length <= 1 ? null : () => setState(() => _buckets.removeAt(index)), icon: const Icon(Icons.delete_outline)),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -468,14 +469,14 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                         final categoryIndex = categoryEntry.key;
                         final category = categoryEntry.value;
                         return Row(children: [
-                          Expanded(child: TextFormField(initialValue: category.name, maxLength: 40, decoration: const InputDecoration(labelText: 'Category'), onChanged: (value) => category.name = value)),
-                          IconButton(tooltip: 'Remove category', onPressed: bucket.categories.length <= 1 ? null : () => setState(() => bucket.categories.removeAt(categoryIndex)), icon: const Icon(Icons.remove_circle_outline)),
+                          Expanded(child: TextFormField(initialValue: category.name, maxLength: 40, decoration: const InputDecoration(labelText: QuickSetupStrings.category), onChanged: (value) => category.name = value)),
+                          IconButton(tooltip: QuickSetupStrings.removeCategory, onPressed: bucket.categories.length <= 1 ? null : () => setState(() => bucket.categories.removeAt(categoryIndex)), icon: const Icon(Icons.remove_circle_outline)),
                         ]);
                       }),
-                      Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _buckets.fold<int>(0, (sum, item) => sum + item.categories.length) >= 30 ? null : () => setState(() => bucket.categories.add(_SetupCategory(name: 'New category'))), icon: const Icon(Icons.add), label: const Text('Add category'))),
+                      Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _buckets.fold<int>(0, (sum, item) => sum + item.categories.length) >= 30 ? null : () => setState(() => bucket.categories.add(_SetupCategory(name: 'New category'))), icon: const Icon(Icons.add), label: const Text(QuickSetupStrings.addCategory))),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Saving bucket'),
+                        title: const Text(QuickSetupStrings.savingBucket),
                         value: bucket.type == 'saving',
                         onChanged: (value) => setState(() => bucket.type = value ? 'saving' : 'spending'),
                       ),
@@ -491,7 +492,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                 categories: [_SetupCategory(name: 'New category')],
               ))),
               icon: const Icon(Icons.add),
-              label: const Text('Add bucket'),
+              label: const Text(QuickSetupStrings.addBucket),
             ),
           ],
         );
@@ -500,7 +501,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Review your limits', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.reviewTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text('Income: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
             const SizedBox(height: 12),
@@ -525,7 +526,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                           setState(() {});
                         },
                       )),
-                      Align(alignment: Alignment.centerRight, child: Text('Category total: EGP ${(bucket.categories.fold<int>(0, (sum, c) => sum + c.amountMinor) / 100).toStringAsFixed(2)}')),
+                      Align(alignment: Alignment.centerRight, child: Text('${QuickSetupStrings.categoryTotal}: EGP ${(bucket.categories.fold<int>(0, (sum, c) => sum + c.amountMinor) / 100).toStringAsFixed(2)}')),
                     ],
                   ),
                 ),
@@ -540,12 +541,12 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
           children: [
             const Icon(Icons.check_circle_rounded, color: AppColors.mint, size: 48),
             const SizedBox(height: 12),
-            const Text('Your budget is ready', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.finishTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            const Text('Finish to save all categories, limits and your plan together. Your dashboard will open after the save succeeds.'),
+            const Text(QuickSetupStrings.finishBody),
             const SizedBox(height: 12),
             Text('Monthly income: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
-            Text('Buckets: ${_buckets.length}'),
+            Text('${QuickSetupStrings.finishBuckets}: ${_buckets.length}'),
           ],
         );
     }
