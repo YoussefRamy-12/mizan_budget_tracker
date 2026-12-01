@@ -23,7 +23,8 @@ void main() {
     );
   });
 
-  test('existing users without a saved preference retain system appearance', () {
+  test('existing users without a saved preference retain system appearance',
+      () {
     expect(
       resolveInitialThemeMode(
         savedThemeMode: null,
