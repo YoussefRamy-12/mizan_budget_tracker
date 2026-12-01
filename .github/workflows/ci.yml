@@ -65,10 +65,6 @@ jobs:
           flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Build snapshot contact sheets
-        shell: pwsh
-        run: ./scripts/make_contact_sheet.ps1
-
       - name: Upload generated snapshot audit artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -76,7 +72,6 @@ jobs:
           path: |
             docs/ui_snapshots/*.txt
             docs/ui_snapshots/png/*.png
-            docs/ui_snapshots/contact_sheets/*.jpg
           if-no-files-found: error
 
       - name: Commit curated snapshot summary only
