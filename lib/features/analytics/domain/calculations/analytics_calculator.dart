@@ -33,6 +33,25 @@ abstract final class AnalyticsCalculator {
     return list;
   }
 
+  static int calculateSavingContributionsMinorUnits(
+    List<MoneyTransaction> transactions,
+    Set<String> savingCategoryIds,
+  ) {
+    return transactions
+        .where((transaction) =>
+            transaction.type == TxType.expense &&
+            savingCategoryIds.contains(transaction.categoryId))
+        .fold<int>(0, (sum, transaction) => sum + transaction.amountMinorUnits);
+  }
+
+  static double calculateContributionSavingsRateMinorUnits(
+    int incomeMinorUnits,
+    int savingContributionMinorUnits,
+  ) {
+    if (incomeMinorUnits <= 0) return 0;
+    return savingContributionMinorUnits / incomeMinorUnits * 100;
+  }
+
   static double calculateSavingsRateMinorUnits(
       int incomeMinorUnits, int expenseMinorUnits) {
     if (incomeMinorUnits <= 0) return 0.0;
