@@ -72,9 +72,9 @@ class _EditBudgetDialogState extends ConsumerState<EditBudgetDialog> {
             try {
               await ref.read(categoryListNotifierProvider.notifier)
                   .updateLimit(widget.category.id, value);
-              if (mounted) Navigator.pop(context);
+              if (context.mounted) Navigator.pop(context);
             } catch (error) {
-              if (mounted) {
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Could not save budget: $error')),
                 );
