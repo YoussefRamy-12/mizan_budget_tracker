@@ -251,4 +251,49 @@ void main() {
     expect((await source.loadState()).categories.single.monthlyLimitMinorUnits,
         100000);
   });
+  test('editing a plan maps to existing category IDs instead of duplicating them',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    final source = SharedPreferencesBudgetDataSource(prefs);
+    final initial = await source.loadState();
+    final food = BudgetCategory.minorUnits(
+      id: 'food',
+      name: 'Food',
+      iconCode: 1,
+      colorValue: 1,
+      monthlyLimitMinorUnits: 5000,
+    );
+    await source.saveState(initial.copyWith(categories: [food]));
+
+    final container = ProviderContainer(overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(quickSetupControllerProvider).completeSetup(
+      incomeMinor: 100000,
+      planName: 'Mapped plan',
+      buckets: [
+        {
+          'id': 'needs',
+          'name': 'Needs',
+          'percentage': 100,
+          'type': 'spending',
+          'categories': [
+            {'id': 'food', 'name': 'Groceries', 'amountMinor': 100000},
+          ],
+        },
+      ],
+    );
+
+    final updated = await source.loadState();
+    expect(updated.categories, hasLength(1));
+    expect(updated.categories.single.id, 'food');
+    expect(updated.categories.single.name, 'Groceries');
+    expect(updated.categories.single.monthlyLimitMinorUnits, 100000);
+    expect(
+      (updated.settings['plan'] as Map)['buckets'].single['categoryIds'],
+      ['food'],
+    );
+  });
+
 }
