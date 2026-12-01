@@ -41,9 +41,8 @@ abstract final class MoneyUnits {
         if (!RegExp(r'^[+-]?\d{1,3}(?:,\d{3})+$').hasMatch(integerPart)) {
           throw FormatException('Invalid monetary grouping: $input');
         }
-        normalized = integerPart.replaceAll(',', '') +
-            '.' +
-            input.substring(lastComma + 1);
+        normalized =
+            '${integerPart.replaceAll(',', '')}.${input.substring(lastComma + 1)}';
       } else if (RegExp(r'^[+-]?\d{1,3}(?:,\d{3})+$').hasMatch(input)) {
         normalized = input.replaceAll(',', '');
       } else {
