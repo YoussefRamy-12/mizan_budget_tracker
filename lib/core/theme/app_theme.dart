@@ -66,6 +66,7 @@ abstract final class AppTheme {
         color: dark ? AppDesignTokens.darkText : AppDesignTokens.lightText,
       ),
       inputDecorationTheme: InputDecorationTheme(
+        constraints: const BoxConstraints(minHeight: 48),
         filled: true,
         fillColor:
             dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightElevated,
