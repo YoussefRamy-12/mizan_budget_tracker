@@ -50,9 +50,9 @@ abstract final class BackupParser {
 
     if (map.containsKey('version') && map.containsKey('data')) {
       final version = map['version'];
-      if (version is! int || (version != 1 && version != currentVersion)) {
+      if (version is! int || (version != 1 && version != 2 && version != currentVersion)) {
         throw ValidationFailure(
-          'Unsupported backup version: $version. Supported versions are 1 and $currentVersion.',
+          'Unsupported backup version: $version. Supported versions are 1, 2 and $currentVersion.',
         );
       }
       sourceVersion = version;
@@ -222,12 +222,29 @@ abstract final class BackupParser {
       transactions.add(MoneyTransaction.fromJson(row));
     }
 
+    final importedSettings = data['settings'] is Map
+        ? Map<String, dynamic>.from(data['settings'] as Map)
+        : <String, dynamic>{
+            'setupCompleted': true,
+            'setupStep': 'finish',
+            'monthlyIncomeMinor': 0,
+            'currency': 'EGP',
+            'plan': null,
+            'draft': null,
+          };
+    // Restoring a valid backup completes first-launch setup. Legacy backup
+    // formats have no settings and are treated as existing local datasets.
+    importedSettings['setupCompleted'] = true;
+    importedSettings['setupStep'] = 'finish';
+    importedSettings['currency'] = 'EGP';
+    importedSettings['draft'] = null;
     return BackupData(
       version: sourceVersion,
       app: app,
       exportedAt: exportedAt,
       categories: categories,
       transactions: transactions,
+      settings: importedSettings,
     );
   }
 
@@ -261,6 +278,7 @@ abstract final class BackupParser {
   static String serializeBackup({
     required List<BudgetCategory> categories,
     required List<MoneyTransaction> transactions,
+    Map<String, dynamic> settings = const {},
   }) {
     final backup = BackupData(
       version: currentVersion,
@@ -268,6 +286,7 @@ abstract final class BackupParser {
       exportedAt: DateTime.now(),
       categories: categories,
       transactions: transactions,
+      settings: settings,
     );
     return const JsonEncoder.withIndent('  ').convert(backup.toJson());
   }
