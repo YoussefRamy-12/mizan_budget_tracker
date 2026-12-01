@@ -72,6 +72,7 @@ class BudgetPlanValidator {
           'id': id,
           'name': bucket['name'],
           'percent': bucket['percent'],
+          if (bucket['type'] != null) 'type': bucket['type'],
           if (bucket['suggestedCategoryNames'] != null)
             'suggestedCategoryNames': bucket['suggestedCategoryNames'],
         };
