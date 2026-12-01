@@ -241,7 +241,6 @@ Future<void> pumpSetup(WidgetTester t, int step) async {
     activeViewport,
   ));
 }
-
 Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
   await t.pumpWidget(capture(
       scope(
@@ -253,7 +252,9 @@ Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
       activeViewport));
   await t.pumpAndSettle();
   if (tab > 0) {
-    final labels = ['Home', 'Activity', 'Budgets', 'Analysis'];
+    final labels = activeViewport.size.width >= 900
+        ? ['Overview', 'Transactions', 'Budgets', 'Analysis']
+        : ['Home', 'Activity', 'Budgets', 'Analysis'];
     final f = find.text(labels[tab]);
     if (f.evaluate().isNotEmpty) await t.tap(f.last);
     await t.pumpAndSettle();
@@ -351,6 +352,11 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
                       : 'node';
       b.writeln(
           '${'  ' * d}- ${x.label.isEmpty ? '(no label)' : x.label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}');
+      final isInteractive = x.hasAction(SemanticsAction.tap) ||
+          x.hasAction(SemanticsAction.longPress);
+      if (isInteractive && (n.rect.width < 48 || n.rect.height < 48)) {
+        b.writeln('  ' * (d + 1) + '[FLAG: interactive semantics target below 48×48]');
+      }
       n.visitChildren((c) {
         walk(c, d + 1);
         return true;
@@ -394,6 +400,22 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   contrast(b, 'onSurfaceVariant / surface', c.onSurfaceVariant, c.surface);
   contrast(b, 'onPrimary / primary', c.onPrimary, c.primary);
   contrast(b, 'onSecondary / secondary', c.onSecondary, c.secondary);
+  b.writeln('Text widget foregrounds against the theme surface:');
+  final seenTextPairs = <String>{};
+  for (final element in find.byType(Text).evaluate()) {
+    final widget = element.widget as Text;
+    final style = DefaultTextStyle.of(element).style.merge(widget.style);
+    final foreground = style.color ?? c.onSurface;
+    final fontSize = style.fontSize ?? 14;
+    final isLarge = fontSize >= 24 ||
+        (fontSize >= 18.66 && (style.fontWeight ?? FontWeight.normal).index >= FontWeight.w700.index);
+    final key = hex(foreground) + '/' + hex(c.surface);
+    if (seenTextPairs.add(key)) {
+      final ratio = contrastRatio(foreground, c.surface);
+      final threshold = isLarge ? 3.0 : 4.5;
+      b.writeln('- fg=${hex(foreground)} bg=${hex(c.surface)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}');
+    }
+  }
   b.writeln('\nLAYOUT OVERFLOW / CLIPPING EXCEPTIONS');
   if (errors.isEmpty) {
     b.writeln('None captured during pump.');
