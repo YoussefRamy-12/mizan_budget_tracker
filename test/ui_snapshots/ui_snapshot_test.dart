@@ -461,10 +461,34 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     }
   }
   b.writeln('\nWIDGET OUTLINE (top 6 levels; framework internals omitted)');
-  final rootElement = t.element(find.byKey(const ValueKey('snapshot-capture')));
+  final homeShell = find.byType(HomeShell);
+  final setupPage = find.byType(QuickSetupPage);
+  final dialog = find.byType(Dialog);
+  final rootElement = homeShell.evaluate().isNotEmpty
+      ? t.element(homeShell.first)
+      : setupPage.evaluate().isNotEmpty
+          ? t.element(setupPage.first)
+          : dialog.evaluate().isNotEmpty
+              ? t.element(dialog.first)
+              : t.element(find.byType(Scaffold).first);
   const frameworkWrappers = <String>{
     'MediaQuery',
     'Theme',
+    'DefaultSelectionStyle',
+    'ProviderScope',
+    'UncontrolledProviderScope',
+    'HeroControllerScope',
+    'RootRestorationScope',
+    'InheritedProviderScope',
+    'FocusTraversalGroup',
+    'Actions',
+    'Shortcuts',
+    'RestorationScope',
+    'InheritedTheme',
+    'InheritedWidget',
+    'InheritedModel',
+    'AnimatedBuilder',
+    'StatefulBuilder',
     'CupertinoTheme',
     'InheritedCupertinoTheme',
     'IconTheme',
