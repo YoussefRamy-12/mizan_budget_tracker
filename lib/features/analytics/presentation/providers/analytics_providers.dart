@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../budgets/domain/calculations/budget_calculator.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../onboarding/presentation/providers/quick_setup_providers.dart';
-import '../../../transactions/domain/entities/tx_type.dart';
 import '../../domain/calculations/analytics_calculator.dart';
 
 final rankedCategoryExpensesProvider =
@@ -32,12 +31,12 @@ final savingsRateProvider = Provider<double>((ref) {
             .addAll((item['categoryIds'] as List).whereType<String>());
       }
     }
-    final savedMinor = transactions
-        .where((transaction) =>
-            transaction.type == TxType.expense &&
-            savingCategoryIds.contains(transaction.categoryId))
-        .fold<int>(0, (sum, transaction) => sum + transaction.amountMinorUnits);
-    return savedMinor / income * 100;
+    final savedMinor = AnalyticsCalculator
+        .calculateSavingContributionsMinorUnits(transactions, savingCategoryIds);
+    return AnalyticsCalculator.calculateContributionSavingsRateMinorUnits(
+      income,
+      savedMinor,
+    );
   }
 
   // Existing installations without a plan retain the legacy net-cash-flow
