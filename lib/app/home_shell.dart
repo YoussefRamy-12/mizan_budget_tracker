@@ -576,33 +576,6 @@ class HomeShell extends ConsumerWidget {
             );
           }),
           const Spacer(),
-          InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () => BackupDialog.show(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .outline
-                      .withValues(alpha: 0.15),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.backup_outlined,
-                      size: 18, color: Theme.of(context).colorScheme.primary),
-                  SizedBox(width: 10),
-                  Text('Backup & Restore',
-                      style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
           GlassCard(
             dark: dark,
             padding: const EdgeInsets.all(14),
