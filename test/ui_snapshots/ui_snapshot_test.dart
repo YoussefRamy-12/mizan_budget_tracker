@@ -396,30 +396,13 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     walk(root, 0);
   }
   b.writeln('\nINTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)');
-  final types = <Type>[
-    ElevatedButton,
-    FilledButton,
-    OutlinedButton,
-    TextButton,
-    IconButton,
-    FloatingActionButton,
-    InkWell,
-    TextField,
-    Checkbox,
-    Switch,
-    Slider,
-    DropdownButton,
-    PopupMenuButton
-  ];
-  for (final type in types) {
-    for (final e
-        in find.byWidgetPredicate((w) => w.runtimeType == type).evaluate()) {
-      final r = e.findRenderObject();
-      if (r is RenderBox && r.hasSize) {
-        final s = r.size;
-        b.writeln(
-            '- ${e.widget.runtimeType}: ${s.width.toStringAsFixed(1)}×${s.height.toStringAsFixed(1)}${s.width < 48 || s.height < 48 ? ' [FLAG: below 48×48]' : ''}');
-      }
+  for (final e in find.byWidgetPredicate(isInteractiveWidget).evaluate()) {
+    final render = e.findRenderObject();
+    if (render is RenderBox && render.hasSize) {
+      final size = render.size;
+      b.writeln(
+        '- ${e.widget.runtimeType}: ${size.width.toStringAsFixed(1)}×${size.height.toStringAsFixed(1)}${size.width < 48 || size.height < 48 ? ' [FLAG: below 48×48]' : ''}',
+      );
     }
   }
   final theme = Theme.of(t.element(find.byType(Scaffold).first));
@@ -429,24 +412,44 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   contrast(b, 'onSurfaceVariant / surface', c.onSurfaceVariant, c.surface);
   contrast(b, 'onPrimary / primary', c.onPrimary, c.primary);
   contrast(b, 'onSecondary / secondary', c.onSecondary, c.secondary);
-  b.writeln('Text widget foregrounds against the theme surface:');
-  final seenTextPairs = <String>{};
+  b.writeln('Text widget foregrounds against their nearest Material background:');
+  final textThresholds = <String, double>{};
+  final textColors = <String, Color>{};
+  final textBackgrounds = <String, Color>{};
   for (final element in find.byType(Text).evaluate()) {
     final widget = element.widget as Text;
     final style = DefaultTextStyle.of(element).style.merge(widget.style);
     final foreground = style.color ?? c.onSurface;
+    var background = c.surface;
+    element.visitAncestorElements((ancestor) {
+      final ancestorWidget = ancestor.widget;
+      if (ancestorWidget is Material &&
+          ancestorWidget.color != null &&
+          ancestorWidget.color!.alpha > 0) {
+        background = Color.alphaBlend(ancestorWidget.color!, c.surface);
+        return false;
+      }
+      return true;
+    });
     final fontSize = style.fontSize ?? 14;
     final isLarge = fontSize >= 24 ||
         (fontSize >= 18.66 &&
             (style.fontWeight ?? FontWeight.normal).index >=
                 FontWeight.w700.index);
-    final key = '${hex(foreground)}/${hex(c.surface)}';
-    if (seenTextPairs.add(key)) {
-      final ratio = contrastRatio(foreground, c.surface);
-      final threshold = isLarge ? 3.0 : 4.5;
-      b.writeln(
-          '- fg=${hex(foreground)} bg=${hex(c.surface)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}');
-    }
+    final threshold = isLarge ? 3.0 : 4.5;
+    final key = '${hex(foreground)}/${hex(background)}';
+    textThresholds[key] = math.max(textThresholds[key] ?? 0, threshold);
+    textColors[key] = foreground;
+    textBackgrounds[key] = background;
+  }
+  for (final key in textThresholds.keys) {
+    final foreground = textColors[key]!;
+    final background = textBackgrounds[key]!;
+    final ratio = contrastRatio(foreground, background);
+    final threshold = textThresholds[key]!;
+    b.writeln(
+      '- fg=${hex(foreground)} bg=${hex(background)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}',
+    );
   }
   b.writeln('\nLAYOUT OVERFLOW / CLIPPING EXCEPTIONS');
   if (errors.isEmpty) {
@@ -461,9 +464,12 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   void outline(Element e, int d) {
     if (d > 5) return;
     final name = e.widget.runtimeType.toString();
-    if (name.startsWith('_') || name.contains('RenderObject')) return;
-    b.writeln('${'  ' * d}- $name');
-    e.visitChildren((child) => outline(child, d + 1));
+    final isFrameworkInternal =
+        name.startsWith('_') || name.contains('RenderObject');
+    if (!isFrameworkInternal) {
+      b.writeln('${'  ' * d}- $name');
+    }
+    e.visitChildren((child) => outline(child, d + (isFrameworkInternal ? 0 : 1)));
   }
 
   outline(rootElement, 0);
@@ -529,4 +535,24 @@ void writeSummary() {
     }
   }
   File('docs/ui_snapshots/SUMMARY.md').writeAsStringSync(output.toString());
+}
+
+bool isInteractiveWidget(Widget widget) {
+  if (widget is ElevatedButton) return widget.onPressed != null;
+  if (widget is FilledButton) return widget.onPressed != null;
+  if (widget is OutlinedButton) return widget.onPressed != null;
+  if (widget is TextButton) return widget.onPressed != null;
+  if (widget is IconButton) return widget.onPressed != null;
+  if (widget is FloatingActionButton) return widget.onPressed != null;
+  if (widget is InkWell) {
+    return widget.onTap != null || widget.onLongPress != null;
+  }
+  if (widget is TextField) return true;
+  if (widget is Checkbox) return widget.onChanged != null;
+  if (widget is Switch) return widget.onChanged != null;
+  if (widget is Slider) return widget.onChanged != null;
+  if (widget is DropdownButton) return widget.onChanged != null;
+  if (widget is PopupMenuButton) return widget.enabled;
+  if (widget is NavigationBar) return true;
+  return false;
 }
