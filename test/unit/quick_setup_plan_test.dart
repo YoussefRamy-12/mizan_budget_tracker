@@ -84,7 +84,7 @@ void main() {
   test('backup v3 round-trips settings while parser retains v1/v2 support', () {
     final json = BackupParser.serializeBackup(
       categories: [
-        BudgetCategory.minorUnits(
+        const BudgetCategory.minorUnits(
           id: 'food',
           name: 'Food',
           iconCode: 1,
