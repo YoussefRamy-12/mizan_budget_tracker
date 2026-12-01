@@ -37,6 +37,7 @@ class BackupService {
       exportedAt: DateTime.now(),
       categories: state.categories,
       transactions: state.transactions,
+      settings: state.settings,
     );
   }
 
@@ -91,9 +92,17 @@ class BackupService {
       );
     }
 
+    final restoredSettings = <String, dynamic>{
+      ...backup.settings,
+      'setupCompleted': true,
+      'setupStep': 'finish',
+      'currency': 'EGP',
+      'draft': null,
+    };
     final newState = BudgetStoredState(
       categories: backup.categories,
       transactions: backup.transactions,
+      settings: restoredSettings,
     );
 
     try {
