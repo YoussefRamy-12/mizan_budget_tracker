@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - ui/phase-2-design-system
 
 permissions:
   contents: write
