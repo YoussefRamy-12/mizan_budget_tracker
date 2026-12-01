@@ -4,7 +4,7 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Mizan — a personal budget tracker.">
+  <meta name="description" content="Mizan — a glassmorphic personal budget tracker.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0B0F14">
   <meta name="mobile-web-app-capable" content="yes">
@@ -54,17 +54,12 @@
       border: 3px solid rgba(244, 247, 240, .18);
       border-top-color: #C8F169;
       border-radius: 50%;
-      animation: mizan-spin .8s linear infinite;
     }
     .loading-caption {
       margin: 0;
       color: #AAB5C2;
       font-size: 13px;
       letter-spacing: .02em;
-    }
-    @keyframes mizan-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .loading-spinner { animation: none; }
     }
   </style>
 </head>
