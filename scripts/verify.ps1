@@ -13,7 +13,8 @@ foreach ($step in $steps) {
     Write-Host ""
     Write-Host "RUN  $($step.Name)" -ForegroundColor Cyan
     try {
-        & $step.File @($step.Args)
+        $arguments = $step.Args
+        & $step.File @arguments
         if ($LASTEXITCODE -ne 0) {
             throw "Command exited with code $LASTEXITCODE"
         }
