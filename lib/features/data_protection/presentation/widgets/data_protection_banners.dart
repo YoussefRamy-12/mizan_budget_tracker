@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../providers/data_protection_providers.dart';
 
 class DataProtectionBanners extends ConsumerWidget {
@@ -42,7 +41,7 @@ class DataProtectionBanners extends ConsumerWidget {
               actionLabel: 'Backup & Restore',
               onAction: onOpenBackup,
               onDismiss: controller.dismissFirstLaunchBanner,
-              accent: AppColors.violet,
+              accent: Theme.of(context).colorScheme.primary,
             ),
           if (showReminder) ...[
             if (showFirstLaunch) const SizedBox(height: 8),
@@ -56,7 +55,7 @@ class DataProtectionBanners extends ConsumerWidget {
               onAction: onOpenBackup,
               onDismiss: controller.snoozeBackupReminder,
               dismissLabel: 'Remind me in 7 days',
-              accent: AppColors.coral,
+              accent: Theme.of(context).colorScheme.error,
             ),
           ],
         ],
@@ -126,11 +125,12 @@ class _ProtectionBanner extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    FilledButton.tonal(
+                    FilledButton(
                       onPressed: onAction,
                       style: FilledButton.styleFrom(
-                        foregroundColor: accent,
-                        visualDensity: VisualDensity.compact,
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.onPrimary,
+                        minimumSize: const Size(48, 48),
                       ),
                       child: Text(actionLabel),
                     ),
@@ -146,7 +146,7 @@ class _ProtectionBanner extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Dismiss',
-            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             onPressed: onDismiss,
             icon: const Icon(Icons.close, size: 18),
           ),
