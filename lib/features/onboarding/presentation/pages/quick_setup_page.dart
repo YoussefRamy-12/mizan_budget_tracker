@@ -820,12 +820,18 @@ class _SetupBucket {
 }
 
 class _SetupCategory {
-  _SetupCategory({required this.name, this.amountMinor = 0});
+  _SetupCategory({this.id, required this.name, this.amountMinor = 0});
+  String? id;
   String name;
   int amountMinor;
 
-  Map<String, dynamic> toJson() => {'name': name, 'amountMinor': amountMinor};
+  Map<String, dynamic> toJson() => {
+        if (id != null) 'id': id,
+        'name': name,
+        'amountMinor': amountMinor,
+      };
   factory _SetupCategory.fromJson(Map<String, dynamic> json) => _SetupCategory(
+        id: json['id'] as String?,
         name: json['name'] as String,
         amountMinor: json['amountMinor'] as int? ?? 0,
       );
