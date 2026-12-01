@@ -59,11 +59,10 @@ class QuickSetupController {
         final row =
             Map<String, dynamic>.from(rawCategories[categoryIndex] as Map);
         final requestedId = row['id'] as String?;
-        final existing = requestedId == null
-            ? null
-            : existingCategoriesById[requestedId];
-        final id = existing?.id ??
-            'setup_${now}_${bucketIndex}_${categoryIndex}';
+        final existing =
+            requestedId == null ? null : existingCategoriesById[requestedId];
+        final id =
+            existing?.id ?? 'setup_${now}_${bucketIndex}_${categoryIndex}';
         final amount = row['amountMinor'] as int;
         final name = (row['name'] as String).trim();
         categories.add(existing == null
@@ -93,7 +92,8 @@ class QuickSetupController {
         .where((transaction) => transaction.categoryId != 'income')
         .map((transaction) => transaction.categoryId)
         .toSet();
-    final updatedCategoryIds = categories.map((category) => category.id).toSet();
+    final updatedCategoryIds =
+        categories.map((category) => category.id).toSet();
     final retainedLegacy = replaceExisting
         ? state.categories
             .where((category) =>
