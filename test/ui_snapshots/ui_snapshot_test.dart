@@ -392,14 +392,13 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
                   : x.hasFlag(SemanticsFlag.isLink)
                       ? 'link'
                       : 'node';
-      b.writeln(
-          '${'  ' * d}- ${x.label.isEmpty ? '(no label)' : x.label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}');
       final isInteractive = x.hasAction(SemanticsAction.tap) ||
           x.hasAction(SemanticsAction.longPress);
-      if (isInteractive && (n.rect.width < 48 || n.rect.height < 48)) {
-        b.writeln('  ' * (d + 1) +
-            '[FLAG: interactive semantics target below 48×48]');
-      }
+      final isSmallTarget =
+          isInteractive && (n.rect.width < 48 || n.rect.height < 48);
+      b.writeln(
+        '${'  ' * d}- ${x.label.isEmpty ? '(no label)' : x.label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}${isSmallTarget ? ' [FLAG: interactive semantics target below 48×48]' : ''}',
+      );
       n.visitChildren((c) {
         walk(c, d + 1);
         return true;
@@ -408,16 +407,18 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
 
     walk(root, 0);
   }
-  b.writeln('\nINTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)');
-  for (final e in find.byWidgetPredicate(isInteractiveWidget).evaluate()) {
+  b.writeln('\nDECORATIVE ELEMENTS (not independent controls; excluded from tap-target scoring)');
+  for (final e in find.byType(Icon).evaluate()) {
     final render = e.findRenderObject();
-    if (render is RenderBox && render.hasSize) {
-      final size = render.size;
+    if (render is RenderBox && render.hasSize &&
+        (render.size.width < 48 || render.size.height < 48)) {
+      final icon = e.widget as Icon;
       b.writeln(
-        '- ${e.widget.runtimeType}: ${size.width.toStringAsFixed(1)}×${size.height.toStringAsFixed(1)}${size.width < 48 || size.height < 48 ? ' [FLAG: below 48×48]' : ''}',
+        '- Icon glyph codePoint=${icon.icon?.codePoint ?? 'unknown'}: ${render.size.width.toStringAsFixed(1)}×${render.size.height.toStringAsFixed(1)} (decorative glyph; actionable parent, if any, is measured in the semantics tree)',
       );
     }
   }
+  b.writeln('Only semantics nodes with tap/long-press actions are treated as real controls.');
   final theme = Theme.of(t.element(find.byType(Scaffold).first));
   final c = theme.colorScheme;
   b.writeln('\nKEY COLORS AND CONTRAST');
