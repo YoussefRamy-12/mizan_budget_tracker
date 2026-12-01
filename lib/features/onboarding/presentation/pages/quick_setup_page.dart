@@ -488,7 +488,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                 id: 'bucket_${DateTime.now().microsecondsSinceEpoch}',
                 name: 'New bucket', percentage: 1, type: 'spending',
                 categories: [_SetupCategory(name: 'New category')],
-              )),
+              ))),
               icon: const Icon(Icons.add),
               label: const Text('Add bucket'),
             ),
