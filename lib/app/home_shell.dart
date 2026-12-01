@@ -246,7 +246,7 @@ class HomeShell extends ConsumerWidget {
                         label: const Text('Retry'),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppDesignTokens.accentFill,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppDesignTokens.accentForeground,
                           padding: const EdgeInsets.symmetric(vertical: 15),
                         ),
                       ),
@@ -503,7 +503,7 @@ class HomeShell extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child:
-                    const Icon(Icons.auto_graph_rounded, color: Colors.white),
+                    const Icon(Icons.auto_graph_rounded, color: AppDesignTokens.accentForeground),
               ),
               const SizedBox(width: 11),
               const Column(
@@ -539,7 +539,7 @@ class HomeShell extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? AppDesignTokens.accentFill.withValues(alpha: .16)
-                        : Colors.transparent,
+                        : AppDesignTokens.transparent,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
