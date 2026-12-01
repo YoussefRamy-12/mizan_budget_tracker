@@ -316,12 +316,13 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                 decoration: const InputDecoration(labelText: 'Note (optional)'),
               ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Icon(Icons.calendar_month, size: 19),
-                  const SizedBox(width: 8),
                   Text(DateFormat('EEE, d MMM yyyy').format(_date)),
-                  const Spacer(),
                   TextButton(
                     onPressed: _isSaving
                         ? null
@@ -334,7 +335,6 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                             );
                             if (picked != null) setState(() => _date = picked);
                           },
-                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                     child: const Text('Change date'),
                   ),
                 ],
