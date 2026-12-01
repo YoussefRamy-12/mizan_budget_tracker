@@ -311,6 +311,50 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         (value['draft'] != null && value['draft'] is! Map)) {
       throw const FormatException('Invalid settings in schema v3.');
     }
+
+    final plan = value['plan'];
+    if (plan is Map) {
+      final buckets = plan['buckets'];
+      if (plan['name'] is! String || buckets is! List ||
+          buckets.isEmpty || buckets.length > 12) {
+        throw const FormatException('Invalid budget plan in schema v3.');
+      }
+      final categoryIds = (map['categories'] as List)
+          .map((item) => (item as Map)['id'] as String)
+          .toSet();
+      final referencedIds = <String>{};
+      var percentageTotal = 0;
+      for (final item in buckets) {
+        if (item is! Map) {
+          throw const FormatException('Invalid budget plan bucket.');
+        }
+        final bucket = Map<String, dynamic>.from(item);
+        final ids = bucket['categoryIds'];
+        final percentage = bucket['percentage'];
+        if (bucket['id'] is! String ||
+            bucket['name'] is! String ||
+            (bucket['name'] as String).trim().isEmpty ||
+            percentage is! int ||
+            percentage < 1 ||
+            percentage > 100 ||
+            (bucket['type'] != 'spending' && bucket['type'] != 'saving') ||
+            ids is! List ||
+            ids.isEmpty ||
+            ids.any((id) => id is! String || !categoryIds.contains(id))) {
+          throw const FormatException('Invalid budget plan bucket.');
+        }
+        percentageTotal += percentage;
+        referencedIds.addAll(ids.cast<String>());
+      }
+      if (percentageTotal != 100 ||
+          referencedIds.length != (buckets as List).fold<int>(
+            0,
+            (sum, item) => sum +
+                ((item as Map)['categoryIds'] as List).length,
+          )) {
+        throw const FormatException('Budget plan percentages or category mappings are invalid.');
+      }
+    }
   }
 
   BudgetStoredState _stateFromV3(Map<String, dynamic> map) => BudgetStoredState(
