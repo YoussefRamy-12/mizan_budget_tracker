@@ -39,7 +39,7 @@ class QuickSetupController {
     final settings = <String, dynamic>{
       ...state.settings,
       'setupCompleted': false,
-      'setupStep': draft['step'] as String? ?? 'welcome',
+      'setupStep': draft['stepName'] as String? ?? 'welcome',
       'draft': draft,
     };
     await _storage.saveState(state.copyWith(settings: settings));
