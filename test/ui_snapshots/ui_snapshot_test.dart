@@ -255,9 +255,7 @@ Future<void> pumpSetup(WidgetTester t, int step) async {
   await t.pumpWidget(capture(
     ProviderScope(
       child: MaterialApp(
-        theme: AppTheme.buildTheme(
-          activeViewport.dark ? Brightness.dark : Brightness.light,
-        ),
+        theme: snapshotTheme(activeViewport),
         home: QuickSetupPage(settings: setupSettings),
       ),
     ),
@@ -333,9 +331,7 @@ Future<void> pumpAbout(WidgetTester t) async {
 Future<void> pumpMenu(WidgetTester t) async {
   await t.pumpWidget(capture(
     MaterialApp(
-      theme: AppTheme.buildTheme(
-        activeViewport.dark ? Brightness.dark : Brightness.light,
-      ),
+      theme: snapshotTheme(activeViewport),
       home: Scaffold(
         body: Center(
           child: PopupMenuButton<String>(
