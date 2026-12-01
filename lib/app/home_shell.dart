@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../core/widgets/glass_card.dart';
 import '../core/widgets/orb_background.dart';
+import '../features/about/presentation/pages/about_screen.dart';
 import '../features/analytics/presentation/pages/analysis_page.dart';
 import '../features/backup/presentation/dialogs/backup_dialog.dart';
 import '../features/budgets/presentation/pages/budgets_page.dart';
@@ -339,25 +340,34 @@ class HomeShell extends ConsumerWidget {
             icon: const Icon(Icons.backup_outlined),
           ),
           const SizedBox(width: 4),
-          PopupMenuButton<ThemeMode>(
-            tooltip: 'Appearance',
+          PopupMenuButton<String>(
+            tooltip: 'Appearance and information',
             icon: Icon(
                 dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
-            onSelected: (mode) {
-              ref.read(themeModeProvider.notifier).state = mode;
+            onSelected: (value) {
+              if (value == 'about') {
+                AboutScreen.show(context);
+              } else {
+                final mode = switch (value) {
+                  'light' => ThemeMode.light,
+                  'dark' => ThemeMode.dark,
+                  _ => ThemeMode.system,
+                };
+                ref.read(themeModeProvider.notifier).state = mode;
+              }
             },
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'system', child: Text('System theme')),
+              PopupMenuItem(value: 'light', child: Text('Light theme')),
+              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
+              PopupMenuDivider(),
               PopupMenuItem(
-                value: ThemeMode.system,
-                child: Text('System theme'),
-              ),
-              PopupMenuItem(
-                value: ThemeMode.light,
-                child: Text('Light theme'),
-              ),
-              PopupMenuItem(
-                value: ThemeMode.dark,
-                child: Text('Dark theme'),
+                value: 'about',
+                child: Row(children: [
+                  Icon(Icons.info_outline_rounded, size: 18),
+                  SizedBox(width: 10),
+                  Text('About Mizan'),
+                ]),
               ),
             ],
           ),
