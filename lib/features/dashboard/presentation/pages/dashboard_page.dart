@@ -83,7 +83,7 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Total income',
                 value: CurrencyFormatters.formatEgp(income),
                 icon: Icons.south_west_rounded,
-                color: AppDesignTokens.darkAccentText,
+                color: Theme.of(context).colorScheme.primary,
                 caption: 'This month',
               ),
               _buildMetricCard(
@@ -91,7 +91,7 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Total expenses',
                 value: CurrencyFormatters.formatEgp(expenses),
                 icon: Icons.north_east_rounded,
-                color: AppDesignTokens.warningFill,
+                color: Theme.of(context).colorScheme.error,
                 caption: 'This month',
               ),
               _buildMetricCard(
@@ -99,7 +99,7 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Budget remaining',
                 value: CurrencyFormatters.formatEgp(remaining),
                 icon: Icons.account_balance_wallet_outlined,
-                color: AppDesignTokens.accentFill,
+                color: Theme.of(context).colorScheme.primary,
                 caption: 'Across categories',
               ),
               _buildMetricCard(
@@ -175,8 +175,8 @@ class DashboardPage extends ConsumerWidget {
                                 .onSurface
                                 .withValues(alpha: .08),
                             color: spentPct > .9
-                                ? AppDesignTokens.warningFill
-                                : AppDesignTokens.accentFill,
+                                ? Theme.of(context).colorScheme.error
+                                : Theme.of(context).colorScheme.primary,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -193,7 +193,7 @@ class DashboardPage extends ConsumerWidget {
                               style: TextStyle(
                                 color: remaining < 0
                                     ? AppDesignTokens.warningFill
-                                    : AppDesignTokens.darkAccentText,
+                                    : Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -417,7 +417,7 @@ class DashboardPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'YOUR MONEY, IN FOCUS',
                   style: TextStyle(
                     fontSize: 10,
