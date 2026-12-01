@@ -40,14 +40,14 @@ jobs:
       - name: Commit formatting changes
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
-          if git diff --quiet -- lib test; then
+          if git diff --quiet -- lib test pubspec.lock; then
             echo "No formatting changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lib test
-          git commit -m "Apply Dart formatting"
+          git add lib test pubspec.lock
+          git commit -m "Apply Dart formatting and update dependency lockfile"
           git push origin "HEAD:${{ github.head_ref }}"
 
       - name: Analyze
