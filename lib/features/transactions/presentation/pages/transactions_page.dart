@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/app_chip.dart';
+import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/section_header.dart';
@@ -95,7 +96,7 @@ class TransactionsPage extends ConsumerWidget {
                           SnackBar(
                             content: Text('Transaction "${t.title}" deleted'),
                             duration: const Duration(seconds: 6),
-                            backgroundColor: AppColors.coral,
+                            backgroundColor: AppDesignTokens.warningFill,
                             behavior: SnackBarBehavior.floating,
                             action: SnackBarAction(
                               label: 'Undo',
@@ -112,7 +113,7 @@ class TransactionsPage extends ConsumerWidget {
                                         content: Text(
                                           'Could not restore transaction: $error',
                                         ),
-                                        backgroundColor: AppColors.coral,
+                                        backgroundColor: AppDesignTokens.warningFill,
                                         behavior: SnackBarBehavior.floating,
                                       ),
                                     );
@@ -128,7 +129,7 @@ class TransactionsPage extends ConsumerWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text('Failed to delete transaction: $e'),
-                            backgroundColor: AppColors.coral,
+                            backgroundColor: AppDesignTokens.warningFill,
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
