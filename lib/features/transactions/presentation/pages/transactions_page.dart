@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_chip.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/section_header.dart';
@@ -44,15 +44,12 @@ class TransactionsPage extends ConsumerWidget {
               return Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(3),
-                  child: ChoiceChip(
-                    label: Center(child: Text(f)),
+                  child: AppChip(
+                    label: f,
                     selected: isSelected,
                     onSelected: (_) {
                       ref.read(transactionFilterProvider.notifier).state = f;
                     },
-                    showCheckmark: false,
-                    selectedColor: AppColors.violet.withValues(alpha: .18),
-                    side: BorderSide.none,
                   ),
                 ),
               );
