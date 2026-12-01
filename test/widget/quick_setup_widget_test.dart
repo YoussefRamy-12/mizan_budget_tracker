@@ -173,7 +173,7 @@ void main() {
     expect(categories, hasLength(3));
     expect(
       categories.fold<int>(0, (sum, item) =>
-          sum + (item as Map<String, dynamic>)['monthlyLimit'] as int),
+          sum + ((item as Map<String, dynamic>)['monthlyLimit'] as int)),
       2000000,
     );
   });
