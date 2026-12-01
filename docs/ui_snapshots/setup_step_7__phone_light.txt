@@ -33,9 +33,7 @@ Buckets: 3 | node |  | 335.0×408.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - OutlinedButton: 104.4×48.0
-- InkWell: 104.4×40.0 [FLAG: below 48×48]
 - FilledButton: 217.2×48.0
-- InkWell: 217.2×40.0 [FLAG: below 48×48]
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#1C1B20 bg=#F8F9FF ratio=16.29:1
@@ -53,8 +51,8 @@ None captured during pump.
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - ProviderScope
+      - UncontrolledProviderScope
+        - HeroControllerScope
+          - RootRestorationScope

@@ -30,13 +30,6 @@ SEMANTICS TREE (label / role / actions)
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - PopupMenuButton<String>: 48.0×48.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 280.0×48.0
-- InkWell: 280.0×48.0
-- InkWell: 280.0×48.0
-- InkWell: 280.0×48.0
-- InkWell: 280.0×48.0
-- InkWell: 280.0×48.0
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
@@ -51,8 +44,8 @@ None captured during pump.
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - HeroControllerScope
+      - RootRestorationScope
+        - UnmanagedRestorationScope
+          - RestorationScope

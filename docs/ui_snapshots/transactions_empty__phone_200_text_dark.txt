@@ -50,26 +50,15 @@ Tab 4 of 4 | button | tap  | 93.8×80.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - PopupMenuButton<String>: 48.0×48.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - FilledButton: 235.0×120.0
-- InkWell: 235.0×120.0
 - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 34.0×32.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 103.0×56.0
-- InkWell: 103.0×56.0
-- InkWell: 103.0×56.0
 - NavigationBar: 375.0×80.0
 - FloatingActionButton: 375.0×56.0
-- InkWell: 375.0×56.0
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
@@ -96,8 +85,8 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - ProviderScope
+      - UncontrolledProviderScope
+        - HeroControllerScope
+          - RootRestorationScope

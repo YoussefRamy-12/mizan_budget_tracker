@@ -91,36 +91,24 @@ INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - TextField: 115.0×70.0
 - TextField: 82.0×50.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - TextField: 207.0×70.0
 - TextButton: 223.2×48.0
-- InkWell: 223.2×40.0 [FLAG: below 48×48]
-- InkWell: 255.0×64.0
 - Switch: 60.0×40.0 [FLAG: below 48×48]
 - TextField: 115.0×70.0
 - TextField: 82.0×50.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - TextField: 207.0×70.0
 - TextButton: 223.2×48.0
-- InkWell: 223.2×40.0 [FLAG: below 48×48]
-- InkWell: 255.0×64.0
 - Switch: 60.0×40.0 [FLAG: below 48×48]
 - TextField: 115.0×70.0
 - TextField: 82.0×50.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - TextField: 207.0×70.0
 - TextButton: 223.2×48.0
-- InkWell: 223.2×40.0 [FLAG: below 48×48]
-- InkWell: 255.0×64.0
 - Switch: 60.0×40.0 [FLAG: below 48×48]
 - OutlinedButton: 207.0×48.0
-- InkWell: 207.0×40.0 [FLAG: below 48×48]
 - OutlinedButton: 104.4×48.0
-- InkWell: 104.4×40.0 [FLAG: below 48×48]
 - FilledButton: 160.8×48.0
-- InkWell: 160.8×40.0 [FLAG: below 48×48]
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#1C1B20 bg=#F8F9FF ratio=16.29:1
@@ -142,8 +130,8 @@ None captured during pump.
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - ProviderScope
+      - UncontrolledProviderScope
+        - HeroControllerScope
+          - RootRestorationScope

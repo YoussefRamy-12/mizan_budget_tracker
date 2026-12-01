@@ -56,15 +56,9 @@ Tab 2 of 2 | node | tap  | 139.5×48.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - FilledButton: 333.1×48.0
-- InkWell: 333.1×40.0 [FLAG: below 48×48]
-- InkWell: 139.5×48.0
-- InkWell: 139.5×48.0
 - FilledButton: 0.0×680.0 [FLAG: below 48×48]
-- InkWell: 0.0×680.0 [FLAG: below 48×48]
 - OutlinedButton: 294.9×48.0
-- InkWell: 294.9×40.0 [FLAG: below 48×48]
 - TextButton: 156.5×48.0
-- InkWell: 156.5×40.0 [FLAG: below 48×48]
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
@@ -86,8 +80,8 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - ProviderScope
+      - UncontrolledProviderScope
+        - HeroControllerScope
+          - RootRestorationScope

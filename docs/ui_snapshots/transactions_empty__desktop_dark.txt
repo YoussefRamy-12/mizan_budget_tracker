@@ -73,31 +73,15 @@ SEMANTICS TREE (label / role / actions)
           - Add transaction | button | tap  | 279.5×56.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
-- InkWell: 198.0×46.0 [FLAG: below 48×48]
-- InkWell: 198.0×46.0 [FLAG: below 48×48]
-- InkWell: 198.0×46.0 [FLAG: below 48×48]
-- InkWell: 198.0×46.0 [FLAG: below 48×48]
-- InkWell: 198.0×40.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - PopupMenuButton<String>: 48.0×48.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- InkWell: 273.6×32.0 [FLAG: below 48×48]
 - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 34.0×32.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 321.3×36.0 [FLAG: below 48×48]
-- InkWell: 321.3×36.0 [FLAG: below 48×48]
-- InkWell: 321.3×36.0 [FLAG: below 48×48]
 - FloatingActionButton: 279.5×56.0
-- InkWell: 279.5×56.0
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
@@ -119,8 +103,8 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - ProviderScope
+      - UncontrolledProviderScope
+        - HeroControllerScope
+          - RootRestorationScope

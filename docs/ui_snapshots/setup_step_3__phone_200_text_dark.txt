@@ -34,9 +34,7 @@ Monthly income | text field | tap  | 335.0×672.0
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - TextField: 279.0×74.0
 - OutlinedButton: 136.4×48.0
-- InkWell: 136.4×40.0 [FLAG: below 48×48]
 - FilledButton: 248.8×48.0
-- InkWell: 248.8×40.0 [FLAG: below 48×48]
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
@@ -56,8 +54,8 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - ProviderScope
+      - UncontrolledProviderScope
+        - HeroControllerScope
+          - RootRestorationScope

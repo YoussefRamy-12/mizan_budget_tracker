@@ -92,44 +92,24 @@ Tab 4 of 4 | button | tap  | 205.0×80.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - PopupMenuButton<String>: 48.0×48.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- InkWell: 273.6×32.0 [FLAG: below 48×48]
 - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 34.0×32.0 [FLAG: below 48×48]
 - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- InkWell: 203.1×32.0 [FLAG: below 48×48]
 - TextButton: 291.9×48.0
-- InkWell: 291.9×40.0 [FLAG: below 48×48]
 - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 34.0×32.0 [FLAG: below 48×48]
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 251.3×36.0 [FLAG: below 48×48]
-- InkWell: 251.3×36.0 [FLAG: below 48×48]
-- InkWell: 251.3×36.0 [FLAG: below 48×48]
-- InkWell: 766.0×58.0
 - PopupMenuButton<String>: 48.0×48.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 766.0×58.0
 - PopupMenuButton<String>: 48.0×48.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 766.0×58.0
 - PopupMenuButton<String>: 48.0×48.0
 - IconButton: 48.0×48.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - NavigationBar: 820.0×80.0
 - FloatingActionButton: 279.5×56.0
-- InkWell: 279.5×56.0
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
@@ -153,8 +133,8 @@ None captured during pump.
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - ProviderScope
+      - UncontrolledProviderScope
+        - HeroControllerScope
+          - RootRestorationScope

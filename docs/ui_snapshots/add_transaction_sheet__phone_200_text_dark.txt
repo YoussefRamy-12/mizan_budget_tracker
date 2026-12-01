@@ -49,21 +49,15 @@ Food | button | tap  | 279.0×26.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - FilledButton: 375.0×80.0
-- InkWell: 375.0×80.0
 - TextButton: 139.5×120.0
-- InkWell: 139.5×120.0
 - TextButton: 139.5×120.0
-- InkWell: 139.5×120.0
 - TextField: 279.0×74.0
 - TextField: 279.0×74.0
 - DropdownButton<BudgetCategory>: 279.0×74.0
 - TextField: 279.0×74.0
 - TextButton: 325.1×48.0
-- InkWell: 325.1×40.0 [FLAG: below 48×48]
 - TextButton: 184.6×48.0
-- InkWell: 184.6×40.0 [FLAG: below 48×48]
 - FilledButton: 247.0×120.0
-- InkWell: 247.0×120.0
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
@@ -84,8 +78,8 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
-  - MediaQuery
-    - Theme
-      - CupertinoTheme
-        - InheritedCupertinoTheme
-          - IconTheme
+  - DefaultSelectionStyle
+    - ProviderScope
+      - UncontrolledProviderScope
+        - HeroControllerScope
+          - RootRestorationScope
