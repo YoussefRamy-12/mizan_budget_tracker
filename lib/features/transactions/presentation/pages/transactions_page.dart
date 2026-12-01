@@ -34,7 +34,6 @@ class TransactionsPage extends ConsumerWidget {
           subtitle: '${filtered.length} transactions',
           trailing: IconButton(
             tooltip: 'Add transaction',
-            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             onPressed: () => AddTransactionDialog.show(context),
             icon: const Icon(Icons.add_circle_outline),
           ),
