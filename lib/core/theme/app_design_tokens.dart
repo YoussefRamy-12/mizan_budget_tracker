@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppDesignTokens {
+  static const transparent = Colors.transparent;
   static const darkBackground = Color(0xFF0B0F14);
   static const darkSurface = Color(0xFF141A22);
   static const darkElevated = Color(0xFF1B2430);
