@@ -742,7 +742,8 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
             Text(
               '${QuickSetupStrings.remaining}: EGP ${(remaining.toDouble() / 100).toStringAsFixed(2)}',
               style: TextStyle(
-                color: remaining == BigInt.zero ? AppColors.mint : AppColors.coral,
+                color:
+                    remaining == BigInt.zero ? AppColors.mint : AppColors.coral,
                 fontWeight: FontWeight.w700,
               ),
             ),
