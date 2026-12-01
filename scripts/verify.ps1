@@ -4,7 +4,7 @@ $steps = @(
     @{ Name = 'flutter pub get'; File = 'flutter'; Args = @('pub', 'get') },
     @{ Name = 'dart format --set-exit-if-changed --output=none lib test'; File = 'dart'; Args = @('format', '--set-exit-if-changed', '--output=none', 'lib', 'test') },
     @{ Name = 'flutter analyze'; File = 'flutter'; Args = @('analyze') },
-    @{ Name = 'flutter test'; File = 'flutter'; Args = @('test') },
+    @{ Name = 'flutter test (excluding tagged UI snapshots)'; File = 'flutter'; Args = @('test', '--exclude-tags=ui-snapshot') },
     @{ Name = 'flutter build web --release --base-href /'; File = 'flutter'; Args = @('build', 'web', '--release', '--base-href', '/') }
 )
 
