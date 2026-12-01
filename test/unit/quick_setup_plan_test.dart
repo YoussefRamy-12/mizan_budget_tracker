@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:budget_glass/features/budget_plan/domain/services/budget_plan_calculator.dart';
 import 'package:budget_glass/features/budget_plan/domain/services/budget_plan_validator.dart';
 import 'package:budget_glass/features/backup/domain/services/backup_parser.dart';
+import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 
 void main() {
   group('BudgetPlanCalculator', () {
@@ -78,7 +79,15 @@ void main() {
 
   test('backup v3 round-trips settings while parser retains v1/v2 support', () {
     final json = BackupParser.serializeBackup(
-      categories: const [],
+      categories: [
+        BudgetCategory.minorUnits(
+          id: 'food',
+          name: 'Food',
+          iconCode: 1,
+          colorValue: 1,
+          monthlyLimitMinorUnits: 10000,
+        ),
+      ],
       transactions: const [],
       settings: {
         'setupCompleted': true,
