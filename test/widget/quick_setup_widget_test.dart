@@ -21,7 +21,8 @@ void main() {
         child: const MaterialApp(home: QuickSetupGate()),
       );
 
-  testWidgets('fresh browser shows welcome and has no demo data', (tester) async {
+  testWidgets('fresh browser shows welcome and has no demo data',
+      (tester) async {
     final prefs = await preferences();
     await tester.pumpWidget(gate(prefs));
     await tester.pumpAndSettle();
@@ -53,21 +54,27 @@ void main() {
             'name': 'Needs',
             'percentage': 50,
             'type': 'spending',
-            'categories': [{'name': 'Food', 'amountMinor': 0}],
+            'categories': [
+              {'name': 'Food', 'amountMinor': 0}
+            ],
           },
           {
             'id': 'wants',
             'name': 'Wants',
             'percentage': 30,
             'type': 'spending',
-            'categories': [{'name': 'Fun', 'amountMinor': 0}],
+            'categories': [
+              {'name': 'Fun', 'amountMinor': 0}
+            ],
           },
           {
             'id': 'savings',
             'name': 'Savings',
             'percentage': 20,
             'type': 'saving',
-            'categories': [{'name': 'Savings', 'amountMinor': 0}],
+            'categories': [
+              {'name': 'Savings', 'amountMinor': 0}
+            ],
           },
         ],
       },
@@ -99,12 +106,22 @@ void main() {
             'income': '20000',
             'buckets': [
               {
-                'id': 'a', 'name': 'Needs', 'percentage': 70, 'type': 'spending',
-                'categories': [{'name': 'Food', 'amountMinor': 0}],
+                'id': 'a',
+                'name': 'Needs',
+                'percentage': 70,
+                'type': 'spending',
+                'categories': [
+                  {'name': 'Food', 'amountMinor': 0}
+                ],
               },
               {
-                'id': 'b', 'name': 'Wants', 'percentage': 20, 'type': 'spending',
-                'categories': [{'name': 'Fun', 'amountMinor': 0}],
+                'id': 'b',
+                'name': 'Wants',
+                'percentage': 20,
+                'type': 'spending',
+                'categories': [
+                  {'name': 'Fun', 'amountMinor': 0}
+                ],
               },
             ],
           },
@@ -120,7 +137,8 @@ void main() {
     expect(find.text('Customize your buckets'), findsOneWidget);
   });
 
-  testWidgets('stored v2 payload auto-completes once even with empty categories',
+  testWidgets(
+      'stored v2 payload auto-completes once even with empty categories',
       (tester) async {
     final raw = jsonEncode({
       'schemaVersion': 2,
@@ -171,8 +189,10 @@ void main() {
     expect(settings['setupCompleted'], isTrue);
     expect(categories, hasLength(3));
     expect(
-      categories.fold<int>(0, (sum, item) =>
-          sum + ((item as Map<String, dynamic>)['monthlyLimit'] as int)),
+      categories.fold<int>(
+          0,
+          (sum, item) =>
+              sum + ((item as Map<String, dynamic>)['monthlyLimit'] as int)),
       2000000,
     );
   });
@@ -188,5 +208,4 @@ void main() {
     expect(find.text('Data Backup & Restore'), findsOneWidget);
     expect(find.text('Restore Backup'), findsOneWidget);
   });
-
 }

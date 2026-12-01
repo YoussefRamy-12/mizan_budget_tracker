@@ -16,7 +16,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('fresh browser opens setup with no demo categories or transactions', () async {
+  test('fresh browser opens setup with no demo categories or transactions',
+      () async {
     final prefs = await SharedPreferences.getInstance();
     final state = await SharedPreferencesBudgetDataSource(prefs).loadState();
 
@@ -26,7 +27,8 @@ void main() {
     expect(state.settings['setupStep'], 'welcome');
   });
 
-  test('v2 migration auto-completes based on payload presence, not categories', () async {
+  test('v2 migration auto-completes based on payload presence, not categories',
+      () async {
     final raw = jsonEncode({
       'schemaVersion': 2,
       'categories': [],
@@ -39,12 +41,15 @@ void main() {
     final state = await SharedPreferencesBudgetDataSource(prefs).loadState();
 
     expect(state.settings['setupCompleted'], isTrue);
-    expect(prefs.getString(
-      SharedPreferencesBudgetDataSource.preV3SnapshotKey,
-    ), raw);
+    expect(
+        prefs.getString(
+          SharedPreferencesBudgetDataSource.preV3SnapshotKey,
+        ),
+        raw);
   });
 
-  test('refresh after review draft resumes setup and never auto-completes', () async {
+  test('refresh after review draft resumes setup and never auto-completes',
+      () async {
     final prefs = await SharedPreferences.getInstance();
     final source = SharedPreferencesBudgetDataSource(prefs);
     final initial = await source.loadState();
@@ -75,7 +80,8 @@ void main() {
     expect(refreshed.settings['setupCompleted'], isFalse);
   });
 
-  test('unknown future schema is refused without changing its payload', () async {
+  test('unknown future schema is refused without changing its payload',
+      () async {
     const raw = '{"schemaVersion":99,"data":"future"}';
     SharedPreferences.setMockInitialValues({
       SharedPreferencesBudgetDataSource.storageKey: raw,
@@ -86,7 +92,8 @@ void main() {
     await expectLater(source.loadState(), throwsA(isA<StorageFailure>()));
     expect(prefs.getString(SharedPreferencesBudgetDataSource.storageKey), raw);
   });
-  test('replace mode preserves transactions and referenced legacy categories', () async {
+  test('replace mode preserves transactions and referenced legacy categories',
+      () async {
     final prefs = await SharedPreferences.getInstance();
     final source = SharedPreferencesBudgetDataSource(prefs);
     final empty = await source.loadState();
@@ -132,7 +139,9 @@ void main() {
           'name': 'Needs',
           'percentage': 100,
           'type': 'spending',
-          'categories': [{'name': 'Essentials', 'amountMinor': 100000}],
+          'categories': [
+            {'name': 'Essentials', 'amountMinor': 100000}
+          ],
         },
       ],
     );
@@ -141,15 +150,19 @@ void main() {
     expect(updated.transactions.single.id, 'expense-1');
     expect(updated.transactions.single.categoryId, 'food');
     expect(updated.categories.any((category) => category.id == 'food'), isTrue);
-    expect(updated.categories.any((category) => category.id == 'unused'), isFalse);
     expect(
-      updated.categories.where((category) => category.id == 'food').single
+        updated.categories.any((category) => category.id == 'unused'), isFalse);
+    expect(
+      updated.categories
+          .where((category) => category.id == 'food')
+          .single
           .monthlyLimitMinorUnits,
       0,
     );
   });
 
-  test('schema v3 with saved records and setupCompleted false still requires setup',
+  test(
+      'schema v3 with saved records and setupCompleted false still requires setup',
       () async {
     final prefs = await SharedPreferences.getInstance();
     final source = SharedPreferencesBudgetDataSource(prefs);
@@ -183,5 +196,4 @@ void main() {
     expect(refreshed.transactions, hasLength(1));
     expect(refreshed.settings['setupCompleted'], isFalse);
   });
-
 }

@@ -60,8 +60,11 @@ class QuickSetupController {
       final bucket = Map<String, dynamic>.from(buckets[bucketIndex]);
       final rawCategories = bucket['categories'] as List;
       final bucketCategories = <Map<String, dynamic>>[];
-      for (var categoryIndex = 0; categoryIndex < rawCategories.length; categoryIndex++) {
-        final row = Map<String, dynamic>.from(rawCategories[categoryIndex] as Map);
+      for (var categoryIndex = 0;
+          categoryIndex < rawCategories.length;
+          categoryIndex++) {
+        final row =
+            Map<String, dynamic>.from(rawCategories[categoryIndex] as Map);
         final id = 'setup_${now}_${bucketIndex}_${categoryIndex}';
         final amount = row['amountMinor'] as int;
         final name = (row['name'] as String).trim();

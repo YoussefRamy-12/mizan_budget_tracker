@@ -2,7 +2,8 @@ class BudgetPlanCalculator {
   /// Uses largest remainder allocation so integer piastres always sum exactly.
   static List<int> splitByWeights(int totalMinor, List<int> weights) {
     if (totalMinor < 0 || weights.isEmpty || weights.any((w) => w <= 0)) {
-      throw ArgumentError('A non-negative amount and positive weights are required.');
+      throw ArgumentError(
+          'A non-negative amount and positive weights are required.');
     }
     final weightTotal = BigInt.from(
       weights.fold<int>(0, (sum, value) => sum + value),
@@ -44,10 +45,11 @@ class BudgetPlanCalculator {
   static void validateCategoryAmounts(int bucketMinor, List<int> amounts) {
     if (amounts.isEmpty ||
         amounts.any((amount) => amount < 0) ||
-        amounts.fold<BigInt>(BigInt.zero,
-                (sum, amount) => sum + BigInt.from(amount)) !=
+        amounts.fold<BigInt>(
+                BigInt.zero, (sum, amount) => sum + BigInt.from(amount)) !=
             BigInt.from(bucketMinor)) {
-      throw ArgumentError('Category amounts must balance exactly to the bucket.');
+      throw ArgumentError(
+          'Category amounts must balance exactly to the bucket.');
     }
   }
 }

@@ -358,7 +358,8 @@ class HomeShell extends ConsumerWidget {
                   ).downloadCurrentPlan();
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Budget plan export started')),
+                      const SnackBar(
+                          content: Text('Budget plan export started')),
                     );
                   }
                 } catch (error) {

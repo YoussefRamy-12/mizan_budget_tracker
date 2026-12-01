@@ -25,8 +25,11 @@ final savingsRateProvider = Provider<double>((ref) {
   if (plan is Map && plan['buckets'] is List) {
     final savingCategoryIds = <String>{};
     for (final item in plan['buckets'] as List) {
-      if (item is Map && item['type'] == 'saving' && item['categoryIds'] is List) {
-        savingCategoryIds.addAll((item['categoryIds'] as List).whereType<String>());
+      if (item is Map &&
+          item['type'] == 'saving' &&
+          item['categoryIds'] is List) {
+        savingCategoryIds
+            .addAll((item['categoryIds'] as List).whereType<String>());
       }
     }
     final savedMinor = transactions

@@ -43,6 +43,7 @@ class BudgetPlanBucket {
   final String id;
   final String name;
   final int percentage;
+
   /// Either 'spending' or 'saving'.
   final String type;
   final List<BudgetPlanCategory> categories;

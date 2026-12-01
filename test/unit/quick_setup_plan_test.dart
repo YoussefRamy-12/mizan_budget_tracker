@@ -30,20 +30,22 @@ void main() {
   });
 
   group('BudgetPlanValidator', () {
-    Map<String, dynamic> plan({int percent = 100, String name = 'Essentials'}) => {
-      'planVersion': 1,
-      'name': 'My plan',
-      'ignoredFutureField': true,
-      'buckets': [
+    Map<String, dynamic> plan(
+            {int percent = 100, String name = 'Essentials'}) =>
         {
-          'id': 'needs',
-          'name': name,
-          'percent': percent,
-          'suggestedCategoryNames': ['Food'],
-          'unknown': 'ignored',
-        },
-      ],
-    };
+          'planVersion': 1,
+          'name': 'My plan',
+          'ignoredFutureField': true,
+          'buckets': [
+            {
+              'id': 'needs',
+              'name': name,
+              'percent': percent,
+              'suggestedCategoryNames': ['Food'],
+              'unknown': 'ignored',
+            },
+          ],
+        };
 
     test('accepts versioned plans and ignores unknown fields', () {
       final parsed = BudgetPlanValidator.parse(jsonEncode(plan()));
@@ -64,14 +66,16 @@ void main() {
         throwsFormatException,
       );
       expect(
-        () => BudgetPlanValidator.parse(jsonEncode(plan(name: List<String>.filled(41, 'x').join()))),
+        () => BudgetPlanValidator.parse(
+            jsonEncode(plan(name: List<String>.filled(41, 'x').join()))),
         throwsFormatException,
       );
     });
 
     test('rejects a plan file larger than 256 KB', () {
       expect(
-        () => BudgetPlanValidator.parse(List<String>.filled(256 * 1024 + 1, ' ').join()),
+        () => BudgetPlanValidator.parse(
+            List<String>.filled(256 * 1024 + 1, ' ').join()),
         throwsFormatException,
       );
     });

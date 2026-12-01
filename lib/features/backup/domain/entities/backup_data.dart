@@ -47,6 +47,6 @@ class BackupData {
           mapEquals(settings, other.settings);
 
   @override
-  int get hashCode => Object.hash(
-      version, app, Object.hashAll(categories), Object.hashAll(transactions), settings);
+  int get hashCode => Object.hash(version, app, Object.hashAll(categories),
+      Object.hashAll(transactions), settings);
 }

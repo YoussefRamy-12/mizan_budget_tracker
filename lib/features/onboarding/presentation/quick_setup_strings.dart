@@ -25,8 +25,7 @@ abstract final class QuickSetupStrings {
   static const customPlan = 'Create a custom plan';
   static const importPlan = 'Import plan JSON';
   static const customizeTitle = 'Customize your buckets';
-  static const adjustBuckets =
-      'Adjust bucket names and percentages. Total:';
+  static const adjustBuckets = 'Adjust bucket names and percentages. Total:';
   static const bucketName = 'Bucket name';
   static const category = 'Category';
   static const removeBucket = 'Remove bucket';

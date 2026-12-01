@@ -34,18 +34,19 @@ class BudgetPlanValidator {
       final name = bucket['name'];
       final percent = bucket['percent'];
       if (id is! String || id.trim().isEmpty || !ids.add(id)) {
-        throw const FormatException('Bucket IDs must be unique non-empty text when supplied.');
+        throw const FormatException(
+            'Bucket IDs must be unique non-empty text when supplied.');
       }
       if (name is! String) throw const FormatException('Invalid bucket name.');
       _validateName(name, 'Bucket name');
       if (percent is! int || percent < 1 || percent > 100) {
-        throw const FormatException('Percentages must be integers from 1 to 100.');
+        throw const FormatException(
+            'Percentages must be integers from 1 to 100.');
       }
       total += percent;
       final suggested = bucket['suggestedCategoryNames'];
       if (suggested != null) {
-        if (suggested is! List ||
-            suggested.any((value) => value is! String)) {
+        if (suggested is! List || suggested.any((value) => value is! String)) {
           throw const FormatException('Suggested category names must be text.');
         }
         for (final value in suggested.cast<String>()) {
@@ -55,7 +56,8 @@ class BudgetPlanValidator {
       }
     }
     if (total != 100) {
-      throw const FormatException('Bucket percentages must total exactly 100%.');
+      throw const FormatException(
+          'Bucket percentages must total exactly 100%.');
     }
     if (categoryCount > maximumCategoriesPerPlan) {
       throw const FormatException('A plan may suggest at most 30 categories.');

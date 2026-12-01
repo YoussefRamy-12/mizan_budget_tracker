@@ -32,8 +32,13 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   bool _saving = false;
 
   static const _stepNames = [
-    'welcome', 'currency', 'income', 'choosePlan',
-    'customize', 'review', 'finish',
+    'welcome',
+    'currency',
+    'income',
+    'choosePlan',
+    'customize',
+    'review',
+    'finish',
   ];
 
   @override
@@ -43,14 +48,17 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
     if (draft is Map) {
       final map = Map<String, dynamic>.from(draft);
       final candidate = map['step'];
-      _step = candidate is int && candidate >= 0 && candidate <= 6 ? candidate : 0;
+      _step =
+          candidate is int && candidate >= 0 && candidate <= 6 ? candidate : 0;
       _planName = map['planName'] as String? ?? _planName;
       _incomeController.text = map['income'] as String? ?? '';
       final rawBuckets = map['buckets'];
       if (rawBuckets is List) {
-        _buckets = rawBuckets.map((item) => _SetupBucket.fromJson(
-          Map<String, dynamic>.from(item as Map),
-        )).toList();
+        _buckets = rawBuckets
+            .map((item) => _SetupBucket.fromJson(
+                  Map<String, dynamic>.from(item as Map),
+                ))
+            .toList();
       }
     }
     if (_buckets.isEmpty) _selectTemplate(QuickSetupStrings.template503020);
@@ -78,49 +86,63 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
           ];
     setState(() {
       _planName = name;
-      _buckets = specs.map((item) => _SetupBucket(
-        id: item.$1.toLowerCase(),
-        name: item.$1,
-        percentage: item.$2,
-        type: item.$3,
-        categories: [_SetupCategory(name: item.$1)],
-      )).toList();
+      _buckets = specs
+          .map((item) => _SetupBucket(
+                id: item.$1.toLowerCase(),
+                name: item.$1,
+                percentage: item.$2,
+                type: item.$3,
+                categories: [_SetupCategory(name: item.$1)],
+              ))
+          .toList();
       _error = null;
     });
   }
 
   Map<String, dynamic> _draftJson(int step) => {
-    'step': step,
-    'stepName': _stepNames[step],
-    'planName': _planName,
-    'income': _incomeController.text,
-    'buckets': _buckets.map((bucket) => bucket.toJson()).toList(),
-  };
+        'step': step,
+        'stepName': _stepNames[step],
+        'planName': _planName,
+        'income': _incomeController.text,
+        'buckets': _buckets.map((bucket) => bucket.toJson()).toList(),
+      };
 
   Future<void> _saveDraft(int nextStep) async {
-    setState(() { _saving = true; _error = null; });
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     try {
-      await ref.read(quickSetupControllerProvider).saveDraft(_draftJson(nextStep));
-      if (mounted) setState(() { _step = nextStep; _saving = false; });
+      await ref
+          .read(quickSetupControllerProvider)
+          .saveDraft(_draftJson(nextStep));
+      if (mounted)
+        setState(() {
+          _step = nextStep;
+          _saving = false;
+        });
     } catch (error) {
-      if (mounted) setState(() {
-        _saving = false;
-        _error = QuickSetupStrings.couldNotSaveStep;
-      });
+      if (mounted)
+        setState(() {
+          _saving = false;
+          _error = QuickSetupStrings.couldNotSaveStep;
+        });
     }
   }
 
   int get _incomeMinor => MoneyUnits.parseEgp(_incomeController.text);
 
   List<int> _bucketAmounts() => BudgetPlanCalculator.allocateBuckets(
-    _incomeMinor, _buckets.map((bucket) => bucket.percentage).toList(),
-  );
+        _incomeMinor,
+        _buckets.map((bucket) => bucket.percentage).toList(),
+      );
 
   void _prepareReview() {
     final amounts = _bucketAmounts();
     for (var i = 0; i < _buckets.length; i++) {
       final split = BudgetPlanCalculator.splitBucketEqually(
-        amounts[i], _buckets[i].categories.length,
+        amounts[i],
+        _buckets[i].categories.length,
       );
       for (var j = 0; j < split.length; j++) {
         _buckets[i].categories[j].amountMinor = split[j];
@@ -129,14 +151,19 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   }
 
   bool _validateCustomize() {
-    if (_buckets.isEmpty || _buckets.any((bucket) =>
-        bucket.name.trim().isEmpty || bucket.categories.isEmpty ||
-        bucket.categories.any((category) => category.name.trim().isEmpty))) {
+    if (_buckets.isEmpty ||
+        _buckets.any((bucket) =>
+            bucket.name.trim().isEmpty ||
+            bucket.categories.isEmpty ||
+            bucket.categories
+                .any((category) => category.name.trim().isEmpty))) {
       _error = QuickSetupStrings.invalidCustomize;
       return false;
     }
-    if (_buckets.fold<int>(0, (sum, bucket) => sum + bucket.percentage) != 100 ||
-        _buckets.any((bucket) => bucket.percentage < 1 || bucket.percentage > 100)) {
+    if (_buckets.fold<int>(0, (sum, bucket) => sum + bucket.percentage) !=
+            100 ||
+        _buckets.any(
+            (bucket) => bucket.percentage < 1 || bucket.percentage > 100)) {
       _error = QuickSetupStrings.invalidPercentages;
       return false;
     }
@@ -147,11 +174,12 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
     final amounts = _bucketAmounts();
     for (var i = 0; i < _buckets.length; i++) {
       final total = _buckets[i].categories.fold<BigInt>(
-        BigInt.zero,
-        (sum, category) => sum + BigInt.from(category.amountMinor),
-      );
+            BigInt.zero,
+            (sum, category) => sum + BigInt.from(category.amountMinor),
+          );
       if (total != BigInt.from(amounts[i])) {
-        _error = '${_buckets[i].name}: category amounts must total EGP ${(amounts[i] / 100).toStringAsFixed(2)}.';
+        _error =
+            '${_buckets[i].name}: category amounts must total EGP ${(amounts[i] / 100).toStringAsFixed(2)}.';
         return false;
       }
     }
@@ -176,12 +204,18 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
           await _saveDraft(4);
           return;
         case 4:
-          if (!_validateCustomize()) { setState(() {}); return; }
+          if (!_validateCustomize()) {
+            setState(() {});
+            return;
+          }
           _prepareReview();
           await _saveDraft(5);
           return;
         case 5:
-          if (!_validateReview()) { setState(() {}); return; }
+          if (!_validateReview()) {
+            setState(() {});
+            return;
+          }
           await _saveDraft(6);
           return;
         case 6:
@@ -196,23 +230,27 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   }
 
   Future<void> _finish() async {
-    setState(() { _saving = true; _error = null; });
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     try {
       await ref.read(quickSetupControllerProvider).completeSetup(
-        incomeMinor: _incomeMinor,
-        planName: _planName,
-        buckets: _buckets.map((bucket) => bucket.toJson()).toList(),
-        replaceExisting: widget.replaceExisting,
-      );
+            incomeMinor: _incomeMinor,
+            planName: _planName,
+            buckets: _buckets.map((bucket) => bucket.toJson()).toList(),
+            replaceExisting: widget.replaceExisting,
+          );
       if (mounted) {
         setState(() => _saving = false);
         if (Navigator.of(context).canPop()) Navigator.of(context).pop();
       }
     } catch (error) {
-      if (mounted) setState(() {
-        _saving = false;
-        _error = QuickSetupStrings.saveFailed;
-      });
+      if (mounted)
+        setState(() {
+          _saving = false;
+          _error = QuickSetupStrings.saveFailed;
+        });
     }
   }
 
@@ -222,10 +260,16 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   }
 
   Future<void> _importPlan() async {
-    setState(() { _error = null; _saving = true; });
+    setState(() {
+      _error = null;
+      _saving = true;
+    });
     try {
       final source = await FileHandler.pickJsonFile();
-      if (source == null) { if (mounted) setState(() => _saving = false); return; }
+      if (source == null) {
+        if (mounted) setState(() => _saving = false);
+        return;
+      }
       final plan = BudgetPlanValidator.parse(source);
       if (!mounted) return;
       final accepted = await showDialog<bool>(
@@ -246,8 +290,12 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text(QuickSetupStrings.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text(QuickSetupStrings.applyPlan)),
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text(QuickSetupStrings.cancel)),
+            FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text(QuickSetupStrings.applyPlan)),
           ],
         ),
       );
@@ -256,26 +304,34 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
           _planName = plan['name'] as String;
           _buckets = (plan['buckets'] as List).map((item) {
             final bucket = Map<String, dynamic>.from(item as Map);
-            final names = (bucket['suggestedCategoryNames'] as List? ?? [bucket['name']])
-                .cast<String>();
+            final names =
+                (bucket['suggestedCategoryNames'] as List? ?? [bucket['name']])
+                    .cast<String>();
             return _SetupBucket(
               id: bucket['id'] as String,
               name: bucket['name'] as String,
               percentage: bucket['percent'] as int,
-              type: bucket['name'].toString().toLowerCase().contains('saving') ||
-                      bucket['name'].toString().toLowerCase().contains('investment')
-                  ? 'saving' : 'spending',
-              categories: names.map((name) => _SetupCategory(name: name)).toList(),
+              type:
+                  bucket['name'].toString().toLowerCase().contains('saving') ||
+                          bucket['name']
+                              .toString()
+                              .toLowerCase()
+                              .contains('investment')
+                      ? 'saving'
+                      : 'spending',
+              categories:
+                  names.map((name) => _SetupCategory(name: name)).toList(),
             );
           }).toList();
         });
       }
       if (mounted) setState(() => _saving = false);
     } catch (error) {
-      if (mounted) setState(() {
-        _saving = false;
-        _error = '${QuickSetupStrings.importInvalid} $error';
-      });
+      if (mounted)
+        setState(() {
+          _saving = false;
+          _error = '${QuickSetupStrings.importInvalid} $error';
+        });
     }
   }
 
@@ -304,31 +360,44 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                     Row(
                       children: [
                         Container(
-                          width: 42, height: 42,
+                          width: 42,
+                          height: 42,
                           decoration: BoxDecoration(
                             color: AppColors.violet,
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(Icons.auto_graph_rounded, color: Colors.white),
+                          child: const Icon(Icons.auto_graph_rounded,
+                              color: Colors.white),
                         ),
                         const SizedBox(width: 12),
-                        const Text(QuickSetupStrings.brand, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                        const Text(QuickSetupStrings.brand,
+                            style: TextStyle(
+                                fontSize: 24, fontWeight: FontWeight.w800)),
                         const Spacer(),
-                        Text('${_step + 1} / 7', style: Theme.of(context).textTheme.labelLarge),
+                        Text('${_step + 1} / 7',
+                            style: Theme.of(context).textTheme.labelLarge),
                       ],
                     ),
                     const SizedBox(height: 22),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: LinearProgressIndicator(value: progress, minHeight: 7),
+                      child: LinearProgressIndicator(
+                          value: progress, minHeight: 7),
                     ),
                     const SizedBox(height: 22),
                     Card(
                       elevation: 0,
-                      color: Theme.of(context).colorScheme.surface.withValues(alpha: .82),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surface
+                          .withValues(alpha: .82),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
-                        side: BorderSide(color: Theme.of(context).colorScheme.outline.withValues(alpha: .14)),
+                        side: BorderSide(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .outline
+                                .withValues(alpha: .14)),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(24),
@@ -337,7 +406,12 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 12),
-                      Semantics(liveRegion: true, child: Text(_error!, style: const TextStyle(color: AppColors.coral, fontWeight: FontWeight.w600))),
+                      Semantics(
+                          liveRegion: true,
+                          child: Text(_error!,
+                              style: const TextStyle(
+                                  color: AppColors.coral,
+                                  fontWeight: FontWeight.w600))),
                     ],
                     const SizedBox(height: 18),
                     Row(
@@ -351,8 +425,14 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                         FilledButton(
                           onPressed: _saving ? null : _continue,
                           child: _saving
-                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : Text(_step == 6 ? QuickSetupStrings.finishSetup : QuickSetupStrings.continueLabel),
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2))
+                              : Text(_step == 6
+                                  ? QuickSetupStrings.finishSetup
+                                  : QuickSetupStrings.continueLabel),
                         ),
                       ],
                     ),
@@ -372,17 +452,21 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.account_balance_wallet_rounded, size: 42, color: AppColors.violet),
+            const Icon(Icons.account_balance_wallet_rounded,
+                size: 42, color: AppColors.violet),
             const SizedBox(height: 16),
-            const Text(QuickSetupStrings.welcomeTitle, style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.welcomeTitle,
+                style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800)),
             const SizedBox(height: 10),
             const Text(QuickSetupStrings.welcomeBody),
             const SizedBox(height: 20),
             OutlinedButton.icon(
-              onPressed: _saving ? null : () async {
-                await BackupDialog.show(context);
-                ref.invalidate(quickSetupStateProvider);
-              },
+              onPressed: _saving
+                  ? null
+                  : () async {
+                      await BackupDialog.show(context);
+                      ref.invalidate(quickSetupStateProvider);
+                    },
               icon: const Icon(Icons.restore_rounded),
               label: const Text(QuickSetupStrings.restoreBackup),
             ),
@@ -392,9 +476,14 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(QuickSetupStrings.currencyTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            Text(QuickSetupStrings.currencyTitle,
+                style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             SizedBox(height: 12),
-            ListTile(leading: Icon(Icons.currency_exchange), title: Text(QuickSetupStrings.egyptianPound), subtitle: Text(QuickSetupStrings.currencyCode), trailing: Icon(Icons.check_circle, color: AppColors.mint)),
+            ListTile(
+                leading: Icon(Icons.currency_exchange),
+                title: Text(QuickSetupStrings.egyptianPound),
+                subtitle: Text(QuickSetupStrings.currencyCode),
+                trailing: Icon(Icons.check_circle, color: AppColors.mint)),
             Text(QuickSetupStrings.currencyBody),
           ],
         );
@@ -402,14 +491,19 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(QuickSetupStrings.incomeTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.incomeTitle,
+                style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             const Text(QuickSetupStrings.incomeQuestion),
             const SizedBox(height: 18),
             TextField(
               controller: _incomeController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: QuickSetupStrings.incomeTitle, prefixText: 'EGP ', border: OutlineInputBorder()),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                  labelText: QuickSetupStrings.incomeTitle,
+                  prefixText: 'EGP ',
+                  border: OutlineInputBorder()),
             ),
           ],
         );
@@ -417,35 +511,59 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(QuickSetupStrings.choosePlanTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.choosePlanTitle,
+                style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 14),
-            _planOption(QuickSetupStrings.template503020, QuickSetupStrings.template503020Description),
+            _planOption(QuickSetupStrings.template503020,
+                QuickSetupStrings.template503020Description),
             const SizedBox(height: 8),
-            _planOption(QuickSetupStrings.templateFive, QuickSetupStrings.templateFiveDescription),
+            _planOption(QuickSetupStrings.templateFive,
+                QuickSetupStrings.templateFiveDescription),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => setState(() {
                 _planName = 'Custom';
                 _buckets = [
-                  _SetupBucket(id: 'needs', name: 'Needs', percentage: 50, type: 'spending', categories: [_SetupCategory(name: 'Needs')]),
-                  _SetupBucket(id: 'wants', name: 'Wants', percentage: 30, type: 'spending', categories: [_SetupCategory(name: 'Wants')]),
-                  _SetupBucket(id: 'savings', name: 'Savings', percentage: 20, type: 'saving', categories: [_SetupCategory(name: 'Savings')]),
+                  _SetupBucket(
+                      id: 'needs',
+                      name: 'Needs',
+                      percentage: 50,
+                      type: 'spending',
+                      categories: [_SetupCategory(name: 'Needs')]),
+                  _SetupBucket(
+                      id: 'wants',
+                      name: 'Wants',
+                      percentage: 30,
+                      type: 'spending',
+                      categories: [_SetupCategory(name: 'Wants')]),
+                  _SetupBucket(
+                      id: 'savings',
+                      name: 'Savings',
+                      percentage: 20,
+                      type: 'saving',
+                      categories: [_SetupCategory(name: 'Savings')]),
                 ];
               }),
               icon: const Icon(Icons.tune_rounded),
               label: const Text(QuickSetupStrings.customPlan),
             ),
-            TextButton.icon(onPressed: _importPlan, icon: const Icon(Icons.file_upload_outlined), label: const Text(QuickSetupStrings.importPlan)),
-            Text('Selected: $_planName', style: Theme.of(context).textTheme.labelLarge),
+            TextButton.icon(
+                onPressed: _importPlan,
+                icon: const Icon(Icons.file_upload_outlined),
+                label: const Text(QuickSetupStrings.importPlan)),
+            Text('Selected: $_planName',
+                style: Theme.of(context).textTheme.labelLarge),
           ],
         );
       case 4:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(QuickSetupStrings.customizeTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.customizeTitle,
+                style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text('${QuickSetupStrings.adjustBuckets} ${_buckets.fold<int>(0, (sum, bucket) => sum + bucket.percentage)}%'),
+            Text(
+                '${QuickSetupStrings.adjustBuckets} ${_buckets.fold<int>(0, (sum, bucket) => sum + bucket.percentage)}%'),
             const SizedBox(height: 12),
             ..._buckets.asMap().entries.map((entry) {
               final index = entry.key;
@@ -458,10 +576,30 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: TextFormField(initialValue: bucket.name, maxLength: 40, decoration: const InputDecoration(labelText: QuickSetupStrings.bucketName), onChanged: (value) => bucket.name = value)),
+                          Expanded(
+                              child: TextFormField(
+                                  initialValue: bucket.name,
+                                  maxLength: 40,
+                                  decoration: const InputDecoration(
+                                      labelText: QuickSetupStrings.bucketName),
+                                  onChanged: (value) => bucket.name = value)),
                           const SizedBox(width: 10),
-                          SizedBox(width: 82, child: TextFormField(initialValue: bucket.percentage.toString(), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: '%'), onChanged: (value) => setState(() => bucket.percentage = int.tryParse(value) ?? 0))),
-                          IconButton(tooltip: QuickSetupStrings.removeBucket, onPressed: _buckets.length <= 1 ? null : () => setState(() => _buckets.removeAt(index)), icon: const Icon(Icons.delete_outline)),
+                          SizedBox(
+                              width: 82,
+                              child: TextFormField(
+                                  initialValue: bucket.percentage.toString(),
+                                  keyboardType: TextInputType.number,
+                                  decoration:
+                                      const InputDecoration(labelText: '%'),
+                                  onChanged: (value) => setState(() => bucket
+                                      .percentage = int.tryParse(value) ?? 0))),
+                          IconButton(
+                              tooltip: QuickSetupStrings.removeBucket,
+                              onPressed: _buckets.length <= 1
+                                  ? null
+                                  : () =>
+                                      setState(() => _buckets.removeAt(index)),
+                              icon: const Icon(Icons.delete_outline)),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -469,16 +607,42 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                         final categoryIndex = categoryEntry.key;
                         final category = categoryEntry.value;
                         return Row(children: [
-                          Expanded(child: TextFormField(initialValue: category.name, maxLength: 40, decoration: const InputDecoration(labelText: QuickSetupStrings.category), onChanged: (value) => category.name = value)),
-                          IconButton(tooltip: QuickSetupStrings.removeCategory, onPressed: bucket.categories.length <= 1 ? null : () => setState(() => bucket.categories.removeAt(categoryIndex)), icon: const Icon(Icons.remove_circle_outline)),
+                          Expanded(
+                              child: TextFormField(
+                                  initialValue: category.name,
+                                  maxLength: 40,
+                                  decoration: const InputDecoration(
+                                      labelText: QuickSetupStrings.category),
+                                  onChanged: (value) => category.name = value)),
+                          IconButton(
+                              tooltip: QuickSetupStrings.removeCategory,
+                              onPressed: bucket.categories.length <= 1
+                                  ? null
+                                  : () => setState(() => bucket.categories
+                                      .removeAt(categoryIndex)),
+                              icon: const Icon(Icons.remove_circle_outline)),
                         ]);
                       }),
-                      Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _buckets.fold<int>(0, (sum, item) => sum + item.categories.length) >= 30 ? null : () => setState(() => bucket.categories.add(_SetupCategory(name: 'New category'))), icon: const Icon(Icons.add), label: const Text(QuickSetupStrings.addCategory))),
+                      Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                              onPressed: _buckets.fold<int>(
+                                          0,
+                                          (sum, item) =>
+                                              sum + item.categories.length) >=
+                                      30
+                                  ? null
+                                  : () => setState(() => bucket.categories.add(
+                                      _SetupCategory(name: 'New category'))),
+                              icon: const Icon(Icons.add),
+                              label:
+                                  const Text(QuickSetupStrings.addCategory))),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(QuickSetupStrings.savingBucket),
                         value: bucket.type == 'saving',
-                        onChanged: (value) => setState(() => bucket.type = value ? 'saving' : 'spending'),
+                        onChanged: (value) => setState(
+                            () => bucket.type = value ? 'saving' : 'spending'),
                       ),
                     ],
                   ),
@@ -486,11 +650,15 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
               );
             }),
             OutlinedButton.icon(
-              onPressed: _buckets.length >= 12 ? null : () => setState(() => _buckets.add(_SetupBucket(
-                id: 'bucket_${DateTime.now().microsecondsSinceEpoch}',
-                name: 'New bucket', percentage: 1, type: 'spending',
-                categories: [_SetupCategory(name: 'New category')],
-              ))),
+              onPressed: _buckets.length >= 12
+                  ? null
+                  : () => setState(() => _buckets.add(_SetupBucket(
+                        id: 'bucket_${DateTime.now().microsecondsSinceEpoch}',
+                        name: 'New bucket',
+                        percentage: 1,
+                        type: 'spending',
+                        categories: [_SetupCategory(name: 'New category')],
+                      ))),
               icon: const Icon(Icons.add),
               label: const Text(QuickSetupStrings.addBucket),
             ),
@@ -501,7 +669,8 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(QuickSetupStrings.reviewTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.reviewTitle,
+                style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text('Income: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
             const SizedBox(height: 12),
@@ -515,37 +684,55 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${bucket.name} · ${bucket.percentage}%  —  EGP ${(amounts[i] / 100).toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      Text(
+                          '${bucket.name} · ${bucket.percentage}%  —  EGP ${(amounts[i] / 100).toStringAsFixed(2)}',
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
                       ...bucket.categories.map((category) => TextFormField(
-                        key: ValueKey('${bucket.id}_${category.name}'),
-                        initialValue: (category.amountMinor / 100).toStringAsFixed(2),
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(labelText: '${category.name} limit (EGP)'),
-                        onChanged: (value) {
-                          try { category.amountMinor = MoneyUnits.parseEgp(value); } catch (_) { category.amountMinor = -1; }
-                          setState(() {});
-                        },
-                      )),
-                      Align(alignment: Alignment.centerRight, child: Text('${QuickSetupStrings.categoryTotal}: EGP ${(bucket.categories.fold<int>(0, (sum, c) => sum + c.amountMinor) / 100).toStringAsFixed(2)}')),
+                            key: ValueKey('${bucket.id}_${category.name}'),
+                            initialValue:
+                                (category.amountMinor / 100).toStringAsFixed(2),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            decoration: InputDecoration(
+                                labelText: '${category.name} limit (EGP)'),
+                            onChanged: (value) {
+                              try {
+                                category.amountMinor =
+                                    MoneyUnits.parseEgp(value);
+                              } catch (_) {
+                                category.amountMinor = -1;
+                              }
+                              setState(() {});
+                            },
+                          )),
+                      Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                              '${QuickSetupStrings.categoryTotal}: EGP ${(bucket.categories.fold<int>(0, (sum, c) => sum + c.amountMinor) / 100).toStringAsFixed(2)}')),
                     ],
                   ),
                 ),
               );
             }),
-            Text('Every bucket must balance exactly. Change category amounts, not the plan total.', style: Theme.of(context).textTheme.bodySmall),
+            Text(
+                'Every bucket must balance exactly. Change category amounts, not the plan total.',
+                style: Theme.of(context).textTheme.bodySmall),
           ],
         );
       default:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.check_circle_rounded, color: AppColors.mint, size: 48),
+            const Icon(Icons.check_circle_rounded,
+                color: AppColors.mint, size: 48),
             const SizedBox(height: 12),
-            const Text(QuickSetupStrings.finishTitle, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+            const Text(QuickSetupStrings.finishTitle,
+                style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             const Text(QuickSetupStrings.finishBody),
             const SizedBox(height: 12),
-            Text('Monthly income: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
+            Text(
+                'Monthly income: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
             Text('${QuickSetupStrings.finishBuckets}: ${_buckets.length}'),
           ],
         );
@@ -553,13 +740,13 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   }
 
   Widget _planOption(String name, String description) => RadioListTile<String>(
-    value: name,
-    groupValue: _planName,
-    onChanged: (value) => setState(() => _selectTemplate(value!)),
-    title: Text(name),
-    subtitle: Text(description),
-    dense: true,
-  );
+        value: name,
+        groupValue: _planName,
+        onChanged: (value) => setState(() => _selectTemplate(value!)),
+        title: Text(name),
+        subtitle: Text(description),
+        dense: true,
+      );
 }
 
 class _SetupBucket {
@@ -577,18 +764,26 @@ class _SetupBucket {
   final List<_SetupCategory> categories;
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'name': name, 'percentage': percentage, 'type': type,
-    'categories': categories.map((category) => category.toJson()).toList(),
-  };
+        'id': id,
+        'name': name,
+        'percentage': percentage,
+        'type': type,
+        'categories': categories.map((category) => category.toJson()).toList(),
+      };
 
   factory _SetupBucket.fromJson(Map<String, dynamic> json) => _SetupBucket(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    percentage: json['percentage'] as int? ?? json['percent'] as int? ?? 1,
-    type: json['type'] as String? ?? 'spending',
-    categories: (json['categories'] as List? ?? [ {'name': json['name'], 'amountMinor': 0} ])
-      .map((item) => _SetupCategory.fromJson(Map<String, dynamic>.from(item as Map))).toList(),
-  );
+        id: json['id'] as String,
+        name: json['name'] as String,
+        percentage: json['percentage'] as int? ?? json['percent'] as int? ?? 1,
+        type: json['type'] as String? ?? 'spending',
+        categories: (json['categories'] as List? ??
+                [
+                  {'name': json['name'], 'amountMinor': 0}
+                ])
+            .map((item) =>
+                _SetupCategory.fromJson(Map<String, dynamic>.from(item as Map)))
+            .toList(),
+      );
 }
 
 class _SetupCategory {
@@ -598,7 +793,7 @@ class _SetupCategory {
 
   Map<String, dynamic> toJson() => {'name': name, 'amountMinor': amountMinor};
   factory _SetupCategory.fromJson(Map<String, dynamic> json) => _SetupCategory(
-    name: json['name'] as String,
-    amountMinor: json['amountMinor'] as int? ?? 0,
-  );
+        name: json['name'] as String,
+        amountMinor: json['amountMinor'] as int? ?? 0,
+      );
 }

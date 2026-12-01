@@ -16,7 +16,8 @@ abstract final class BudgetPlanManagementDialog {
       for (final item in plan['buckets'] as List) {
         if (item is! Map) continue;
         final bucket = Map<String, dynamic>.from(item);
-        final ids = (bucket['categoryIds'] as List? ?? const []).whereType<String>();
+        final ids =
+            (bucket['categoryIds'] as List? ?? const []).whereType<String>();
         final categoryRows = ids.map((id) {
           final category = categoriesById[id];
           return {
@@ -30,22 +31,49 @@ abstract final class BudgetPlanManagementDialog {
           'percentage': bucket['percentage'] as int? ?? 1,
           'type': bucket['type'] as String? ?? 'spending',
           'categories': categoryRows.isEmpty
-              ? [{'name': bucket['name'] ?? 'Category', 'amountMinor': 0}]
+              ? [
+                  {'name': bucket['name'] ?? 'Category', 'amountMinor': 0}
+                ]
               : categoryRows,
         });
       }
     }
     if (buckets.isEmpty) {
       buckets.addAll([
-        {'id':'needs','name':'Needs','percentage':50,'type':'spending','categories':[{'name':'Needs','amountMinor':0}]},
-        {'id':'wants','name':'Wants','percentage':30,'type':'spending','categories':[{'name':'Wants','amountMinor':0}]},
-        {'id':'savings','name':'Savings','percentage':20,'type':'saving','categories':[{'name':'Savings','amountMinor':0}]},
+        {
+          'id': 'needs',
+          'name': 'Needs',
+          'percentage': 50,
+          'type': 'spending',
+          'categories': [
+            {'name': 'Needs', 'amountMinor': 0}
+          ]
+        },
+        {
+          'id': 'wants',
+          'name': 'Wants',
+          'percentage': 30,
+          'type': 'spending',
+          'categories': [
+            {'name': 'Wants', 'amountMinor': 0}
+          ]
+        },
+        {
+          'id': 'savings',
+          'name': 'Savings',
+          'percentage': 20,
+          'type': 'saving',
+          'categories': [
+            {'name': 'Savings', 'amountMinor': 0}
+          ]
+        },
       ]);
     }
     final draft = {
       'step': 0,
       'planName': plan is Map ? plan['name'] ?? 'Custom' : '50/30/20',
-      'income': ((stored.settings['monthlyIncomeMinor'] as int? ?? 0) / 100).toStringAsFixed(2),
+      'income': ((stored.settings['monthlyIncomeMinor'] as int? ?? 0) / 100)
+          .toStringAsFixed(2),
       'buckets': buckets,
     };
     if (!context.mounted) return;
@@ -60,14 +88,18 @@ abstract final class BudgetPlanManagementDialog {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${QuickSetupStrings.currentPlan}: ${plan is Map ? plan['name'] ?? 'Not set' : 'Not set'}'),
+              Text(
+                  '${QuickSetupStrings.currentPlan}: ${plan is Map ? plan['name'] ?? 'Not set' : 'Not set'}'),
               const SizedBox(height: 8),
-              Text('${QuickSetupStrings.existingCategories}: ${stored.categories.length}'),
-              Text('${QuickSetupStrings.savedTransactions}: ${stored.transactions.length}'),
+              Text(
+                  '${QuickSetupStrings.existingCategories}: ${stored.categories.length}'),
+              Text(
+                  '${QuickSetupStrings.savedTransactions}: ${stored.transactions.length}'),
               const SizedBox(height: 12),
               const Text(QuickSetupStrings.chooseApplyMode),
               const SizedBox(height: 10),
-              const Text('${QuickSetupStrings.mergeExplanation} ${QuickSetupStrings.replaceExplanation}'),
+              const Text(
+                  '${QuickSetupStrings.mergeExplanation} ${QuickSetupStrings.replaceExplanation}'),
             ],
           ),
         ),

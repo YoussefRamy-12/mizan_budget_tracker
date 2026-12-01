@@ -50,7 +50,8 @@ abstract final class BackupParser {
 
     if (map.containsKey('version') && map.containsKey('data')) {
       final version = map['version'];
-      if (version is! int || (version != 1 && version != 2 && version != currentVersion)) {
+      if (version is! int ||
+          (version != 1 && version != 2 && version != currentVersion)) {
         throw ValidationFailure(
           'Unsupported backup version: $version. Supported versions are 1, 2 and $currentVersion.',
         );
@@ -229,7 +230,8 @@ abstract final class BackupParser {
     }
 
     if (sourceVersion == 3 && data['settings'] is! Map) {
-      throw const ValidationFailure('Backup v3 must contain a settings object.');
+      throw const ValidationFailure(
+          'Backup v3 must contain a settings object.');
     }
     final importedSettings = data['settings'] is Map
         ? Map<String, dynamic>.from(data['settings'] as Map)
@@ -246,8 +248,10 @@ abstract final class BackupParser {
         (importedSettings['monthlyIncomeMinor'] as int) < 0 ||
         (importedSettings['setupStep'] is! String) ||
         importedSettings['currency'] != 'EGP' ||
-        (importedSettings['plan'] != null && importedSettings['plan'] is! Map) ||
-        (importedSettings['draft'] != null && importedSettings['draft'] is! Map)) {
+        (importedSettings['plan'] != null &&
+            importedSettings['plan'] is! Map) ||
+        (importedSettings['draft'] != null &&
+            importedSettings['draft'] is! Map)) {
       throw const ValidationFailure('Backup contains invalid setup settings.');
     }
     // Restoring a valid backup completes first-launch setup. Legacy backup

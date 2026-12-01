@@ -28,11 +28,12 @@ class BudgetStoredState {
     List<BudgetCategory>? categories,
     List<MoneyTransaction>? transactions,
     Map<String, dynamic>? settings,
-  }) => BudgetStoredState(
-    categories: categories ?? this.categories,
-    transactions: transactions ?? this.transactions,
-    settings: settings ?? this.settings,
-  );
+  }) =>
+      BudgetStoredState(
+        categories: categories ?? this.categories,
+        transactions: transactions ?? this.transactions,
+        settings: settings ?? this.settings,
+      );
 }
 
 abstract class BudgetStorageDataSource {
@@ -307,8 +308,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
   BudgetStoredState _stateFromV3(Map<String, dynamic> map) => BudgetStoredState(
         categories: (map['categories'] as List)
-            .map((item) => BudgetCategory.fromJson(
-                Map<String, dynamic>.from(item as Map)))
+            .map((item) =>
+                BudgetCategory.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList(),
         transactions: (map['transactions'] as List)
             .map((item) => MoneyTransaction.fromJson(
