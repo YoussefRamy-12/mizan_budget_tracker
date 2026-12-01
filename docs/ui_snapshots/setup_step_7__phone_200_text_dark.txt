@@ -51,9 +51,9 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 [FLAG] A RenderFlex overflowed by 163 pixels on the right.
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
-- RepaintBoundary
-  - DefaultSelectionStyle
-    - ProviderScope
-      - UncontrolledProviderScope
-        - HeroControllerScope
-          - RootRestorationScope
+- QuickSetupPage
+  - ScrollNotificationObserver
+    - NotificationListener<ScrollMetricsNotification>
+      - NotificationListener<ScrollNotification>
+        - AnimatedPhysicalModel
+          - PhysicalModel

@@ -78,9 +78,11 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 None captured during pump.
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
-- RepaintBoundary
-  - DefaultSelectionStyle
-    - ProviderScope
-      - UncontrolledProviderScope
-        - HeroControllerScope
-          - RootRestorationScope
+- Dialog
+  - PhysicalShape
+    - NotificationListener<LayoutChangedNotification>
+      - AnimatedDefaultTextStyle
+        - Scrollable
+          - StretchingOverscrollIndicator
+        - OverflowBar
+          - TextButton
