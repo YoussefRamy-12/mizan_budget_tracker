@@ -177,7 +177,8 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
             BigInt.zero,
             (sum, category) => sum + BigInt.from(category.amountMinor),
           );
-      if (total != BigInt.from(amounts[i])) {
+      if (_buckets[i].categories.any((category) => category.amountMinor < 0) ||
+          total != BigInt.from(amounts[i])) {
         _error =
             '${_buckets[i].name}: category amounts must total EGP ${(amounts[i] / 100).toStringAsFixed(2)}.';
         return false;
