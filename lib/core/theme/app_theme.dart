@@ -39,7 +39,7 @@ abstract final class AppTheme {
           dark ? AppDesignTokens.darkMuted : AppDesignTokens.lightMuted,
       outline:
           dark ? AppDesignTokens.darkOutline : AppDesignTokens.lightOutline,
-      outlineVariant: dark ? const Color(0xFF34404D) : const Color(0xFFB7C0B5),
+      outlineVariant: dark ? AppDesignTokens.darkOutlineVariant : AppDesignTokens.lightOutlineVariant,
       surfaceContainerHighest:
           dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightElevated,
       surfaceContainerHigh:
