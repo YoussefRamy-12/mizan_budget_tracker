@@ -30,7 +30,7 @@ void main() {
     try {
       prefs = await SharedPreferences.getInstance();
     } catch (error, stackTrace) {
-      debugPrint('Mizan startup failed while opening local storage: $error\\n$stackTrace');
+      debugPrint('Mizan startup failed while opening local storage: $error\n$stackTrace');
       runApp(const _StartupErrorApp());
       return;
     }
@@ -39,7 +39,7 @@ void main() {
     try {
       persistenceStatus = await requestStoragePersistence();
     } catch (error, stackTrace) {
-      debugPrint('Could not request persistent browser storage: $error\\n$stackTrace');
+      debugPrint('Could not request persistent browser storage: $error\n$stackTrace');
     }
     try {
       await prefs.setString(storagePersistenceStatusKey, persistenceStatus.name);
