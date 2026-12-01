@@ -55,16 +55,27 @@ class QuickSetupController {
           categoryIndex++) {
         final row =
             Map<String, dynamic>.from(rawCategories[categoryIndex] as Map);
-        final id = 'setup_${now}_${bucketIndex}_${categoryIndex}';
+        final requestedId = row['id'] as String?;
+        final existing = requestedId == null
+            ? null
+            : state.categories.where((category) => category.id == requestedId)
+                .firstOrNull;
+        final id = existing?.id ??
+            'setup_${now}_${bucketIndex}_${categoryIndex}';
         final amount = row['amountMinor'] as int;
         final name = (row['name'] as String).trim();
-        categories.add(BudgetCategory.minorUnits(
-          id: id,
-          name: name,
-          iconCode: Icons.category.codePoint,
-          colorValue: const Color(0xFF8975E8).toARGB32(),
-          monthlyLimitMinorUnits: amount,
-        ));
+        categories.add(existing == null
+            ? BudgetCategory.minorUnits(
+                id: id,
+                name: name,
+                iconCode: Icons.category.codePoint,
+                colorValue: const Color(0xFF8975E8).toARGB32(),
+                monthlyLimitMinorUnits: amount,
+              )
+            : existing.copyWith(
+                name: name,
+                monthlyLimitMinorUnits: amount,
+              ));
         bucketCategories.add({'id': id, 'name': name});
       }
       persistedBuckets.add({
@@ -80,12 +91,17 @@ class QuickSetupController {
         .where((transaction) => transaction.categoryId != 'income')
         .map((transaction) => transaction.categoryId)
         .toSet();
+    final updatedCategoryIds = categories.map((category) => category.id).toSet();
     final retainedLegacy = replaceExisting
         ? state.categories
-            .where((category) => referencedCategoryIds.contains(category.id))
+            .where((category) =>
+                referencedCategoryIds.contains(category.id) &&
+                !updatedCategoryIds.contains(category.id))
             .map((category) => category.copyWith(monthlyLimitMinorUnits: 0))
             .toList()
-        : state.categories;
+        : state.categories
+            .where((category) => !updatedCategoryIds.contains(category.id))
+            .toList();
     final committedCategories = [...retainedLegacy, ...categories];
 
     final settings = <String, dynamic>{
