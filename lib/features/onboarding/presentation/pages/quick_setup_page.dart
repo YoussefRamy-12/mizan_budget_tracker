@@ -719,7 +719,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                       Align(
                           alignment: Alignment.centerRight,
                           child: Text(
-                              '${QuickSetupStrings.categoryTotal}: EGP ${(bucket.categories.fold<int>(0, (sum, c) => sum + c.amountMinor) / 100).toStringAsFixed(2)}')),
+                              '${QuickSetupStrings.categoryTotal}: EGP ${(bucket.categories.fold<BigInt>(BigInt.zero, (sum, c) => sum + BigInt.from(c.amountMinor)).toDouble() / 100).toStringAsFixed(2)}')),
                     ],
                   ),
                 ),
