@@ -21,24 +21,26 @@ class CategoryListNotifier extends AsyncNotifier<List<BudgetCategory>> {
 
   Future<void> addCategory(BudgetCategory category) async {
     final repo = ref.read(categoryRepositoryProvider);
+    final previousState = state;
     state = const AsyncLoading();
     try {
       await repo.addCategory(category);
       state = AsyncData(await repo.getCategories());
     } catch (error, stackTrace) {
-      state = AsyncError(error, stackTrace);
+      state = previousState;
       Error.throwWithStackTrace(error, stackTrace);
     }
   }
 
   Future<void> updateCategory(BudgetCategory category) async {
     final repo = ref.read(categoryRepositoryProvider);
+    final previousState = state;
     state = const AsyncLoading();
     try {
       await repo.updateCategory(category);
       state = AsyncData(await repo.getCategories());
     } catch (error, stackTrace) {
-      state = AsyncError(error, stackTrace);
+      state = previousState;
       Error.throwWithStackTrace(error, stackTrace);
     }
   }
