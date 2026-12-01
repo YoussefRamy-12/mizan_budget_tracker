@@ -9,7 +9,7 @@ class AboutScreen extends StatelessWidget {
   static Future<void> show(BuildContext context) {
     return showDialog<void>(
       context: context,
-      builder: (dialogContext) => const AboutScreen(),
+      builder: (_) => const AboutScreen(),
     );
   }
 
