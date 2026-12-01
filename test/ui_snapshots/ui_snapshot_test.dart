@@ -241,6 +241,7 @@ Future<void> pumpSetup(WidgetTester t, int step) async {
     activeViewport,
   ));
 }
+
 Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
   await t.pumpWidget(capture(
       scope(
@@ -355,7 +356,8 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       final isInteractive = x.hasAction(SemanticsAction.tap) ||
           x.hasAction(SemanticsAction.longPress);
       if (isInteractive && (n.rect.width < 48 || n.rect.height < 48)) {
-        b.writeln('  ' * (d + 1) + '[FLAG: interactive semantics target below 48×48]');
+        b.writeln('  ' * (d + 1) +
+            '[FLAG: interactive semantics target below 48×48]');
       }
       n.visitChildren((c) {
         walk(c, d + 1);
@@ -408,12 +410,15 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     final foreground = style.color ?? c.onSurface;
     final fontSize = style.fontSize ?? 14;
     final isLarge = fontSize >= 24 ||
-        (fontSize >= 18.66 && (style.fontWeight ?? FontWeight.normal).index >= FontWeight.w700.index);
+        (fontSize >= 18.66 &&
+            (style.fontWeight ?? FontWeight.normal).index >=
+                FontWeight.w700.index);
     final key = hex(foreground) + '/' + hex(c.surface);
     if (seenTextPairs.add(key)) {
       final ratio = contrastRatio(foreground, c.surface);
       final threshold = isLarge ? 3.0 : 4.5;
-      b.writeln('- fg=${hex(foreground)} bg=${hex(c.surface)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}');
+      b.writeln(
+          '- fg=${hex(foreground)} bg=${hex(c.surface)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}');
     }
   }
   b.writeln('\nLAYOUT OVERFLOW / CLIPPING EXCEPTIONS');
