@@ -203,7 +203,7 @@ class HomeShell extends ConsumerWidget {
                         color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(24),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.cloud_off_rounded,
                         color: Theme.of(context).colorScheme.error,
                         size: 38,
@@ -609,8 +609,8 @@ class HomeShell extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.tips_and_updates_outlined,
-                    color: AppDesignTokens.darkAccentText),
+                Icon(Icons.tips_and_updates_outlined,
+                    color: Theme.of(context).colorScheme.primary),
                 const SizedBox(height: 8),
                 const Text(
                   'Small steps add up.',
