@@ -1,3 +1,4 @@
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../money/money_units.dart';
@@ -31,7 +32,10 @@ class MoneyAmountInputFormatter extends TextInputFormatter {
       }
     }
 
-    final normalized = output.toString();
+    var normalized = output.toString();
+    if (normalized.startsWith('.')) {
+      normalized = '0$normalized';
+    }
     return TextEditingValue(
       text: normalized,
       selection: TextSelection.collapsed(offset: normalized.length),
@@ -60,18 +64,10 @@ class AmountKeypad extends StatefulWidget {
 
 class _AmountKeypadState extends State<AmountKeypad> {
   static const _keys = <String>[
-    '1',
-    '2',
-    '3',
-    '4',
-    '5',
-    '6',
-    '7',
-    '8',
-    '9',
-    '.',
-    '0',
-    'backspace',
+    '1', '2', '3',
+    '4', '5', '6',
+    '7', '8', '9',
+    '.', '0', 'backspace',
   ];
 
   @override
@@ -125,8 +121,6 @@ class _AmountKeypadState extends State<AmountKeypad> {
       return;
     }
 
-    // Programmatic controller edits do not run TextInputFormatters, so enforce
-    // the same two-decimal limit for the on-screen keypad explicitly.
     if (current.contains('.') && current.split('.').last.length >= 2) {
       return;
     }
@@ -136,74 +130,92 @@ class _AmountKeypadState extends State<AmountKeypad> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TextField(
-          controller: widget.controller,
-          autofocus: widget.autofocus,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: const [MoneyAmountInputFormatter()],
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w700,
-            fontFeatures: [FontFeature.tabularFigures()],
-          ),
-          decoration: InputDecoration(
-            labelText: widget.label,
-            prefixText: 'EGP ',
-          ),
-          onChanged: (_) => _notifyAmount(),
-        ),
-        const SizedBox(height: AppDesignTokens.space3),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: _keys.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: AppDesignTokens.space2,
-            crossAxisSpacing: AppDesignTokens.space2,
-            childAspectRatio: 1.55,
-          ),
-          itemBuilder: (context, index) {
-            final key = _keys[index];
-            final backspace = key == 'backspace';
-            return Semantics(
-              button: true,
-              label: backspace ? AppStrings.deleteLastDigit : key,
-              child: SizedBox(
-                height: 56,
-                child: OutlinedButton(
-                  onPressed: () => _insert(key),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    foregroundColor: scheme.onSurface,
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    side: BorderSide(
-                      color: scheme.outline.withValues(alpha: .25),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppDesignTokens.radiusMedium),
-                    ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth =
+            constraints.maxWidth.isFinite ? constraints.maxWidth : 420.0;
+        final keypadWidth =
+            availableWidth > 420 ? 420.0 : availableWidth;
+
+        return Center(
+          child: SizedBox(
+            width: keypadWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: widget.controller,
+                  autofocus: widget.autofocus,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [MoneyAmountInputFormatter()],
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
-                  child: backspace
-                      ? const Icon(Icons.backspace_outlined)
-                      : Text(
-                          key,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                  decoration: InputDecoration(
+                    labelText: widget.label,
+                    prefixText: AppStrings.egpPrefix,
+                  ),
+                  onChanged: (_) => _notifyAmount(),
                 ),
-              ),
-            );
-          },
-        ),
-      ],
+                const SizedBox(height: AppDesignTokens.space3),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _keys.length,
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: AppDesignTokens.space2,
+                    crossAxisSpacing: AppDesignTokens.space2,
+                    childAspectRatio: 1.7,
+                  ),
+                  itemBuilder: (context, index) {
+                    final key = _keys[index];
+                    final backspace = key == 'backspace';
+                    return Semantics(
+                      button: true,
+                      label: backspace ? AppStrings.deleteLastDigit : key,
+                      child: SizedBox(
+                        height: 56,
+                        child: OutlinedButton(
+                          onPressed: () => _insert(key),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            foregroundColor: scheme.onSurface,
+                            backgroundColor: scheme.surfaceContainerHighest,
+                            side: BorderSide(
+                              color: scheme.outline.withValues(alpha: .25),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                AppDesignTokens.radiusMedium,
+                              ),
+                            ),
+                          ),
+                          child: backspace
+                              ? const Icon(Icons.backspace_outlined)
+                              : Text(
+                                  key,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

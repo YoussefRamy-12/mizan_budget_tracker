@@ -52,7 +52,7 @@ void main() {
   testWidgets('skeleton exposes a loading semantic', (tester) async {
     await tester.pumpWidget(app(const SkeletonLoader(rows: 2)));
     expect(find.bySemanticsLabel('Loading content'), findsOneWidget);
-    expect(find.byType(SkeletonBlock), findsNWidgets(7));
+    expect(find.byType(SkeletonBlock), findsNWidgets(9));
   });
 
   testWidgets('empty state renders its message and optional action',
@@ -112,6 +112,20 @@ void main() {
     expect(controller.text, '12.34');
     expect(parsed, 1234);
     expect(controller.text.contains(','), isFalse);
+  });
+
+  testWidgets('hardware keypad accepts leading decimal and normalizes it',
+      (tester) async {
+    final controller = TextEditingController();
+    int? parsed;
+    await tester.pumpWidget(app(AmountKeypad(
+      controller: controller,
+      onAmountChanged: (value) => parsed = value,
+    )));
+    await tester.enterText(find.byType(TextField), '.5');
+    await tester.pump();
+    expect(controller.text, '0.5');
+    expect(parsed, 50);
   });
 
   testWidgets('MoneyUnits range validation is applied to keypad input',
