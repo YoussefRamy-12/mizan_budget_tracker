@@ -44,6 +44,7 @@ Contrast values in this tooling report are computed from the theme's declared fo
 
 - Golden PNGs are rasterized to 375 pixels wide while retaining the requested logical viewport and aspect ratio, including tablet and desktop captures.
 - Reports describe the actual rendered widget tree; they should not be hand-edited to claim a clean audit.
+- CI regenerates and commits only the deduplicated `SUMMARY.md`; the per-viewport reports and PNGs remain in the downloadable CI artifact.
 - The dashboard report also records the 375 px header row and measured bounds of its title, month selector, navigation icons and profile menu. This is diagnostic only; it does not change the layout.
 
 The repository verification script and CI remain authoritative for standard formatting, analysis, unit/widget tests, and web build checks. CI uploads generated reports and PNGs as an artifact but does not commit them.
