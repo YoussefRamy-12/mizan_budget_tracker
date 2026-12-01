@@ -109,7 +109,8 @@ Future<void> loadSnapshotFont() async {
   if (snapshotFontLoaded) return;
   final fontFile = File('test/ui_snapshots/fonts/IBMPlexSans-Regular.ttf');
   if (!fontFile.existsSync()) {
-    throw StateError('Snapshot font is missing. Run scripts/ensure_snapshot_font.ps1 first.');
+    throw StateError(
+        'Snapshot font is missing. Run scripts/ensure_snapshot_font.ps1 first.');
   }
   final bytes = fontFile.readAsBytesSync();
   final loader = FontLoader(snapshotFontFamily)
@@ -192,9 +193,7 @@ Widget capture(Widget child, Viewport v) => RepaintBoundary(
     child: MediaQuery(
         data: MediaQueryData(
             size: v.size, textScaler: TextScaler.linear(v.scale)),
-        child: Theme(
-            data: snapshotTheme(v),
-            child: child)));
+        child: Theme(data: snapshotTheme(v), child: child)));
 ProviderScope scope({required bool empty, required Widget child}) =>
     ProviderScope(overrides: [
       sharedPreferencesProvider.overrideWith((ref) => prefs),
@@ -269,8 +268,7 @@ Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
       scope(
           empty: empty,
           child: MaterialApp(
-              theme: snapshotTheme(activeViewport),
-              home: const HomeShell())),
+              theme: snapshotTheme(activeViewport), home: const HomeShell())),
       activeViewport));
   await t.pumpAndSettle();
   if (tab > 0) {
@@ -408,10 +406,12 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
 
     walk(root, 0);
   }
-  b.writeln('\nDECORATIVE ELEMENTS (not independent controls; excluded from tap-target scoring)');
+  b.writeln(
+      '\nDECORATIVE ELEMENTS (not independent controls; excluded from tap-target scoring)');
   for (final e in find.byType(Icon).evaluate()) {
     final render = e.findRenderObject();
-    if (render is RenderBox && render.hasSize &&
+    if (render is RenderBox &&
+        render.hasSize &&
         (render.size.width < 48 || render.size.height < 48)) {
       final icon = e.widget as Icon;
       b.writeln(
@@ -419,7 +419,8 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       );
     }
   }
-  b.writeln('Only semantics nodes with tap/long-press actions are treated as real controls.');
+  b.writeln(
+      'Only semantics nodes with tap/long-press actions are treated as real controls.');
   final theme = Theme.of(t.element(find.byType(Scaffold).first));
   final c = theme.colorScheme;
   b.writeln('\nKEY COLORS AND CONTRAST');
@@ -479,7 +480,8 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     }
   }
   if (scenario.startsWith('dashboard_') && v.size.width == 375) {
-    b.writeln('\nDASHBOARD HEADER FIT DIAGNOSTIC (375 logical px; no layout changes)');
+    b.writeln(
+        '\nDASHBOARD HEADER FIT DIAGNOSTIC (375 logical px; no layout changes)');
     final previousMonth = find.byTooltip('Previous month');
     final headerRows = find.ancestor(
       of: previousMonth,
@@ -488,8 +490,10 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     if (headerRows.evaluate().isNotEmpty) {
       final headerRow = headerRows.first;
       final rowRect = t.getRect(headerRow);
-      b.writeln('- Header Row: ${rowRect.width.toStringAsFixed(1)}×${rowRect.height.toStringAsFixed(1)}; right edge=${rowRect.right.toStringAsFixed(1)}');
-      final monthLabel = find.text(DateFormat('MMM yyyy').format(DateTime.now()));
+      b.writeln(
+          '- Header Row: ${rowRect.width.toStringAsFixed(1)}×${rowRect.height.toStringAsFixed(1)}; right edge=${rowRect.right.toStringAsFixed(1)}');
+      final monthLabel =
+          find.text(DateFormat('MMM yyyy').format(DateTime.now()));
       final widgets = <String, Finder>{
         'brand title Text (mizan)': find.text('mizan'),
         'previous month IconButton': previousMonth,
@@ -678,9 +682,13 @@ String hex(Color c) =>
 void writeSummary() {
   final root = Directory('docs/ui_snapshots');
   final reports = root.existsSync()
-      ? root.listSync().whereType<File>().where(
+      ? root
+          .listSync()
+          .whereType<File>()
+          .where(
             (file) => file.path.endsWith('.txt'),
-          ).toList()
+          )
+          .toList()
       : <File>[];
 
   final tapTargets = <String, Set<String>>{};
@@ -691,9 +699,7 @@ void writeSummary() {
     if (scenario.startsWith('setup_step_')) return 'setup wizard';
     if (scenario == 'add_transaction_sheet') return 'add transaction';
     if (scenario == 'profile_menu') return 'profile menu';
-    return scenario
-        .replaceAll('_empty', '')
-        .replaceAll('_populated', '');
+    return scenario.replaceAll('_empty', '').replaceAll('_populated', '');
   }
 
   for (final file in reports) {
@@ -730,17 +736,20 @@ void writeSummary() {
     ...tapTargets.keys,
     ...contrastPairs.keys,
     ...layoutIssues.keys,
-  }.toList()..sort();
+  }.toList()
+    ..sort();
   final output = StringBuffer()
     ..writeln('# UI snapshot audit summary')
     ..writeln()
     ..writeln('Generated from ${reports.length} viewport reports.')
     ..writeln('Findings are deduplicated across viewport/theme configurations.')
-    ..writeln('Tap-target scoring includes real actionable semantics nodes only; decorative icon glyphs are listed separately in each report.')
+    ..writeln(
+        'Tap-target scoring includes real actionable semantics nodes only; decorative icon glyphs are listed separately in each report.')
     ..writeln()
     ..writeln('## Unique findings by screen')
     ..writeln()
-    ..writeln('| Screen | Small actionable controls | WCAG AA color pairs | Layout signatures |')
+    ..writeln(
+        '| Screen | Small actionable controls | WCAG AA color pairs | Layout signatures |')
     ..writeln('|---|---:|---:|---:|');
 
   for (final screen in screens) {
@@ -765,9 +774,9 @@ void writeSummary() {
   }
 
   section('Small real controls (unique labels/roles)', tapTargets);
-  section('WCAG AA contrast failures (unique foreground/background pairs)', contrastPairs);
+  section('WCAG AA contrast failures (unique foreground/background pairs)',
+      contrastPairs);
   section('Layout overflow signatures (deduplicated)', layoutIssues);
 
   File('docs/ui_snapshots/SUMMARY.md').writeAsStringSync(output.toString());
 }
-
