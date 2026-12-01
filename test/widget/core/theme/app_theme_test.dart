@@ -61,6 +61,26 @@ void main() {
         greaterThanOrEqualTo(4.5));
   });
 
+  test('Material text colors meet AA against every filled control color', () {
+    final dark = AppTheme.buildTheme(Brightness.dark).colorScheme;
+    final light = AppTheme.buildTheme(Brightness.light).colorScheme;
+
+    for (final pair in [
+      [dark.onPrimary, dark.primary],
+      [dark.onPrimaryContainer, dark.primaryContainer],
+      [dark.onSecondary, dark.secondary],
+      [dark.onSecondaryContainer, dark.secondaryContainer],
+      [dark.onError, dark.error],
+      [light.onPrimary, light.primary],
+      [light.onPrimaryContainer, light.primaryContainer],
+      [light.onSecondary, light.secondary],
+      [light.onSecondaryContainer, light.secondaryContainer],
+      [light.onError, light.error],
+    ]) {
+      expect(_contrast(pair[0], pair[1]), greaterThanOrEqualTo(4.5));
+    }
+  });
+
   test('interactive outlines meet 3:1 non-text contrast on all surfaces', () {
     const darkBackgrounds = [
       AppDesignTokens.darkBackground,
