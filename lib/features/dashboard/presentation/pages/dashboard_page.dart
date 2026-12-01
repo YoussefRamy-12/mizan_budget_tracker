@@ -454,7 +454,7 @@ class DashboardPage extends ConsumerWidget {
                       label: const Text('Add expense'),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppDesignTokens.accentFill,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppDesignTokens.accentForeground,
                       ),
                     ),
                     OutlinedButton.icon(
@@ -493,7 +493,7 @@ class DashboardPage extends ConsumerWidget {
               child: const Icon(
                 Icons.savings_outlined,
                 size: 55,
-                color: Colors.white,
+                color: AppDesignTokens.accentForeground,
               ),
             ),
           ],
