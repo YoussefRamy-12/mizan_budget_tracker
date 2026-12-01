@@ -171,19 +171,13 @@ void main() {
     await tester.pumpWidget(gate(prefs));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
+    await tapVisibleText(tester, 'Continue');
+    await tapVisibleText(tester, 'Continue');
     await tester.enterText(find.byType(TextField).first, '20000');
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
+    await tapVisibleText(tester, 'Continue');
+    await tapVisibleText(tester, 'Continue');
+    await tapVisibleText(tester, 'Continue');
+    await tapVisibleText(tester, 'Continue');
     await tapVisibleText(tester, 'Finish setup');
 
     final payload = jsonDecode(prefs.getString(
