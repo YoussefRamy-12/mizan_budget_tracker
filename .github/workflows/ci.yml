@@ -40,7 +40,7 @@ jobs:
         run: dart format --set-exit-if-changed --output=none lib test
 
       - name: Commit formatting changes
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_name == 'tooling/ui-snapshot-audit')
         run: |
           if git diff --quiet -- lib test pubspec.lock; then
             echo "No formatting changes."
@@ -50,7 +50,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lib test pubspec.lock
           git commit -m "Apply Dart formatting and update dependency lockfile"
-          git push origin "HEAD:${{ github.head_ref }}"
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
 
       - name: Run repository verification script
         shell: pwsh
