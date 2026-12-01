@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - feature/mandatory-quick-setup
   push:
     branches:
       - main
