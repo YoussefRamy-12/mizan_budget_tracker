@@ -222,6 +222,9 @@ abstract final class BackupParser {
       transactions.add(MoneyTransaction.fromJson(row));
     }
 
+    if (sourceVersion == 3 && data['settings'] is! Map) {
+      throw const ValidationFailure('Backup v3 must contain a settings object.');
+    }
     final importedSettings = data['settings'] is Map
         ? Map<String, dynamic>.from(data['settings'] as Map)
         : <String, dynamic>{
@@ -232,6 +235,15 @@ abstract final class BackupParser {
             'plan': null,
             'draft': null,
           };
+    if (importedSettings['setupCompleted'] is! bool ||
+        importedSettings['monthlyIncomeMinor'] is! int ||
+        (importedSettings['monthlyIncomeMinor'] as int) < 0 ||
+        (importedSettings['setupStep'] is! String) ||
+        importedSettings['currency'] != 'EGP' ||
+        (importedSettings['plan'] != null && importedSettings['plan'] is! Map) ||
+        (importedSettings['draft'] != null && importedSettings['draft'] is! Map)) {
+      throw const ValidationFailure('Backup contains invalid setup settings.');
+    }
     // Restoring a valid backup completes first-launch setup. Legacy backup
     // formats have no settings and are treated as existing local datasets.
     importedSettings['setupCompleted'] = true;
