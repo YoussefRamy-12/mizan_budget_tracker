@@ -107,7 +107,9 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Net cash flow',
                 value: CurrencyFormatters.formatEgp(netCashFlow),
                 icon: Icons.show_chart_rounded,
-                color: netCashFlow >= 0 ? AppDesignTokens.darkAccentText : AppDesignTokens.warningFill,
+                color: netCashFlow >= 0
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.error,
                 caption: 'Income − expenses',
               ),
             ],
@@ -192,7 +194,7 @@ class DashboardPage extends ConsumerWidget {
                               '${CurrencyFormatters.formatEgp(remaining)} left',
                               style: TextStyle(
                                 color: remaining < 0
-                                    ? AppDesignTokens.warningFill
+                                    ? Theme.of(context).colorScheme.error
                                     : Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -326,8 +328,8 @@ class DashboardPage extends ConsumerWidget {
                   color: AppDesignTokens.darkAccentText.withValues(alpha: .15),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child:
-                    const Icon(Icons.lightbulb_outline, color: AppDesignTokens.darkAccentText),
+                child: Icon(Icons.lightbulb_outline,
+                    color: Theme.of(context).colorScheme.primary),
               ),
               const SizedBox(width: 12),
               Expanded(
