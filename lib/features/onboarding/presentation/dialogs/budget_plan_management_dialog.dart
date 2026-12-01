@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
+import '../../../budget_plan/domain/services/budget_plan_recalculator.dart';
 import '../pages/quick_setup_page.dart';
 import '../quick_setup_strings.dart';
 
@@ -78,7 +79,7 @@ abstract final class BudgetPlanManagementDialog {
     };
     if (!context.mounted) return;
 
-    final mode = await showDialog<bool>(
+    final mode = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text(QuickSetupStrings.managementTitle),
@@ -108,22 +109,94 @@ abstract final class BudgetPlanManagementDialog {
             onPressed: () => Navigator.pop(dialogContext, null),
             child: const Text(QuickSetupStrings.cancel),
           ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, 'recalculate'),
+            child: const Text(QuickSetupStrings.recalculateLimits),
+          ),
           OutlinedButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(dialogContext, 'merge'),
             child: const Text(QuickSetupStrings.mergeTitle),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(dialogContext, 'replace'),
             child: const Text(QuickSetupStrings.replaceTitle),
           ),
         ],
       ),
     );
     if (mode == null || !context.mounted) return;
+    if (mode == 'recalculate') {
+      try {
+        final service = BudgetPlanRecalculator(
+          ref.read(budgetStorageDataSourceProvider),
+        );
+        final changes = await service.preview();
+        if (!context.mounted) return;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text(QuickSetupStrings.recalculatePreviewTitle),
+            content: SizedBox(
+              width: 480,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(QuickSetupStrings.recalculateDescription),
+                  const SizedBox(height: 12),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 360),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: changes.map((change) => ListTile(
+                          title: Text(change.categoryName),
+                          subtitle: Text(
+                            '${QuickSetupStrings.oldLimit}: EGP ${(change.oldLimitMinor / 100).toStringAsFixed(2)}',
+                          ),
+                          trailing: Text(
+                            '${QuickSetupStrings.newLimit}: EGP ${(change.newLimitMinor / 100).toStringAsFixed(2)}',
+                            textAlign: TextAlign.end,
+                          ),
+                        )).toList(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text(QuickSetupStrings.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text(QuickSetupStrings.confirmRecalculate),
+              ),
+            ],
+          ),
+        );
+        if (confirmed == true && context.mounted) {
+          await service.apply();
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text(QuickSetupStrings.limitsUpdated)),
+            );
+          }
+        }
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('${QuickSetupStrings.noPlanToRecalculate} $error')),
+          );
+        }
+      }
+      return;
+    }
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => QuickSetupPage(
         settings: {...stored.settings, 'draft': draft},
-        replaceExisting: mode,
+        replaceExisting: mode == 'replace',
       ),
     ));
   }
