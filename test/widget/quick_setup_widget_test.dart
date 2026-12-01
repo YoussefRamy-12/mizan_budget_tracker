@@ -94,7 +94,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: MaterialApp(
-        home: QuickSetupPage(settings: {
+        home: const QuickSetupPage(settings: {
           'setupCompleted': false,
           'setupStep': 'customize',
           'monthlyIncomeMinor': 2000000,
