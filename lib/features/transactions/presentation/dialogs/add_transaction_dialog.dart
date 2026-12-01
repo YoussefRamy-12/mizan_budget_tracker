@@ -31,7 +31,7 @@ class AddTransactionDialog extends ConsumerStatefulWidget {
       isScrollControlled: true,
       isDismissible: false,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppDesignTokens.transparent,
       builder: (ctx) => AddTransactionDialog(
         initialType: initialType,
         transactionToEdit: transactionToEdit,
