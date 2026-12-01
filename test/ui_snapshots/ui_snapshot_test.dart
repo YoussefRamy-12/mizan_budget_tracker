@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart' show Tags;
+
+@Tags(['ui-snapshot'])
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:budget_glass/app/home_shell.dart';
@@ -81,6 +84,8 @@ void main() {
       testWidgets('${scenario.key}__${viewport.name}',(tester) async {
         activeViewport=viewport;
         await configure(tester,viewport);
+        final semanticsHandle = tester.ensureSemantics();
+        addTearDown(semanticsHandle.dispose);
         final errors=<FlutterErrorDetails>[];
         final previous=FlutterError.onError;
         FlutterError.onError=errors.add;
@@ -91,7 +96,7 @@ void main() {
           Directory('docs/ui_snapshots').createSync(recursive:true);
           File('docs/ui_snapshots/${scenario.key}__${viewport.name}.txt').writeAsStringSync(report);
           await expectLater(find.byKey(const ValueKey('snapshot-capture')),
-            matchesGoldenFile('docs/ui_snapshots/png/${scenario.key}__${viewport.name}.png'));
+            matchesGoldenFile('../../docs/ui_snapshots/png/${scenario.key}__${viewport.name}.png'));
         } finally { FlutterError.onError=previous; }
         final exception=tester.takeException();
         if(exception!=null) errors.add(FlutterErrorDetails(exception:exception));
@@ -101,8 +106,9 @@ void main() {
 }
 
 Future<void> configure(WidgetTester t,Viewport v) async {
-  t.view.devicePixelRatio=1;
-  t.view.physicalSize=v.size;
+  final pixelRatio = 375 / v.size.width;
+  t.view.devicePixelRatio=pixelRatio;
+  t.view.physicalSize=Size(v.size.width * pixelRatio, v.size.height * pixelRatio);
   t.platformDispatcher.textScaleFactorTestValue=v.scale;
   addTearDown(t.view.resetPhysicalSize);
   addTearDown(t.view.resetDevicePixelRatio);

@@ -30,9 +30,14 @@ foreach ($group in $groups) {
         $targetWidth = 1600
         $columns = [Math]::Max(1, [Math]::Ceiling([Math]::Sqrt($images.Count)))
         $cellWidth = [Math]::Floor($targetWidth / $columns)
-        $cellHeight = [Math]::Max(1, [Math]::Round($cellWidth * 812 / 375))
-        $rows = [Math]::Ceiling($images.Count / $columns)
-        $canvas = New-Object System.Drawing.Bitmap($targetWidth, ($rows * $cellHeight))
+        $rowHeights = @()
+        for ($row = 0; $row -lt [Math]::Ceiling($images.Count / $columns); $row++) {
+            $rowItems = $images | Select-Object -Skip ($row * $columns) -First $columns
+            $rowHeights += ($rowItems | ForEach-Object { [Math]::Round($_.Image.Height * $cellWidth / $_.Image.Width) } | Measure-Object -Maximum).Maximum
+        }
+        $rows = $rowHeights.Count
+        $canvasHeight = [int](($rowHeights | Measure-Object -Sum).Sum)
+        $canvas = New-Object System.Drawing.Bitmap($targetWidth, $canvasHeight)
         $graphics = [System.Drawing.Graphics]::FromImage($canvas)
         try {
             $graphics.Clear([System.Drawing.Color]::FromArgb(24, 24, 30))
@@ -40,8 +45,11 @@ foreach ($group in $groups) {
             $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
             for ($i = 0; $i -lt $images.Count; $i++) {
                 $x = ($i % $columns) * $cellWidth
-                $y = [Math]::Floor($i / $columns) * $cellHeight
-                $graphics.DrawImage($images[$i].Image, $x, $y, $cellWidth, $cellHeight)
+                $row = [Math]::Floor($i / $columns)
+                $y = 0
+                for ($prior = 0; $prior -lt $row; $prior++) { $y += $rowHeights[$prior] }
+                $height = [Math]::Round($images[$i].Image.Height * $cellWidth / $images[$i].Image.Width)
+                $graphics.DrawImage($images[$i].Image, $x, $y, $cellWidth, $height)
             }
 
             $destination = Join-Path $OutputDirectory ("contact-sheet-{0}.jpg" -f $group.Name)

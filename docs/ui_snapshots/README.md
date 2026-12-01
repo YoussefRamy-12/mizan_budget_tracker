@@ -8,8 +8,10 @@ From the repository root on Windows with Flutter stable and PowerShell 7 install
 
 ```powershell
 flutter pub get
-flutter test test/ui_snapshots/ui_snapshot_test.dart --reporter expanded
+flutter test test/ui_snapshots/ui_snapshot_test.dart --update-goldens --reporter expanded
 ./scripts/make_contact_sheet.ps1
+
+After the first baseline is created, omit `--update-goldens` to verify snapshots without changing them.
 ```
 
 The test writes one text audit per scenario to this directory and golden PNGs to `png/`. Run the same test with `--update-goldens` when intentionally accepting visual baseline changes:
@@ -42,6 +44,6 @@ Contrast values in this tooling report are computed from the theme's declared fo
 
 ## Notes
 
-- Golden PNGs are intended to be 375 logical pixels wide for phone captures. Other viewport captures retain their configured logical width so the tablet and desktop layouts remain inspectable.
+- Golden PNGs are rasterized to 375 pixels wide while retaining the requested logical viewport and aspect ratio, including tablet and desktop captures.
 - Reports describe the actual rendered widget tree; they should not be hand-edited to claim a clean audit.
 - The repository verification script and CI remain authoritative for standard formatting, analysis, unit/widget tests, and web build checks.
