@@ -51,20 +51,24 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     }
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! Map)
+      if (decoded is! Map) {
         throw const FormatException('Stored payload must be an object');
+      }
       final map = Map<String, dynamic>.from(decoded);
       final version = map['schemaVersion'] ?? 1;
-      if (version is! int) throw const FormatException('Invalid schemaVersion');
+      if (version is! int) {
+        throw const FormatException('Invalid schemaVersion');
+      }
       if (version == 1) {
         final migrated = _migrateV1(map);
         _validateV2(migrated);
         if (_prefs.getString(recoverySnapshotKey) == null) {
           try {
             final saved = await _prefs.setString(recoverySnapshotKey, raw);
-            if (!saved)
+            if (!saved) {
               throw const StorageFailure(
                   'Could not preserve the pre-migration recovery snapshot. Migration was not applied.');
+            }
           } catch (error) {
             if (error is StorageFailure) rethrow;
             if (_isQuotaExceeded(error)) {
@@ -78,8 +82,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         await _writePayload(migrated);
         return state;
       }
-      if (version != currentSchemaVersion)
+      if (version != currentSchemaVersion) {
         throw FormatException('Unsupported storage schema version: $version');
+      }
       _validateV2(map);
       return _stateFromV2(map);
     } on StorageFailure {
@@ -100,24 +105,29 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     }
     final migratedCategories = <Map<String, dynamic>>[];
     for (final item in categories) {
-      if (item is! Map) throw const FormatException('Corrupted category entry');
+      if (item is! Map) {
+        throw const FormatException('Corrupted category entry');
+      }
       final row = Map<String, dynamic>.from(item);
       final limit = row['monthlyLimit'] ?? 0;
-      if (limit is! num)
+      if (limit is! num) {
         throw const FormatException(
             'Category monthlyLimit must be numeric in schema v1');
+      }
       row['monthlyLimit'] = MoneyUnits.fromLegacyJsonNumber(limit);
       migratedCategories.add(row);
     }
     final migratedTransactions = <Map<String, dynamic>>[];
     for (final item in transactions) {
-      if (item is! Map)
+      if (item is! Map) {
         throw const FormatException('Corrupted transaction entry');
+      }
       final row = Map<String, dynamic>.from(item);
       final amount = row['amount'];
-      if (amount is! num)
+      if (amount is! num) {
         throw const FormatException(
             'Transaction amount must be numeric in schema v1');
+      }
       row['amount'] = MoneyUnits.fromLegacyJsonNumber(amount);
       migratedTransactions.add(row);
     }
@@ -138,7 +148,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     }
     final categoryIds = <String>{};
     for (final item in categories) {
-      if (item is! Map) throw const FormatException('Corrupted category entry');
+      if (item is! Map) {
+        throw const FormatException('Corrupted category entry');
+      }
       final row = Map<String, dynamic>.from(item);
       if (row['id'] is! String ||
           (row['id'] as String).trim().isEmpty ||
@@ -150,8 +162,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           (row['colorValue'] != null && row['colorValue'] is! num)) {
         throw const FormatException('Invalid category data in schema v2');
       }
-      if (!categoryIds.add(row['id'] as String))
+      if (!categoryIds.add(row['id'] as String)) {
         throw const FormatException('Duplicate category ID');
+      }
     }
     final transactionIds = <String>{};
     for (final item in transactions) {
@@ -171,8 +184,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           (row['note'] != null && row['note'] is! String)) {
         throw const FormatException('Invalid transaction data in schema v2');
       }
-      if (!transactionIds.add(row['id'] as String))
+      if (!transactionIds.add(row['id'] as String)) {
         throw const FormatException('Duplicate transaction ID');
+      }
       if (row['type'] == 'expense' &&
           !categoryIds.contains(row['categoryId'])) {
         throw const FormatException('Expense references an unknown category');
