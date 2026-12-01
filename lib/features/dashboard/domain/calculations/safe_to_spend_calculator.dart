@@ -119,7 +119,8 @@ abstract final class SafeToSpendCalculator {
     final remaining = budget - spent;
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     // Today is included, so even the last day has one remaining day.
-    final remainingDays = (daysInMonth - today.day + 1).clamp(1, daysInMonth);
+    final remainingDays =
+        (daysInMonth - today.day + 1).clamp(1, daysInMonth).toInt();
     final daily = remaining ~/ BigInt.from(remainingDays);
 
     return SafeToSpendResult(
