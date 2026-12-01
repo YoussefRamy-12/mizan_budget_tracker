@@ -39,6 +39,8 @@ class AppChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
       ),
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     );
   }
 }
