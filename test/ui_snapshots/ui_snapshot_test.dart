@@ -491,7 +491,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       b.writeln('- Header Row: ${rowRect.width.toStringAsFixed(1)}×${rowRect.height.toStringAsFixed(1)}; right edge=${rowRect.right.toStringAsFixed(1)}');
       final monthLabel = find.byWidgetPredicate(
         (widget) => widget is Text &&
-            RegExp(r'^[A-Z][a-z]{2} \\d{4}
+            RegExp(r'^[A-Z][a-z]{2} \d{4}
   final homeShell = find.byType(HomeShell);
   final setupPage = find.byType(QuickSetupPage);
   final dialog = find.byType(Dialog);
