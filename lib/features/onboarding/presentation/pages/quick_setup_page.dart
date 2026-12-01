@@ -73,16 +73,16 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   void _selectTemplate(String name) {
     final specs = name == QuickSetupStrings.templateFive
         ? [
-            ('Needs', 50, 'spending'),
-            ('Wants', 15, 'spending'),
-            ('Savings', 15, 'saving'),
-            ('Investments', 15, 'saving'),
-            ('Giving', 5, 'spending'),
+            (QuickSetupStrings.needs, 50, 'spending'),
+            (QuickSetupStrings.wants, 15, 'spending'),
+            (QuickSetupStrings.savings, 15, 'saving'),
+            (QuickSetupStrings.investments, 15, 'saving'),
+            (QuickSetupStrings.giving, 5, 'spending'),
           ]
         : [
             ('Needs', 50, 'spending'),
-            ('Wants', 30, 'spending'),
-            ('Savings', 20, 'saving'),
+            (QuickSetupStrings.wants, 30, 'spending'),
+            (QuickSetupStrings.savings, 20, 'saving'),
           ];
     setState(() {
       _planName = name;
@@ -278,7 +278,9 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
           title: Text('${QuickSetupStrings.importTitle} ${plan['name']}?'),
           content: SizedBox(
             width: 420,
-            child: Column(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 420),
+              child: SingleChildScrollView(child: Column(
               mainAxisSize: MainAxisSize.min,
               children: (plan['buckets'] as List).map((item) {
                 final bucket = Map<String, dynamic>.from(item as Map);
@@ -287,7 +289,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                   trailing: Text('${bucket['percent']}%'),
                 );
               }).toList(),
-            ),
+            )),
           ),
           actions: [
             TextButton(
@@ -551,7 +553,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                 onPressed: _importPlan,
                 icon: const Icon(Icons.file_upload_outlined),
                 label: const Text(QuickSetupStrings.importPlan)),
-            Text('Selected: $_planName',
+            Text('${QuickSetupStrings.selectedPlan}: $_planName',
                 style: Theme.of(context).textTheme.labelLarge),
           ],
         );
@@ -590,7 +592,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                                   initialValue: bucket.percentage.toString(),
                                   keyboardType: TextInputType.number,
                                   decoration:
-                                      const InputDecoration(labelText: '%'),
+                                      const InputDecoration(labelText: QuickSetupStrings.percentLabel),
                                   onChanged: (value) => setState(() => bucket
                                       .percentage = int.tryParse(value) ?? 0))),
                           IconButton(
@@ -633,7 +635,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                                       30
                                   ? null
                                   : () => setState(() => bucket.categories.add(
-                                      _SetupCategory(name: 'New category'))),
+                                      _SetupCategory(name: QuickSetupStrings.newCategory))),
                               icon: const Icon(Icons.add),
                               label:
                                   const Text(QuickSetupStrings.addCategory))),
@@ -654,7 +656,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                   ? null
                   : () => setState(() => _buckets.add(_SetupBucket(
                         id: 'bucket_${DateTime.now().microsecondsSinceEpoch}',
-                        name: 'New bucket',
+                        name: QuickSetupStrings.newBucket,
                         percentage: 1,
                         type: 'spending',
                         categories: [_SetupCategory(name: 'New category')],
@@ -672,7 +674,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
             const Text(QuickSetupStrings.reviewTitle,
                 style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text('Income: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
+            Text('${QuickSetupStrings.reviewIncome}: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
             const SizedBox(height: 12),
             ..._buckets.asMap().entries.map((entry) {
               final i = entry.key;
