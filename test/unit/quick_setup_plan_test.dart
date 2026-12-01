@@ -63,7 +63,7 @@ void main() {
         throwsFormatException,
       );
       expect(
-        () => BudgetPlanValidator.parse(jsonEncode(plan(name: 'x' * 41))),
+        () => BudgetPlanValidator.parse(jsonEncode(plan(name: List<String>.filled(41, 'x').join()))),
         throwsFormatException,
       );
     });
