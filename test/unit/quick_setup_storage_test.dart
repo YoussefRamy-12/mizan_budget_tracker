@@ -90,6 +90,13 @@ void main() {
     final source = SharedPreferencesBudgetDataSource(prefs);
 
     await expectLater(source.loadState(), throwsA(isA<StorageFailure>()));
+    await expectLater(
+      source.saveState(const BudgetStoredState(
+        categories: [],
+        transactions: [],
+      )),
+      throwsA(isA<StorageFailure>()),
+    );
     expect(prefs.getString(SharedPreferencesBudgetDataSource.storageKey), raw);
   });
   test('replace mode preserves transactions and referenced legacy categories',
