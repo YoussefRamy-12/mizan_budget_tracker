@@ -134,8 +134,8 @@ Schema v3 adds a separate `settings` object while retaining the `mizan_budget_st
 - After migration, only `settings.setupCompleted` controls the app gate. Unknown setup steps normalize to `welcome`.
 - Draft progress is saved between wizard steps. The final write persists categories, category limits, plan settings, and `setupCompleted: true` in one serialized state write.
 - The loader and writer refuse to mutate payloads whose schema version is greater than the version understood by this release.
-- The wizard uses integer piastres. Bucket and category allocations use largest remainder; manual category amounts must sum exactly to their bucket amount.
-- Plan JSON is a separate versioned format from full backup JSON. Plan files contain no income or transaction data.
+- The wizard uses integer piastres. Bucket and category allocations use largest remainder; manual category amounts must sum exactly to their bucket amount. Recalculating existing limits is an explicit preview-and-confirm action.
+- Plan JSON is a separate versioned format from full backup JSON. Plan files contain no income or transaction data; optional bucket `type` preserves `spending` / `saving` classification across export and import.
 
 ### Bucket classification and analytics
 
