@@ -1,6 +1,6 @@
 # Mizan architecture and data contract
 
-This document describes the implementation on `feat/storage-v2-precision-multitab` and the source tree that this documentation branch is based on.
+This document describes the integrated implementation on `release/mvp-candidate`.
 
 ## Application structure
 
@@ -33,7 +33,7 @@ lib/
 - **Presentation** contains pages, dialogs, and Riverpod providers/notifiers.
 - **Domain** contains entities, repositories/contracts, validation, and pure calculations.
 - **Data** contains repository implementations and the SharedPreferences-backed storage data source.
-- `main.dart` initializes Flutter and SharedPreferences, then injects the preferences instance through `ProviderScope`.
+- `main.dart` initializes Flutter and SharedPreferences, requests persistent browser storage where supported, configures global error handling, and injects preferences through `ProviderScope`.\n- `about/` provides the app version and local-data privacy statement. `data_protection/` provides browser persistence status and backup reminders.
 
 ## Persistence contract: storage schema v2
 
@@ -94,7 +94,7 @@ A repository read-modify-write calls `loadState()`, and the storage data source 
 ### Multiple tabs
 
 - Tabs on the same origin and in the same browser profile share the same browser localStorage data.
-- The browser `storage` event listener must be verified in the implementation; a storage event should invalidate transaction and category Riverpod state when `flutter.mizan_budget_state_v1` changes.
+- `storageChangesProvider` listens for the browser `storage` event and filters for `flutter.mizan_budget_state_v1`; transaction and category notifiers listen to that stream and invalidate their state when another tab writes.
 - When another tab changes that key, transaction and category Riverpod state is invalidated and reloaded.
 - Repository mutations reload SharedPreferences before their read-modify-write, reducing stale-cache overwrites.
 - The browser does not send a storage event back to the tab that performed the write; that tab updates its own state through its repository notifier.
