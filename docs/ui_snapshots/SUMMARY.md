@@ -1,19 +1,1225 @@
 # UI snapshot audit summary
 
-This file is generated/updated by the UI snapshot tooling pass.
-
-## Status
-
-- Snapshot generation and accessibility measurements require running `flutter test test/ui_snapshots/ui_snapshot_test.dart` on a machine with Flutter installed.
-- No small-target, contrast, or overflow result is marked as passing until the snapshot test has run and produced the corresponding per-scenario reports.
-- Current checked-in baseline: **not yet measured** in this repository-editing environment.
+Generated from 90 scenario reports.
 
 ## Flagged problems
 
-No findings are asserted here without a completed widget pump. After generation, review all report sections marked `[FLAG]` and copy each distinct issue below with its scenario and measured value.
-
-| Type | Scenario | Element / color pair | Measurement | Status |
-|---|---|---|---:|---|
-| Small tap target | Pending local snapshot run | — | — | Not measured |
-| WCAG AA contrast | Pending local snapshot run | — | — | Not measured |
-| Overflow / clipping | Pending local snapshot run | — | — | Not measured |
+- setup_step_1__phone_light.txt — - InkWell: 279.0×40.0 [FLAG: below 48×48]
+- setup_step_1__phone_light.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_1__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_200_text_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 325 pixels on the right.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 16 pixels on the right.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 65 pixels on the right.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 89 pixels on the right.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 32 pixels on the right.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 85 pixels on the right.
+- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 111 pixels on the right.
+- transactions_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_empty__phone_light.txt — - fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_empty__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- backup__phone_200_text_dark.txt — - FilledButton: 0.0×680.0 [FLAG: below 48×48]
+- backup__phone_200_text_dark.txt — - InkWell: 333.1×40.0 [FLAG: below 48×48]
+- backup__phone_200_text_dark.txt — - InkWell: 0.0×680.0 [FLAG: below 48×48]
+- backup__phone_200_text_dark.txt — - InkWell: 294.9×40.0 [FLAG: below 48×48]
+- backup__phone_200_text_dark.txt — - InkWell: 156.5×40.0 [FLAG: below 48×48]
+- backup__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__phone_200_text_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 763 pixels on the right.
+- backup__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 404 pixels on the right.
+- backup__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 26 pixels on the right.
+- setup_step_2__desktop_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_2__desktop_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_2__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_3__phone_200_text_dark.txt — - InkWell: 136.4×40.0 [FLAG: below 48×48]
+- setup_step_3__phone_200_text_dark.txt — - InkWell: 248.8×40.0 [FLAG: below 48×48]
+- setup_step_3__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_3__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
+- setup_step_3__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
+- setup_step_3__phone_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_3__phone_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_3__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_7__tablet_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_7__tablet_dark.txt — - InkWell: 217.2×40.0 [FLAG: below 48×48]
+- setup_step_7__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_5__phone_200_text_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_200_text_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_200_text_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - InkWell: 136.4×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - InkWell: 248.8×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_5__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
+- setup_step_5__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
+- setup_step_5__tablet_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__tablet_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__tablet_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_3__tablet_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_3__tablet_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_3__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt —             [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 198.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 221.1×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 109.4×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_populated__desktop_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
+- dashboard_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
+- dashboard_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
+- dashboard_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
+- about__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_7__phone_light.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_7__phone_light.txt — - InkWell: 217.2×40.0 [FLAG: below 48×48]
+- setup_step_7__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 221.1×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 109.4×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_populated__tablet_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_empty__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_empty__phone_200_text_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 122 pixels on the bottom.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 183 pixels on the right.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 339 pixels on the bottom.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 135 pixels on the bottom.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 107 pixels on the bottom.
+- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 141 pixels on the bottom.
+- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_dark.txt —             [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
+- add_transaction_sheet__tablet_dark.txt — - InkWell: 330.0×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__tablet_dark.txt — - InkWell: 179.1×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__tablet_dark.txt — - InkWell: 108.6×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__tablet_dark.txt — - InkWell: 273.6×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_1__desktop_dark.txt — - InkWell: 390.3×40.0 [FLAG: below 48×48]
+- setup_step_1__desktop_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_1__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_dark.txt —             [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 221.1×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 109.4×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- budgets__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 310.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_200_text_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 325 pixels on the right.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 16 pixels on the right.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 65 pixels on the right.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 89 pixels on the right.
+- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
+- setup_step_6__phone_200_text_dark.txt — - InkWell: 136.4×40.0 [FLAG: below 48×48]
+- setup_step_6__phone_200_text_dark.txt — - InkWell: 248.8×40.0 [FLAG: below 48×48]
+- setup_step_6__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_6__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
+- setup_step_6__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
+- analytics_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_dark.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_empty__phone_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_light.txt —             [FLAG: interactive semantics target below 48×48]
+- transactions_populated__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__phone_light.txt — - fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__phone_light.txt — - fg=#FF7C85 bg=#F8F9FF ratio=2.36:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__phone_light.txt — - fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
+- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__phone_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 36 pixels on the right.
+- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 14 pixels on the right.
+- setup_step_4__tablet_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__tablet_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__tablet_dark.txt — - InkWell: 348.0×40.0 [FLAG: below 48×48]
+- setup_step_4__tablet_dark.txt — - InkWell: 279.6×40.0 [FLAG: below 48×48]
+- setup_step_4__tablet_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_4__tablet_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_4__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- about__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_light.txt —                     [FLAG: interactive semantics target below 48×48]
+- add_transaction_sheet__phone_light.txt — - InkWell: 330.0×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_light.txt — - InkWell: 179.1×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_light.txt — - InkWell: 108.6×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_light.txt — - InkWell: 247.0×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- add_transaction_sheet__phone_light.txt — [FLAG] A RenderFlex overflowed by 173 pixels on the right.
+- setup_step_6__tablet_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_6__tablet_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_6__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_5__desktop_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__desktop_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__desktop_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 198.0×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__desktop_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
+- analytics_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
+- analytics_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
+- analytics_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
+- add_transaction_sheet__phone_200_text_dark.txt —                     [FLAG: interactive semantics target below 48×48]
+- add_transaction_sheet__phone_200_text_dark.txt — - InkWell: 325.1×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_200_text_dark.txt — - InkWell: 184.6×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- add_transaction_sheet__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 94 pixels on the right.
+- add_transaction_sheet__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 497 pixels on the right.
+- analytics_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__tablet_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__tablet_dark.txt — [FLAG] A RenderFlex overflowed by 0.980 pixels on the bottom.
+- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 198.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 221.1×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 109.4×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_empty__desktop_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
+- dashboard_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
+- dashboard_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
+- profile_menu__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- backup__phone_dark.txt —                             [FLAG: interactive semantics target below 48×48]
+- backup__phone_dark.txt — - FilledButton: 44.1×340.0 [FLAG: below 48×48]
+- backup__phone_dark.txt — - InkWell: 203.1×40.0 [FLAG: below 48×48]
+- backup__phone_dark.txt — - InkWell: 44.1×340.0 [FLAG: below 48×48]
+- backup__phone_dark.txt — - InkWell: 192.9×40.0 [FLAG: below 48×48]
+- backup__phone_dark.txt — - InkWell: 94.5×40.0 [FLAG: below 48×48]
+- backup__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__phone_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__phone_dark.txt — [FLAG] A RenderFlex overflowed by 291 pixels on the right.
+- backup__phone_dark.txt — [FLAG] A RenderFlex overflowed by 124 pixels on the right.
+- backup__phone_dark.txt — [FLAG] A RenderFlex overflowed by 22 pixels on the right.
+- setup_step_2__phone_200_text_dark.txt — - InkWell: 136.4×40.0 [FLAG: below 48×48]
+- setup_step_2__phone_200_text_dark.txt — - InkWell: 248.8×40.0 [FLAG: below 48×48]
+- setup_step_2__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_2__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
+- setup_step_2__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
+- setup_step_3__phone_light.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_3__phone_light.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_3__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_dark.txt —             [FLAG: interactive semantics target below 48×48]
+- budgets__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 194.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
+- dashboard_empty__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_empty__phone_200_text_dark.txt — - InkWell: 141.4×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_200_text_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
+- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 122 pixels on the bottom.
+- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 183 pixels on the right.
+- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 339 pixels on the bottom.
+- setup_step_7__desktop_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_7__desktop_dark.txt — - InkWell: 217.2×40.0 [FLAG: below 48×48]
+- setup_step_7__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_6__phone_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_6__phone_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_6__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt —             [FLAG: interactive semantics target below 48×48]
+- budgets__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 198.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 194.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__desktop_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
+- budgets__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
+- budgets__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
+- budgets__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
+- setup_step_2__phone_light.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_2__phone_light.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_2__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__desktop_dark.txt — - InkWell: 203.1×40.0 [FLAG: below 48×48]
+- backup__desktop_dark.txt — - InkWell: 335.1×40.0 [FLAG: below 48×48]
+- backup__desktop_dark.txt — - InkWell: 192.9×40.0 [FLAG: below 48×48]
+- backup__desktop_dark.txt — - InkWell: 94.5×40.0 [FLAG: below 48×48]
+- backup__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__desktop_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_1__phone_dark.txt — - InkWell: 279.0×40.0 [FLAG: below 48×48]
+- setup_step_1__phone_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_1__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- about__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- profile_menu__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_2__tablet_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_2__tablet_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_2__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_light.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- analytics_empty__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_empty__phone_light.txt — - fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_empty__phone_light.txt — - fg=#FF7C85 bg=#F8F9FF ratio=2.36:1 threshold=3.0:1 [FLAG: below WCAG AA]
+- analytics_empty__phone_light.txt — - fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=3.0:1 [FLAG: below WCAG AA]
+- analytics_empty__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- transactions_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 251.3×36.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 251.3×36.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - InkWell: 251.3×36.0 [FLAG: below 48×48]
+- transactions_empty__tablet_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 198.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 321.3×36.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 321.3×36.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 321.3×36.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__desktop_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
+- transactions_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
+- transactions_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
+- transactions_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
+- setup_step_4__phone_light.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__phone_light.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__phone_light.txt — - InkWell: 279.0×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_light.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_light.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_6__phone_light.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_6__phone_light.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_6__phone_light.txt — - fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_6__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__tablet_dark.txt —             [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 221.1×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 109.4×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_empty__tablet_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__phone_200_text_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 325 pixels on the right.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 16 pixels on the right.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 65 pixels on the right.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 89 pixels on the right.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 135 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 118 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 46 pixels on the bottom.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 171 pixels on the right.
+- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 127 pixels on the right.
+- setup_step_7__phone_200_text_dark.txt — - InkWell: 136.4×40.0 [FLAG: below 48×48]
+- setup_step_7__phone_200_text_dark.txt — - InkWell: 361.2×40.0 [FLAG: below 48×48]
+- setup_step_7__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_7__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
+- setup_step_7__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 163 pixels on the right.
+- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 198.0×40.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_empty__desktop_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
+- analytics_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
+- analytics_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
+- setup_step_2__phone_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_2__phone_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_2__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_5__phone_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_dark.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_populated__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_populated__phone_light.txt — - fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__phone_light.txt — - fg=#FF7C85 bg=#F8F9FF ratio=2.36:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__phone_light.txt — - fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=3.0:1 [FLAG: below WCAG AA]
+- analytics_populated__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 36 pixels on the right.
+- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 14 pixels on the right.
+- setup_step_5__phone_light.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_light.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_light.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_light.txt —                   [FLAG: interactive semantics target below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 223.2×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
+- setup_step_5__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_6__desktop_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_6__desktop_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_6__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 221.1×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 109.4×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
+- setup_step_1__tablet_dark.txt — - InkWell: 390.3×40.0 [FLAG: below 48×48]
+- setup_step_1__tablet_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_1__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_populated__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 251.3×36.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 251.3×36.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 251.3×36.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_populated__tablet_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_4__phone_200_text_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__phone_200_text_dark.txt —               [FLAG: interactive semantics target below 48×48]
+- setup_step_4__phone_200_text_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__phone_200_text_dark.txt — - InkWell: 136.4×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_200_text_dark.txt — - InkWell: 248.8×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_4__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
+- setup_step_4__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
+- backup__tablet_dark.txt — - InkWell: 203.1×40.0 [FLAG: below 48×48]
+- backup__tablet_dark.txt — - InkWell: 335.1×40.0 [FLAG: below 48×48]
+- backup__tablet_dark.txt — - InkWell: 192.9×40.0 [FLAG: below 48×48]
+- backup__tablet_dark.txt — - InkWell: 94.5×40.0 [FLAG: below 48×48]
+- backup__tablet_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__tablet_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- add_transaction_sheet__phone_dark.txt —                     [FLAG: interactive semantics target below 48×48]
+- add_transaction_sheet__phone_dark.txt — - InkWell: 330.0×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_dark.txt — - InkWell: 179.1×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_dark.txt — - InkWell: 108.6×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_dark.txt — - InkWell: 247.0×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- add_transaction_sheet__phone_dark.txt — [FLAG] A RenderFlex overflowed by 173 pixels on the right.
+- setup_step_3__desktop_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_3__desktop_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_3__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- add_transaction_sheet__desktop_dark.txt — - InkWell: 330.0×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__desktop_dark.txt — - InkWell: 179.1×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__desktop_dark.txt — - InkWell: 108.6×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__desktop_dark.txt — - InkWell: 273.6×40.0 [FLAG: below 48×48]
+- add_transaction_sheet__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__phone_light.txt —             [FLAG: interactive semantics target below 48×48]
+- budgets__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 194.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__phone_light.txt — - fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__phone_light.txt — - fg=#FF7C85 bg=#F8F9FF ratio=2.36:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
+- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 198.0×46.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 198.0×40.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 321.3×36.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 321.3×36.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - InkWell: 321.3×36.0 [FLAG: below 48×48]
+- transactions_empty__desktop_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
+- transactions_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
+- transactions_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
+- analytics_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- analytics_empty__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- analytics_empty__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- analytics_empty__tablet_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- analytics_empty__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- analytics_empty__tablet_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- analytics_empty__tablet_dark.txt — [FLAG] A RenderFlex overflowed by 0.980 pixels on the bottom.
+- profile_menu__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_1__phone_200_text_dark.txt — - InkWell: 248.8×40.0 [FLAG: below 48×48]
+- setup_step_1__phone_200_text_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- setup_step_1__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
+- setup_step_7__phone_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_7__phone_dark.txt — - InkWell: 217.2×40.0 [FLAG: below 48×48]
+- setup_step_7__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - InkWell: 103.0×36.0 [FLAG: below 48×48]
+- transactions_empty__phone_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- about__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 141.4×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_200_text_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 325 pixels on the right.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 16 pixels on the right.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 65 pixels on the right.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 89 pixels on the right.
+- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
+- transactions_empty__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- transactions_empty__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_200_text_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- transactions_empty__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- transactions_empty__phone_200_text_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
+- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 122 pixels on the bottom.
+- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
+- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 183 pixels on the right.
+- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 339 pixels on the bottom.
+- about__phone_200_text_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- backup__phone_light.txt —                             [FLAG: interactive semantics target below 48×48]
+- backup__phone_light.txt — - FilledButton: 44.1×340.0 [FLAG: below 48×48]
+- backup__phone_light.txt — - InkWell: 203.1×40.0 [FLAG: below 48×48]
+- backup__phone_light.txt — - InkWell: 44.1×340.0 [FLAG: below 48×48]
+- backup__phone_light.txt — - InkWell: 192.9×40.0 [FLAG: below 48×48]
+- backup__phone_light.txt — - InkWell: 94.5×40.0 [FLAG: below 48×48]
+- backup__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__phone_light.txt — - fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- backup__phone_light.txt — [FLAG] A RenderFlex overflowed by 291 pixels on the right.
+- backup__phone_light.txt — [FLAG] A RenderFlex overflowed by 124 pixels on the right.
+- backup__phone_light.txt — [FLAG] A RenderFlex overflowed by 22 pixels on the right.
+- dashboard_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_light.txt —             [FLAG: interactive semantics target below 48×48]
+- dashboard_empty__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 221.1×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 109.4×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_empty__phone_light.txt — - fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_empty__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_empty__phone_light.txt — - fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
+- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
+- dashboard_populated__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 221.1×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 207.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 109.4×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- dashboard_populated__phone_light.txt — - fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__phone_light.txt — - fg=#FF7C85 bg=#F8F9FF ratio=2.36:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__phone_light.txt — - fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__phone_light.txt — - fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
+- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
+- profile_menu__phone_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_4__desktop_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__desktop_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__desktop_dark.txt — - InkWell: 348.0×40.0 [FLAG: below 48×48]
+- setup_step_4__desktop_dark.txt — - InkWell: 279.6×40.0 [FLAG: below 48×48]
+- setup_step_4__desktop_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_4__desktop_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_4__desktop_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- profile_menu__phone_light.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__phone_dark.txt —                 [FLAG: interactive semantics target below 48×48]
+- setup_step_4__phone_dark.txt — - InkWell: 279.0×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_dark.txt — - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_dark.txt — - InkWell: 160.8×40.0 [FLAG: below 48×48]
+- setup_step_4__phone_dark.txt — - fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- budgets__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
+- budgets__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 291.9×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 194.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- budgets__tablet_dark.txt — - fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]

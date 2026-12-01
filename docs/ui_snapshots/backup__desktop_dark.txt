@@ -1,0 +1,89 @@
+MIZAN UI SNAPSHOT AUDIT
+Scenario: backup
+Configuration: desktop_dark
+Viewport: 1280 × 800 logical px
+Brightness: dark
+Text scale: 1.0
+
+VISIBLE TEXT (widget traversal order)
+- Open backup
+- Data Backup & Restore
+- Browser storage protection
+- Could not determine browser storage protection
+- No successful backup export recorded
+- Export Backup
+- Restore Backup
+- Export all transactions, categories, and budgets stored on this device into a standardized JSON backup file.
+- Current Local Data
+- • Categories: 3
+- • Transactions: 3
+- • Format: Mizan Backup v2 (JSON)
+- Download .json file
+- Copy JSON
+- Close
+
+SEMANTICS TREE (label / role / actions)
+- (no label) | node |  | 375.0×234.4
+  - (no label) | node |  | 1280.0×800.0
+    - Dismiss | node | tap  | 1280.0×800.0
+    - (no label) | node |  | 1280.0×800.0
+      - (no label) | node |  | 1280.0×800.0
+        - (no label) | node |  | 1280.0×800.0
+          - (no label) | node |  | 1280.0×800.0
+            - Alert | node |  | 586.0×628.0
+              - (no label) | node |  | 586.0×556.0
+                - Data Backup & Restore | node |  | 538.0×32.0
+                - (no label) | node |  | 538.0×460.0
+                  - Browser storage protection | node |  | 318.5×17.0
+                  - Could not determine browser storage protection | node |  | 512.0×32.0
+                  - No successful backup export recorded | node |  | 405.0×16.0
+                  - (no label) | node |  | 538.0×48.0
+                    - Export Backup
+Tab 1 of 2 | node | tap  | 269.0×48.0
+                    - Restore Backup
+Tab 2 of 2 | node | tap  | 269.0×48.0
+                  - (no label) | node |  | 538.0×280.0
+                    - (no label) | node |  | 538.0×280.0
+                      - (no label) | node |  | 538.0×280.0
+                        - (no label) | node |  | 538.0×280.0
+                          - Export all transactions, categories, and budgets stored on this device into a standardized JSON backup file. | node |  | 538.0×57.0
+                          - Current Local Data | node |  | 238.5×19.0
+                          - • Categories: 3 | node |  | 213.8×20.0
+                          - • Transactions: 3 | node |  | 242.3×20.0
+                          - • Format: Mizan Backup v2 (JSON) | node |  | 456.0×20.0
+                          - Download .json file | button | tap  | 335.1×48.0
+                          - Copy JSON | button | tap  | 192.9×48.0
+              - Close | button | tap  | 94.5×48.0
+
+INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- FilledButton: 203.1×48.0
+- FilledButton: 335.1×48.0
+- OutlinedButton: 192.9×48.0
+- TextButton: 94.5×48.0
+- InkWell: 203.1×40.0 [FLAG: below 48×48]
+- InkWell: 269.0×48.0
+- InkWell: 269.0×48.0
+- InkWell: 335.1×40.0 [FLAG: below 48×48]
+- InkWell: 192.9×40.0 [FLAG: below 48×48]
+- InkWell: 94.5×40.0 [FLAG: below 48×48]
+
+KEY COLORS AND CONTRAST
+- onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
+- onSurfaceVariant / surface: fg=#C9C5D0 bg=#171A2B ratio=10.16:1
+- onPrimary / primary: fg=#2F295F bg=#C7BFFF ratio=7.69:1
+- onSecondary / secondary: fg=#302E41 bg=#C8C3DC ratio=7.72:1
+Text widget foregrounds against the theme surface:
+- fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#E5E1E9 bg=#171A2B ratio=13.35:1 threshold=3.0:1
+- fg=#C9C5D0 bg=#171A2B ratio=10.16:1 threshold=4.5:1
+- fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#FFFFFF bg=#171A2B ratio=17.23:1 threshold=4.5:1
+- fg=#C7BFFF bg=#171A2B ratio=10.11:1 threshold=4.5:1
+
+LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
+None captured during pump.
+
+WIDGET OUTLINE (top 6 levels; framework internals omitted)
+- RepaintBoundary
+  - MediaQuery
+    - Theme

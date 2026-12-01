@@ -1,0 +1,87 @@
+MIZAN UI SNAPSHOT AUDIT
+Scenario: add_transaction_sheet
+Configuration: phone_dark
+Viewport: 375 × 812 logical px
+Brightness: dark
+Text scale: 1.0
+
+VISIBLE TEXT (widget traversal order)
+- Open add transaction
+- Add expense
+- Expense
+- Income
+- Amount *
+- EGP 
+- Title
+- e.g. Groceries or dinner
+- Food
+- Category *
+- Note (optional)
+- Tue, 1 Dec 2026
+- Change date
+- Cancel
+- Save transaction
+
+SEMANTICS TREE (label / role / actions)
+- (no label) | node |  | 375.0×812.0
+  - (no label) | node |  | 375.0×812.0
+    - (no label) | node |  | 375.0×812.0
+      - (no label) | node |  | 375.0×812.0
+        - (no label) | node |  | 375.0×812.0
+          - (no label) | node |  | 375.0×812.0
+            - Alert | node |  | 295.0×614.0
+              - Add expense | node |  | 247.0×64.0
+              - (no label) | node |  | 247.0×366.0
+                - (no label) | node |  | 247.0×366.0
+                  - Expense | button | tap  | 123.5×56.0
+                    - Expense | button | tap  | 123.5×56.0
+                  - Income | button | tap  | 123.5×56.0
+                    - Income | button | tap  | 123.5×56.0
+                  - Amount * | text field | tap  | 247.0×50.0
+                  - Title | text field | tap  | 247.0×50.0
+                  - Category *
+Food | button | tap  | 247.0×50.0
+                  - Note (optional) | text field | tap  | 247.0×50.0
+                  - Tue, 1 Dec 2026 | node |  | 213.8×20.0
+                  - Change date | button | tap  | 6.3×48.0
+                    [FLAG: interactive semantics target below 48×48]
+              - Cancel | button | tap  | 108.6×48.0
+              - Save transaction | button | tap  | 247.0×48.0
+
+INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- FilledButton: 330.0×48.0
+- FilledButton: 247.0×48.0
+- TextButton: 123.5×56.0
+- TextButton: 123.5×56.0
+- TextButton: 179.1×48.0
+- TextButton: 108.6×48.0
+- InkWell: 330.0×40.0 [FLAG: below 48×48]
+- InkWell: 123.5×56.0
+- InkWell: 123.5×56.0
+- InkWell: 179.1×40.0 [FLAG: below 48×48]
+- InkWell: 108.6×40.0 [FLAG: below 48×48]
+- InkWell: 247.0×40.0 [FLAG: below 48×48]
+- TextField: 247.0×50.0
+- TextField: 247.0×50.0
+- TextField: 247.0×50.0
+
+KEY COLORS AND CONTRAST
+- onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
+- onSurfaceVariant / surface: fg=#C9C5D0 bg=#171A2B ratio=10.16:1
+- onPrimary / primary: fg=#2F295F bg=#C7BFFF ratio=7.69:1
+- onSecondary / secondary: fg=#302E41 bg=#C8C3DC ratio=7.72:1
+Text widget foregrounds against the theme surface:
+- fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#E5E1E9 bg=#171A2B ratio=13.35:1 threshold=3.0:1
+- fg=#E5DFF9 bg=#171A2B ratio=13.33:1 threshold=4.5:1
+- fg=#C9C5D0 bg=#171A2B ratio=10.16:1 threshold=4.5:1
+- fg=#C7BFFF bg=#171A2B ratio=10.11:1 threshold=4.5:1
+- fg=#FFFFFF bg=#171A2B ratio=17.23:1 threshold=4.5:1
+
+LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
+[FLAG] A RenderFlex overflowed by 173 pixels on the right.
+
+WIDGET OUTLINE (top 6 levels; framework internals omitted)
+- RepaintBoundary
+  - MediaQuery
+    - Theme

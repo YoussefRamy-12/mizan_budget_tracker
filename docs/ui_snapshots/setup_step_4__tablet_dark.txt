@@ -1,0 +1,75 @@
+MIZAN UI SNAPSHOT AUDIT
+Scenario: setup_step_4
+Configuration: tablet_dark
+Viewport: 820 × 1180 logical px
+Brightness: dark
+Text scale: 1.0
+
+VISIBLE TEXT (widget traversal order)
+- mizan
+- 4 / 7
+- Choose your plan
+- 50/30/20
+- Needs 50% · Wants 30% · Savings 20%
+- 50/15/15/15/5
+- Needs · Wants · Savings · Investments · Giving
+- Create a custom plan
+- Import plan JSON
+- Selected: 50 / 30 / 20
+- Back
+- Continue
+
+SEMANTICS TREE (label / role / actions)
+- (no label) | node |  | 375.0×539.6
+  - (no label) | node |  | 820.0×1180.0
+    - (no label) | node |  | 820.0×1180.0
+      - (no label) | node |  | 820.0×1180.0
+        - (no label) | node |  | 720.0×571.0
+          - mizan | node |  | 121.3×34.0
+          - 4 / 7 | node |  | 70.5×20.0
+          - (no label) | node |  | 680.0×7.0
+          - Choose your plan
+Selected: 50 / 30 / 20 | node |  | 680.0×372.0
+            - 50/30/20
+Needs 50% · Wants 30% · Savings 20% | node | tap  | 624.0×64.0
+              - (no label) | node | tap  | 40.0×40.0
+                [FLAG: interactive semantics target below 48×48]
+            - 50/15/15/15/5
+Needs · Wants · Savings · Investments · Giving | node | tap  | 624.0×70.0
+              - (no label) | node | tap  | 40.0×40.0
+                [FLAG: interactive semantics target below 48×48]
+            - Create a custom plan | button | tap  | 348.0×48.0
+            - Import plan JSON | button | tap  | 279.6×48.0
+          - Back | button | tap  | 104.4×48.0
+          - Continue | button | tap  | 160.8×48.0
+
+INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- FilledButton: 160.8×48.0
+- OutlinedButton: 348.0×48.0
+- OutlinedButton: 104.4×48.0
+- TextButton: 279.6×48.0
+- InkWell: 624.0×64.0
+- InkWell: 624.0×70.0
+- InkWell: 348.0×40.0 [FLAG: below 48×48]
+- InkWell: 279.6×40.0 [FLAG: below 48×48]
+- InkWell: 104.4×40.0 [FLAG: below 48×48]
+- InkWell: 160.8×40.0 [FLAG: below 48×48]
+
+KEY COLORS AND CONTRAST
+- onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
+- onSurfaceVariant / surface: fg=#C9C5D0 bg=#171A2B ratio=10.16:1
+- onPrimary / primary: fg=#2F295F bg=#C7BFFF ratio=7.69:1
+- onSecondary / secondary: fg=#302E41 bg=#C8C3DC ratio=7.72:1
+Text widget foregrounds against the theme surface:
+- fg=#E5E1E9 bg=#171A2B ratio=13.35:1 threshold=3.0:1
+- fg=#C9C5D0 bg=#171A2B ratio=10.16:1 threshold=4.5:1
+- fg=#C7BFFF bg=#171A2B ratio=10.11:1 threshold=4.5:1
+- fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+
+LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
+None captured during pump.
+
+WIDGET OUTLINE (top 6 levels; framework internals omitted)
+- RepaintBoundary
+  - MediaQuery
+    - Theme

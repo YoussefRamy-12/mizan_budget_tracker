@@ -1,0 +1,81 @@
+MIZAN UI SNAPSHOT AUDIT
+Scenario: setup_step_6
+Configuration: desktop_dark
+Viewport: 1280 × 800 logical px
+Brightness: dark
+Text scale: 1.0
+
+VISIBLE TEXT (widget traversal order)
+- mizan
+- 6 / 7
+- Review your limits
+- Income: EGP 25000.00
+- Needs · 50%  —  EGP 12500.00
+- Food limit (EGP)
+- Category total: EGP 12500.00
+- Wants · 30%  —  EGP 7500.00
+- Shopping limit (EGP)
+- Category total: EGP 7500.00
+- Savings · 20%  —  EGP 5000.00
+- Savings limit (EGP)
+- Category total: EGP 5000.00
+- Total allocated: EGP 25000.00
+- Remaining: EGP 0.00
+- Every bucket must balance exactly. Change category amounts, not the plan total.
+- Back
+- Continue
+
+SEMANTICS TREE (label / role / actions)
+- (no label) | node |  | 375.0×234.4
+  - (no label) | node |  | 1280.0×800.0
+    - (no label) | node |  | 1280.0×800.0
+      - (no label) | node |  | 1280.0×800.0
+        - (no label) | node |  | 720.0×800.0
+          - mizan | node |  | 121.3×34.0
+          - 6 / 7 | node |  | 70.5×20.0
+          - (no label) | node |  | 680.0×7.0
+          - Review your limits
+Income: EGP 25000.00
+Total allocated: EGP 25000.00
+Remaining: EGP 0.00
+Every bucket must balance exactly. Change category amounts, not the plan total. | node |  | 680.0×608.0
+            - Needs · 50%  —  EGP 12500.00
+Food limit (EGP)
+Category total: EGP 12500.00 | text field | tap  | 624.0×124.0
+            - Wants · 30%  —  EGP 7500.00
+Shopping limit (EGP)
+Category total: EGP 7500.00 | text field | tap  | 624.0×124.0
+            - Savings · 20%  —  EGP 5000.00
+Savings limit (EGP)
+Category total: EGP 5000.00 | text field | tap  | 624.0×124.0
+          - Back | button | tap  | 104.4×48.0
+          - Continue | button | tap  | 160.8×48.0
+
+INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- FilledButton: 160.8×48.0
+- OutlinedButton: 104.4×48.0
+- InkWell: 104.4×40.0 [FLAG: below 48×48]
+- InkWell: 160.8×40.0 [FLAG: below 48×48]
+- TextField: 600.0×50.0
+- TextField: 600.0×50.0
+- TextField: 600.0×50.0
+
+KEY COLORS AND CONTRAST
+- onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
+- onSurfaceVariant / surface: fg=#C9C5D0 bg=#171A2B ratio=10.16:1
+- onPrimary / primary: fg=#2F295F bg=#C7BFFF ratio=7.69:1
+- onSecondary / secondary: fg=#302E41 bg=#C8C3DC ratio=7.72:1
+Text widget foregrounds against the theme surface:
+- fg=#E5E1E9 bg=#171A2B ratio=13.35:1 threshold=3.0:1
+- fg=#C9C5D0 bg=#171A2B ratio=10.16:1 threshold=4.5:1
+- fg=#45C7A5 bg=#171A2B ratio=8.17:1 threshold=4.5:1
+- fg=#C7BFFF bg=#171A2B ratio=10.11:1 threshold=4.5:1
+- fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+
+LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
+None captured during pump.
+
+WIDGET OUTLINE (top 6 levels; framework internals omitted)
+- RepaintBoundary
+  - MediaQuery
+    - Theme

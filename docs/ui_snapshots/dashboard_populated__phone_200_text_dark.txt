@@ -1,0 +1,167 @@
+MIZAN UI SNAPSHOT AUDIT
+Scenario: dashboard_populated
+Configuration: phone_200_text_dark
+Viewport: 375 × 812 logical px
+Brightness: dark
+Text scale: 2.0
+
+VISIBLE TEXT (widget traversal order)
+- mizan
+- Dec 2026
+- Keep your financial data safe
+- Your data lives only in this browser. Clearing this site’s data can permanently remove your transactions. Create a backup to keep a separate copy.
+- Backup & Restore
+- It’s time to back up your data
+- You have transactions but have not exported a backup yet.
+- Back up now
+- Remind me in 7 days
+- YOUR MONEY, IN FOCUS
+- Make every pound count.
+- A clear view of your spending starts with the small things.
+- Add expense
+- Add income
+- EGP 25,000
+- Total income
+- EGP 1,600
+- Total expenses
+- EGP 6,900
+- Budget remaining
+- EGP 23,400
+- Net cash flow
+- Quick add
+- Track a small expense in seconds
+- Edit
+- Food
+- + Add
+- Transport
+- + Add
+- Shopping
+- + Add
+- Monthly budget
+- 1600 of 8500 EGP
+- 19% used
+- EGP 6,900 left
+- Food
+- EGP 1,250
+- Transport
+- EGP 350
+- Shopping
+- EGP 0
+- Recent activity
+- Metro card
+- Transport
+- − EGP 350
+- Weekly groceries
+- Food
+- − EGP 1,250
+- Monthly salary
+- Income
+- + EGP 25,000
+- View all activity →
+- A little awareness goes a long way
+- Your savings rate this month is 94%. Small purchases count too.
+- Home
+- Activity
+- Budgets
+- Analysis
+- Add transaction
+
+SEMANTICS TREE (label / role / actions)
+- (no label) | node |  | 375.0×812.0
+  - (no label) | node |  | 375.0×812.0
+    - (no label) | node |  | 375.0×812.0
+      - (no label) | node |  | 375.0×812.0
+        - mizan | node |  | 221.3×63.0
+        - (no label) | button | tap  | 48.0×48.0
+        - Dec 2026 | node |  | 39.8×40.0
+        - Keep your financial data safe | node |  | 235.0×200.0
+        - Your data lives only in this browser. Clearing this site’s data can permanently remove your transactions. Create a backup to keep a separate copy. | node |  | 235.0×428.0
+        - (no label) | button | tap  | 40.0×40.0
+          [FLAG: interactive semantics target below 48×48]
+        - (no label) | node |  | 375.0×80.0
+          - Home
+Tab 1 of 4 | button | tap  | 93.8×80.0
+          - Activity
+Tab 2 of 4 | button | tap  | 93.8×80.0
+          - Budgets
+Tab 3 of 4 | button | tap  | 93.8×80.0
+          - Analysis
+Tab 4 of 4 | button | tap  | 93.8×80.0
+        - Add transaction | button | tap  | 375.0×56.0
+          - Add transaction | button | tap  | 375.0×56.0
+
+INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- FilledButton: 235.0×120.0
+- FilledButton: 235.0×80.0
+- FilledButton: 293.0×80.0
+- OutlinedButton: 293.0×80.0
+- TextButton: 235.0×120.0
+- TextButton: 141.4×48.0
+- TextButton: 297.0×80.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 40.0×40.0 [FLAG: below 48×48]
+- IconButton: 40.0×40.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- FloatingActionButton: 375.0×56.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 235.0×120.0
+- InkWell: 34.0×32.0 [FLAG: below 48×48]
+- InkWell: 235.0×80.0
+- InkWell: 235.0×120.0
+- InkWell: 34.0×32.0 [FLAG: below 48×48]
+- InkWell: 293.0×80.0
+- InkWell: 293.0×80.0
+- InkWell: 141.4×40.0 [FLAG: below 48×48]
+- InkWell: 106.3×101.3
+- InkWell: 106.3×101.3
+- InkWell: 106.3×101.3
+- InkWell: 297.0×333.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 297.0×178.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 297.0×240.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 297.0×80.0
+- InkWell: 375.0×56.0
+
+KEY COLORS AND CONTRAST
+- onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
+- onSurfaceVariant / surface: fg=#C9C5D0 bg=#171A2B ratio=10.16:1
+- onPrimary / primary: fg=#2F295F bg=#C7BFFF ratio=7.69:1
+- onSecondary / secondary: fg=#302E41 bg=#C8C3DC ratio=7.72:1
+Text widget foregrounds against the theme surface:
+- fg=#E5E1E9 bg=#171A2B ratio=13.35:1 threshold=3.0:1
+- fg=#C9C5D0 bg=#171A2B ratio=10.16:1 threshold=4.5:1
+- fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#FF7C85 bg=#171A2B ratio=6.95:1 threshold=4.5:1
+- fg=#C7BFFF bg=#171A2B ratio=10.11:1 threshold=4.5:1
+- fg=#FFFFFF bg=#171A2B ratio=17.23:1 threshold=4.5:1
+- fg=#45C7A5 bg=#171A2B ratio=8.17:1 threshold=4.5:1
+
+LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
+[FLAG] A RenderFlex overflowed by 356 pixels on the right.
+[FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+[FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
+[FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+[FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
+[FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+[FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+[FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
+[FLAG] A RenderFlex overflowed by 325 pixels on the right.
+[FLAG] A RenderFlex overflowed by 16 pixels on the right.
+[FLAG] A RenderFlex overflowed by 65 pixels on the right.
+[FLAG] A RenderFlex overflowed by 89 pixels on the right.
+[FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
+
+WIDGET OUTLINE (top 6 levels; framework internals omitted)
+- RepaintBoundary
+  - MediaQuery
+    - Theme

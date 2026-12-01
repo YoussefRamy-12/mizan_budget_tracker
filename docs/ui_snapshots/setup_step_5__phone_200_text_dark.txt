@@ -1,0 +1,148 @@
+MIZAN UI SNAPSHOT AUDIT
+Scenario: setup_step_5
+Configuration: phone_200_text_dark
+Viewport: 375 × 812 logical px
+Brightness: dark
+Text scale: 2.0
+
+VISIBLE TEXT (widget traversal order)
+- mizan
+- 5 / 7
+- Customize your buckets
+- Adjust bucket names and percentages. Total: 100%
+- Bucket name
+- 5/40
+- %
+- Category
+- 4/40
+- Add category
+- Saving bucket
+- Bucket name
+- 5/40
+- %
+- Category
+- 8/40
+- Add category
+- Saving bucket
+- Bucket name
+- 7/40
+- %
+- Category
+- 7/40
+- Add category
+- Saving bucket
+- Add bucket
+- Back
+- Continue
+
+SEMANTICS TREE (label / role / actions)
+- (no label) | node |  | 375.0×812.0
+  - (no label) | node |  | 375.0×812.0
+    - (no label) | node |  | 375.0×812.0
+      - (no label) | node |  | 375.0×812.0
+        - (no label) | node |  | 375.0×812.0
+          - mizan | node |  | 241.3×69.0
+          - 5 / 7 | node |  | 59.8×40.0
+          - (no label) | node |  | 335.0×7.0
+          - Customize your buckets
+Adjust bucket names and percentages. Total: 100% | node |  | 335.0×672.0
+            - (no label) | node |  | 279.0×548.0
+              - Bucket name | text field | tap  | 115.0×110.0
+                - 35 characters remaining | node |  | 79.0×32.0
+              - % | text field | tap  | 82.0×74.0
+              - (no label) | button | tap  | 48.0×48.0
+              - Category | text field | tap  | 207.0×110.0
+                - 36 characters remaining | node |  | 97.6×32.0
+              - (no label) | button |  | 48.0×48.0
+              - Add category | button | tap  | 255.0×80.0
+              - Saving bucket | node | tap  | 255.0×208.0
+                - (no label) | node | tap  | 60.0×40.0
+                  [FLAG: interactive semantics target below 48×48]
+            - (no label) | node |  | 279.0×548.0
+              - Bucket name | text field | tap  | 115.0×110.0
+                - 35 characters remaining | node |  | 79.0×32.0
+              - % | text field | tap  | 82.0×74.0
+              - (no label) | button | tap  | 48.0×48.0
+              - Category | text field | tap  | 207.0×110.0
+                - 32 characters remaining | node |  | 97.6×32.0
+              - (no label) | button |  | 48.0×48.0
+              - Add category | button | tap  | 255.0×80.0
+              - Saving bucket | node | tap  | 255.0×208.0
+                - (no label) | node | tap  | 60.0×40.0
+                  [FLAG: interactive semantics target below 48×48]
+            - (no label) | node |  | 279.0×548.0
+              - Bucket name | text field | tap  | 115.0×110.0
+                - 33 characters remaining | node |  | 79.0×32.0
+              - % | text field | tap  | 82.0×74.0
+              - (no label) | button | tap  | 48.0×48.0
+              - Category | text field | tap  | 207.0×110.0
+                - 33 characters remaining | node |  | 97.6×32.0
+              - (no label) | button |  | 48.0×48.0
+              - Add category | button | tap  | 255.0×80.0
+              - Saving bucket | node | tap  | 255.0×208.0
+                - (no label) | node | tap  | 60.0×40.0
+                  [FLAG: interactive semantics target below 48×48]
+            - Add bucket | button | tap  | 279.0×80.0
+          - Back | button | tap  | 136.4×48.0
+          - Continue | button | tap  | 218.6×48.0
+
+INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- FilledButton: 248.8×48.0
+- OutlinedButton: 279.0×80.0
+- OutlinedButton: 136.4×48.0
+- TextButton: 255.0×80.0
+- TextButton: 255.0×80.0
+- TextButton: 255.0×80.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 255.0×80.0
+- InkWell: 255.0×208.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 255.0×80.0
+- InkWell: 255.0×208.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 255.0×80.0
+- InkWell: 255.0×208.0
+- InkWell: 279.0×80.0
+- InkWell: 136.4×40.0 [FLAG: below 48×48]
+- InkWell: 248.8×40.0 [FLAG: below 48×48]
+- TextField: 115.0×110.0
+- TextField: 82.0×74.0
+- TextField: 207.0×110.0
+- TextField: 115.0×110.0
+- TextField: 82.0×74.0
+- TextField: 207.0×110.0
+- TextField: 115.0×110.0
+- TextField: 82.0×74.0
+- TextField: 207.0×110.0
+- Switch: 60.0×40.0 [FLAG: below 48×48]
+- Switch: 60.0×40.0 [FLAG: below 48×48]
+- Switch: 60.0×40.0 [FLAG: below 48×48]
+
+KEY COLORS AND CONTRAST
+- onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
+- onSurfaceVariant / surface: fg=#C9C5D0 bg=#171A2B ratio=10.16:1
+- onPrimary / primary: fg=#2F295F bg=#C7BFFF ratio=7.69:1
+- onSecondary / secondary: fg=#302E41 bg=#C8C3DC ratio=7.72:1
+Text widget foregrounds against the theme surface:
+- fg=#E5E1E9 bg=#171A2B ratio=13.35:1 threshold=3.0:1
+- fg=#C9C5D0 bg=#171A2B ratio=10.16:1 threshold=4.5:1
+- fg=#C7BFFF bg=#171A2B ratio=10.11:1 threshold=4.5:1
+- fg=#2F295F bg=#171A2B ratio=1.32:1 threshold=4.5:1 [FLAG: below WCAG AA]
+
+LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
+[FLAG] A RenderFlex overflowed by 101 pixels on the right.
+[FLAG] A RenderFlex overflowed by 50 pixels on the right.
+
+WIDGET OUTLINE (top 6 levels; framework internals omitted)
+- RepaintBoundary
+  - MediaQuery
+    - Theme

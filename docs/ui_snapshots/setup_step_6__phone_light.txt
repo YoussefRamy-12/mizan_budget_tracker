@@ -1,0 +1,81 @@
+MIZAN UI SNAPSHOT AUDIT
+Scenario: setup_step_6
+Configuration: phone_light
+Viewport: 375 × 812 logical px
+Brightness: light
+Text scale: 1.0
+
+VISIBLE TEXT (widget traversal order)
+- mizan
+- 6 / 7
+- Review your limits
+- Income: EGP 25000.00
+- Needs · 50%  —  EGP 12500.00
+- Food limit (EGP)
+- Category total: EGP 12500.00
+- Wants · 30%  —  EGP 7500.00
+- Shopping limit (EGP)
+- Category total: EGP 7500.00
+- Savings · 20%  —  EGP 5000.00
+- Savings limit (EGP)
+- Category total: EGP 5000.00
+- Total allocated: EGP 25000.00
+- Remaining: EGP 0.00
+- Every bucket must balance exactly. Change category amounts, not the plan total.
+- Back
+- Continue
+
+SEMANTICS TREE (label / role / actions)
+- (no label) | node |  | 375.0×812.0
+  - (no label) | node |  | 375.0×812.0
+    - (no label) | node |  | 375.0×812.0
+      - (no label) | node |  | 375.0×812.0
+        - (no label) | node |  | 375.0×812.0
+          - mizan | node |  | 121.3×34.0
+          - 6 / 7 | node |  | 70.5×20.0
+          - (no label) | node |  | 335.0×7.0
+          - Review your limits
+Income: EGP 25000.00
+Total allocated: EGP 25000.00
+Remaining: EGP 0.00
+Every bucket must balance exactly. Change category amounts, not the plan total. | node |  | 335.0×699.0
+            - Needs · 50%  —  EGP 12500.00
+Food limit (EGP)
+Category total: EGP 12500.00 | text field | tap  | 279.0×164.0
+            - Wants · 30%  —  EGP 7500.00
+Shopping limit (EGP)
+Category total: EGP 7500.00 | text field | tap  | 279.0×164.0
+            - Savings · 20%  —  EGP 5000.00
+Savings limit (EGP)
+Category total: EGP 5000.00 | text field | tap  | 279.0×164.0
+          - Back | button | tap  | 104.4×48.0
+          - Continue | button | tap  | 160.8×48.0
+
+INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- FilledButton: 160.8×48.0
+- OutlinedButton: 104.4×48.0
+- InkWell: 104.4×40.0 [FLAG: below 48×48]
+- InkWell: 160.8×40.0 [FLAG: below 48×48]
+- TextField: 255.0×50.0
+- TextField: 255.0×50.0
+- TextField: 255.0×50.0
+
+KEY COLORS AND CONTRAST
+- onSurface / surface: fg=#1C1B20 bg=#F8F9FF ratio=16.29:1
+- onSurfaceVariant / surface: fg=#47464F bg=#F8F9FF ratio=8.86:1
+- onPrimary / primary: fg=#FFFFFF bg=#5E5791 ratio=6.47:1
+- onSecondary / secondary: fg=#FFFFFF bg=#5F5C71 ratio=6.45:1
+Text widget foregrounds against the theme surface:
+- fg=#1C1B20 bg=#F8F9FF ratio=16.29:1 threshold=3.0:1
+- fg=#47464F bg=#F8F9FF ratio=8.86:1 threshold=4.5:1
+- fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#5E5791 bg=#F8F9FF ratio=6.15:1 threshold=4.5:1
+- fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+
+LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
+None captured during pump.
+
+WIDGET OUTLINE (top 6 levels; framework internals omitted)
+- RepaintBoundary
+  - MediaQuery
+    - Theme

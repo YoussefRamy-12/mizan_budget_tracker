@@ -1,0 +1,168 @@
+MIZAN UI SNAPSHOT AUDIT
+Scenario: transactions_populated
+Configuration: desktop_dark
+Viewport: 1280 × 800 logical px
+Brightness: dark
+Text scale: 1.0
+
+VISIBLE TEXT (widget traversal order)
+- mizan
+- PERSONAL FINANCE
+- Overview
+- Transactions
+- Budgets
+- Analysis
+- Backup & Restore
+- Small steps add up.
+- Track the little things to understand the big picture.
+- Transactions
+- Dec 2026
+- Keep your financial data safe
+- Your data lives only in this browser. Clearing this site’s data can permanently remove your transactions. Create a backup to keep a separate copy.
+- Backup & Restore
+- It’s time to back up your data
+- You have transactions but have not exported a backup yet.
+- Back up now
+- Remind me in 7 days
+- Your activity
+- 3 transactions
+- All
+- Expenses
+- Income
+- Metro card
+- Transport · 2 Dec 2026
+- − EGP 350
+- Weekly groceries
+- Food · 1 Dec 2026
+- − EGP 1,250
+- Monthly salary
+- Income · 1 Dec 2026
+- + EGP 25,000
+- Add transaction
+
+SEMANTICS TREE (label / role / actions)
+- (no label) | node |  | 375.0×234.4
+  - (no label) | node |  | 1280.0×800.0
+    - (no label) | node |  | 1280.0×800.0
+      - (no label) | node |  | 1280.0×800.0
+        - mizan | node |  | 111.3×31.0
+        - PERSONAL FINANCE | node |  | 164.8×13.0
+        - Overview | node | tap  | 198.0×46.0
+          [FLAG: interactive semantics target below 48×48]
+        - Transactions | node | tap  | 198.0×46.0
+          [FLAG: interactive semantics target below 48×48]
+        - Budgets | node | tap  | 198.0×46.0
+          [FLAG: interactive semantics target below 48×48]
+        - Analysis | node | tap  | 198.0×46.0
+          [FLAG: interactive semantics target below 48×48]
+        - Backup & Restore | node | tap  | 198.0×40.0
+          [FLAG: interactive semantics target below 48×48]
+        - Small steps add up. | node |  | 168.0×40.0
+        - Track the little things to understand the big picture. | node |  | 168.0×85.0
+        - Transactions | node |  | 303.0×36.0
+        - (no label) | button | tap  | 48.0×48.0
+        - Dec 2026 | node |  | 114.0×20.0
+        - (no label) | button | tap  | 48.0×48.0
+        - (no label) | button | tap  | 48.0×48.0
+        - (no label) | button | tap  | 48.0×48.0
+        - Keep your financial data safe | node |  | 413.3×20.0
+        - Your data lives only in this browser. Clearing this site’s data can permanently remove your transactions. Create a backup to keep a separate copy. | node |  | 910.0×51.0
+        - Backup & Restore | button | tap  | 273.6×40.0
+          [FLAG: interactive semantics target below 48×48]
+        - (no label) | button | tap  | 40.0×40.0
+          [FLAG: interactive semantics target below 48×48]
+        - It’s time to back up your data | node |  | 427.5×20.0
+        - You have transactions but have not exported a backup yet. | node |  | 698.3×17.0
+        - Back up now | button | tap  | 203.1×40.0
+          [FLAG: interactive semantics target below 48×48]
+        - Remind me in 7 days | button | tap  | 291.9×48.0
+        - (no label) | button | tap  | 40.0×40.0
+          [FLAG: interactive semantics target below 48×48]
+        - (no label) | node |  | 1050.0×418.0
+          - Your activity | node |  | 224.3×24.0
+          - 3 transactions | node |  | 171.5×17.0
+          - (no label) | button | tap  | 48.0×48.0
+          - All | button | tap  | 321.3×48.0
+          - Expenses | button | tap  | 321.3×48.0
+          - Income | button | tap  | 321.3×48.0
+          - Metro card
+Transport · 2 Dec 2026
+− EGP 350 | node | tap  | 976.0×58.0
+            - (no label) | button | tap  | 48.0×48.0
+          - Weekly groceries
+Food · 1 Dec 2026
+− EGP 1,250 | node | tap  | 976.0×58.0
+            - (no label) | button | tap  | 48.0×48.0
+          - Monthly salary
+Income · 1 Dec 2026
++ EGP 25,000 | node | tap  | 976.0×58.0
+            - (no label) | button | tap  | 48.0×48.0
+        - Add transaction | button | tap  | 279.5×56.0
+          - Add transaction | button | tap  | 279.5×56.0
+
+INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- FilledButton: 273.6×40.0 [FLAG: below 48×48]
+- FilledButton: 203.1×40.0 [FLAG: below 48×48]
+- TextButton: 291.9×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 40.0×40.0 [FLAG: below 48×48]
+- IconButton: 40.0×40.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- IconButton: 48.0×48.0
+- FloatingActionButton: 279.5×56.0
+- InkWell: 198.0×46.0 [FLAG: below 48×48]
+- InkWell: 198.0×46.0 [FLAG: below 48×48]
+- InkWell: 198.0×46.0 [FLAG: below 48×48]
+- InkWell: 198.0×46.0 [FLAG: below 48×48]
+- InkWell: 198.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 273.6×32.0 [FLAG: below 48×48]
+- InkWell: 34.0×32.0 [FLAG: below 48×48]
+- InkWell: 203.1×32.0 [FLAG: below 48×48]
+- InkWell: 291.9×40.0 [FLAG: below 48×48]
+- InkWell: 34.0×32.0 [FLAG: below 48×48]
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 321.3×36.0 [FLAG: below 48×48]
+- InkWell: 321.3×36.0 [FLAG: below 48×48]
+- InkWell: 321.3×36.0 [FLAG: below 48×48]
+- InkWell: 976.0×58.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 976.0×58.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 976.0×58.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- InkWell: 279.5×56.0
+
+KEY COLORS AND CONTRAST
+- onSurface / surface: fg=#E5E1E9 bg=#171A2B ratio=13.35:1
+- onSurfaceVariant / surface: fg=#C9C5D0 bg=#171A2B ratio=10.16:1
+- onPrimary / primary: fg=#2F295F bg=#C7BFFF ratio=7.69:1
+- onSecondary / secondary: fg=#302E41 bg=#C8C3DC ratio=7.72:1
+Text widget foregrounds against the theme surface:
+- fg=#E5E1E9 bg=#171A2B ratio=13.35:1 threshold=3.0:1
+- fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#C9C5D0 bg=#171A2B ratio=10.16:1 threshold=4.5:1
+- fg=#FF7C85 bg=#171A2B ratio=6.95:1 threshold=4.5:1
+- fg=#C7BFFF bg=#171A2B ratio=10.11:1 threshold=4.5:1
+- fg=#E5DFF9 bg=#171A2B ratio=13.33:1 threshold=4.5:1
+- fg=#45C7A5 bg=#171A2B ratio=8.17:1 threshold=4.5:1
+- fg=#FFFFFF bg=#171A2B ratio=17.23:1 threshold=4.5:1
+
+LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
+[FLAG] A RenderFlex overflowed by 20 pixels on the right.
+[FLAG] A RenderFlex overflowed by 33 pixels on the right.
+[FLAG] A RenderFlex overflowed by 56 pixels on the right.
+[FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
+
+WIDGET OUTLINE (top 6 levels; framework internals omitted)
+- RepaintBoundary
+  - MediaQuery
+    - Theme
