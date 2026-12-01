@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/theme_provider.dart';
 import 'features/data_protection/data/storage_persistence_service.dart';
 import 'features/data_protection/presentation/providers/data_protection_providers.dart';
+import 'features/shared/data/data_sources/budget_storage_data_source.dart';
 import 'features/shared/presentation/providers/storage_providers.dart';
 
 void main() {
@@ -16,7 +18,7 @@ void main() {
 
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
-      debugPrint('Flutter framework error: ${details.exceptionAsString()}');
+      debugPrint('Flutter framework error: ' + details.exceptionAsString());
     };
 
     PlatformDispatcher.instance.onError = (error, stackTrace) {
@@ -36,6 +38,19 @@ void main() {
       return;
     }
 
+    // Theme is a UI preference, separate from the financial state/schema.
+    // Honor a pre-existing preference key if one exists. Existing data users
+    // without one retain the former system appearance; fresh installs use dark.
+    final savedTheme = prefs.getString('mizan_theme_mode');
+    final hasExistingFinancialState =
+        prefs.getString(SharedPreferencesBudgetDataSource.storageKey) != null;
+    final initialThemeMode = switch (savedTheme) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      'system' => ThemeMode.system,
+      _ => hasExistingFinancialState ? ThemeMode.system : ThemeMode.dark,
+    };
+
     var persistenceStatus = StoragePersistenceStatus.error;
     try {
       persistenceStatus = await requestStoragePersistence();
@@ -54,6 +69,7 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          themeModeProvider.overrideWith((ref) => initialThemeMode),
         ],
         child: const BudgetGlassApp(),
       ),
@@ -83,7 +99,7 @@ class _FriendlyErrorWidget extends StatelessWidget {
     return const Directionality(
       textDirection: TextDirection.ltr,
       child: ColoredBox(
-        color: Color(0xFF171A2B),
+        color: Color(0xFF0B0F14),
         child: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
@@ -92,7 +108,7 @@ class _FriendlyErrorWidget extends StatelessWidget {
               children: [
                 Icon(
                   Icons.warning_amber_rounded,
-                  color: Color(0xFFFF7C85),
+                  color: Color(0xFFFF9A70),
                   size: 42,
                 ),
                 SizedBox(height: 16),
@@ -100,7 +116,7 @@ class _FriendlyErrorWidget extends StatelessWidget {
                   'Something went wrong',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFFF4F7F0),
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                   ),
@@ -109,7 +125,7 @@ class _FriendlyErrorWidget extends StatelessWidget {
                 Text(
                   'Mizan could not display this part of the app. Please reload and try again.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFFD8D9E8)),
+                  style: TextStyle(color: Color(0xFFAAB5C2)),
                 ),
               ],
             ),

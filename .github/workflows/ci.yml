@@ -17,11 +17,11 @@ jobs:
     name: Analyze, test, and build web
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout pull request or branch
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          repository: \${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: \${{ github.event.pull_request.head.ref || github.ref }}
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -29,7 +29,27 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install dependencies
+      - name: Checkout base branch for build-size baseline
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.base.sha }}
+          path: baseline
+
+      - name: Build base branch and record baseline web size
+        id: baseline_size
+        if: github.event_name == 'pull_request'
+        working-directory: baseline
+        run: |
+          flutter pub get
+          flutter build web --release --base-href /
+          bytes=$(du -sb build/web | cut -f1)
+          echo "bytes=$bytes" >> "$GITHUB_OUTPUT"
+          echo "### Main baseline web build" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \${{ github.event.pull_request.base.sha }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- build/web: $bytes bytes ($(numfmt --to=iec-i --suffix=B "$bytes"))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install pull request dependencies
         run: flutter pub get
 
       - name: Format Dart source
@@ -49,8 +69,18 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lib test pubspec.lock
           git commit -m "Apply Dart formatting and update dependency lockfile"
-          git push origin "HEAD:${{ github.head_ref }}"
+          git push origin "HEAD:\${{ github.head_ref }}"
 
       - name: Run repository verification script
         shell: pwsh
         run: ./scripts/verify.ps1
+
+      - name: Report pull request web build size
+        if: github.event_name == 'pull_request'
+        run: |
+          bytes=$(du -sb build/web | cut -f1)
+          baseline="\${{ steps.baseline_size.outputs.bytes }}"
+          delta=$((bytes - baseline))
+          echo "### Pull request web build" >> "$GITHUB_STEP_SUMMARY"
+          echo "- build/web: $bytes bytes ($(numfmt --to=iec-i --suffix=B "$bytes"))" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Delta from base: $delta bytes" >> "$GITHUB_STEP_SUMMARY"

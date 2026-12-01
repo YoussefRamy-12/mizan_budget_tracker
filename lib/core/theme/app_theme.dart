@@ -1,38 +1,110 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
+import 'app_design_tokens.dart';
+import 'app_typography.dart';
 
 abstract final class AppTheme {
   static ThemeData buildTheme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.violet,
-      brightness: brightness,
-      surface: dark ? const Color(0xFF171A2B) : const Color(0xFFF8F9FF),
+    final scheme = (dark
+            ? const ColorScheme.dark(
+                primary: AppDesignTokens.accentFill,
+                onPrimary: AppDesignTokens.accentForeground,
+                primaryContainer: AppDesignTokens.accentFill,
+                onPrimaryContainer: AppDesignTokens.accentForeground,
+                secondary: AppDesignTokens.warningFill,
+                onSecondary: AppDesignTokens.warningForeground,
+                secondaryContainer: AppDesignTokens.warningFill,
+                onSecondaryContainer: AppDesignTokens.warningForeground,
+                error: AppDesignTokens.darkWarningText,
+                onError: AppDesignTokens.warningForeground,
+                surface: AppDesignTokens.darkSurface,
+                onSurface: AppDesignTokens.darkText,
+              )
+            : const ColorScheme.light(
+                primary: AppDesignTokens.lightAccentText,
+                onPrimary: Colors.white,
+                primaryContainer: AppDesignTokens.accentFill,
+                onPrimaryContainer: AppDesignTokens.accentForeground,
+                secondary: AppDesignTokens.lightWarningText,
+                onSecondary: Colors.white,
+                secondaryContainer: AppDesignTokens.warningFill,
+                onSecondaryContainer: AppDesignTokens.warningForeground,
+                error: AppDesignTokens.lightWarningText,
+                onError: Colors.white,
+                surface: AppDesignTokens.lightSurface,
+                onSurface: AppDesignTokens.lightText,
+              ))
+        .copyWith(
+      onSurfaceVariant:
+          dark ? AppDesignTokens.darkMuted : AppDesignTokens.lightMuted,
+      outline:
+          dark ? AppDesignTokens.darkOutline : AppDesignTokens.lightOutline,
+      outlineVariant: dark
+          ? const Color(0xFF34404D)
+          : const Color(0xFFB7C0B5),
+      surfaceContainerHighest:
+          dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightElevated,
+      surfaceContainerHigh:
+          dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightElevated,
     );
-    return ThemeData(
+
+    final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          dark ? const Color(0xFF101322) : const Color(0xFFF1F2FA),
-      fontFamily: 'Arial',
+      scaffoldBackgroundColor: dark
+          ? AppDesignTokens.darkBackground
+          : AppDesignTokens.lightBackground,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
-        foregroundColor: dark ? Colors.white : AppColors.ink,
+        foregroundColor:
+            dark ? AppDesignTokens.darkText : AppDesignTokens.lightText,
         elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      iconTheme: IconThemeData(
+        color: dark ? AppDesignTokens.darkText : AppDesignTokens.lightText,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: dark
-            ? Colors.white.withValues(alpha: .055)
-            : Colors.white.withValues(alpha: .72),
+            ? AppDesignTokens.darkElevated
+            : AppDesignTokens.lightElevated,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusMedium),
           borderSide: BorderSide.none,
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusMedium),
+          borderSide: BorderSide(
+            color: scheme.outline.withValues(alpha: .35),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusMedium),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.space4,
+          vertical: AppDesignTokens.space3,
+        ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor:
+            dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightText,
+        contentTextStyle: TextStyle(
+          color: dark ? AppDesignTokens.darkText : Colors.white,
+        ),
+      ),
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
     );
+
+    return base.copyWith(textTheme: AppTypography.apply(base.textTheme));
   }
+
+  static Color legacyAccent(bool dark) =>
+      dark ? AppColors.violetLight : AppColors.violet;
 }
