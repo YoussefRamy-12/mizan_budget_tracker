@@ -1,4 +1,6 @@
 @Tags(['ui-snapshot'])
+library;
+
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -413,7 +415,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
         (fontSize >= 18.66 &&
             (style.fontWeight ?? FontWeight.normal).index >=
                 FontWeight.w700.index);
-    final key = hex(foreground) + '/' + hex(c.surface);
+    final key = '${hex(foreground)}/${hex(c.surface)}';
     if (seenTextPairs.add(key)) {
       final ratio = contrastRatio(foreground, c.surface);
       final threshold = isLarge ? 3.0 : 4.5;
