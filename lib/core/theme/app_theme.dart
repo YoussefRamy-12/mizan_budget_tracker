@@ -22,15 +22,15 @@ abstract final class AppTheme {
               )
             : const ColorScheme.light(
                 primary: AppDesignTokens.lightAccentText,
-                onPrimary: Colors.white,
+                onPrimary: AppDesignTokens.white,
                 primaryContainer: AppDesignTokens.accentFill,
                 onPrimaryContainer: AppDesignTokens.accentForeground,
                 secondary: AppDesignTokens.lightWarningText,
-                onSecondary: Colors.white,
+                onSecondary: AppDesignTokens.white,
                 secondaryContainer: AppDesignTokens.warningFill,
                 onSecondaryContainer: AppDesignTokens.warningForeground,
                 error: AppDesignTokens.lightWarningText,
-                onError: Colors.white,
+                onError: AppDesignTokens.white,
                 surface: AppDesignTokens.lightSurface,
                 onSurface: AppDesignTokens.lightText,
               ))
@@ -56,7 +56,7 @@ abstract final class AppTheme {
       // Retain the current system font until IBM Plex Sans binaries are bundled.
       fontFamily: 'Arial',
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppDesignTokens.transparent,
         foregroundColor:
             dark ? AppDesignTokens.darkText : AppDesignTokens.lightText,
         elevation: 0,
@@ -93,7 +93,7 @@ abstract final class AppTheme {
         backgroundColor:
             dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightText,
         contentTextStyle: TextStyle(
-          color: dark ? AppDesignTokens.darkText : Colors.white,
+          color: dark ? AppDesignTokens.darkText : AppDesignTokens.white,
         ),
       ),
       visualDensity: VisualDensity.standard,
