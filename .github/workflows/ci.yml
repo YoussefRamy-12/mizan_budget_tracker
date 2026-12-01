@@ -65,6 +65,10 @@ jobs:
           flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Build snapshot contact sheets
+        shell: pwsh
+        run: ./scripts/make_contact_sheet.ps1
+
       - name: Upload generated snapshot audit artifacts
         uses: actions/upload-artifact@v4
         with:
