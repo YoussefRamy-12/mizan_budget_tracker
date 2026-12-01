@@ -48,7 +48,7 @@ class AboutScreen extends StatelessWidget {
                             ),
                       ),
                       const SizedBox(height: 6),
-                      Text('Version $appVersion'),
+                      const Text('Version 1.0.0+1'),
                       const SizedBox(height: 24),
                       const Divider(),
                       const SizedBox(height: 16),
