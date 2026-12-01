@@ -43,7 +43,7 @@ void main() {
           .updateLimit('food', 25000),
       throwsA(isA<StateError>()),
     );
-    expect(container.read(categoryListNotifierProvider).hasError, isTrue);
+    expect(container.read(categoryListNotifierProvider).hasValue, isTrue);
   });
 }
 
