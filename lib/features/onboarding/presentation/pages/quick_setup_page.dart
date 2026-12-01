@@ -9,9 +9,14 @@ import '../../../budget_plan/domain/services/budget_plan_validator.dart';
 import '../providers/quick_setup_providers.dart';
 
 class QuickSetupPage extends ConsumerStatefulWidget {
-  const QuickSetupPage({super.key, required this.settings});
+  const QuickSetupPage({
+    super.key,
+    required this.settings,
+    this.replaceExisting = false,
+  });
 
   final Map<String, dynamic> settings;
+  final bool replaceExisting;
 
   @override
   ConsumerState<QuickSetupPage> createState() => _QuickSetupPageState();
@@ -194,6 +199,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         incomeMinor: _incomeMinor,
         planName: _planName,
         buckets: _buckets.map((bucket) => bucket.toJson()).toList(),
+        replaceExisting: widget.replaceExisting,
       );
       if (mounted) setState(() => _saving = false);
     } catch (error) {
