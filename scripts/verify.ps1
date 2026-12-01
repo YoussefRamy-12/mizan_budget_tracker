@@ -5,7 +5,8 @@ $steps = @(
     @{ Name = 'dart format --set-exit-if-changed --output=none lib test'; File = 'dart'; Args = @('format', '--set-exit-if-changed', '--output=none', 'lib', 'test') },
     @{ Name = 'flutter analyze'; File = 'flutter'; Args = @('analyze') },
     @{ Name = 'flutter test'; File = 'flutter'; Args = @('test') },
-    @{ Name = 'flutter build web --release --base-href /'; File = 'flutter'; Args = @('build', 'web', '--release', '--base-href', '/') }
+    @{ Name = 'flutter build web --release --base-href /'; File = 'flutter'; Args = @('build', 'web', '--release', '--base-href', '/') },
+    @{ Name = 'gzip web transfer-size report'; File = 'pwsh'; Args = @('-File', './scripts/measure_web_size.ps1', '-BuildDirectory', 'build/web', '-SummaryTitle', 'Pull request web transfer sizes') }
 )
 
 $results = @()
