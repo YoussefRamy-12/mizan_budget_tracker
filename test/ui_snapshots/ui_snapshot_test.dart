@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -119,9 +120,16 @@ Future<void> loadSnapshotFont() async {
   snapshotFontLoaded = true;
 }
 
-ThemeData snapshotTheme(Viewport viewport) => AppTheme.buildTheme(
-      viewport.dark ? Brightness.dark : Brightness.light,
-    ).copyWith(fontFamily: snapshotFontFamily);
+ThemeData snapshotTheme(Viewport viewport) {
+  final theme = AppTheme.buildTheme(
+    viewport.dark ? Brightness.dark : Brightness.light,
+  );
+  return theme.copyWith(
+    textTheme: theme.textTheme.apply(fontFamily: snapshotFontFamily),
+    primaryTextTheme:
+        theme.primaryTextTheme.apply(fontFamily: snapshotFontFamily),
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
