@@ -265,7 +265,7 @@ abstract final class BackupParser {
   }) {
     if (value is! int) {
       throw ValidationFailure(
-        '$field must be integer piastres in backup v2.',
+        '$field must be integer piastres in backup v2 or v3.',
       );
     }
     if (enforceMaximum &&
