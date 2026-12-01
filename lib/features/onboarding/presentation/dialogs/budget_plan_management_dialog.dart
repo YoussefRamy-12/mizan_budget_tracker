@@ -23,13 +23,13 @@ abstract final class BudgetPlanManagementDialog {
         final categoryRows = ids.map((id) {
           final category = categoriesById[id];
           return {
-            'name': category?.name ?? bucket['name'] ?? 'Category',
+            'name': category?.name ?? bucket['name'] ?? QuickSetupStrings.categoryFallback,
             'amountMinor': category?.monthlyLimitMinorUnits ?? 0,
           };
         }).toList();
         buckets.add({
           'id': bucket['id'] as String? ?? 'bucket_${buckets.length}',
-          'name': bucket['name'] as String? ?? 'Bucket',
+          'name': bucket['name'] as String? ?? QuickSetupStrings.bucketFallback,
           'percentage': bucket['percentage'] as int? ?? 1,
           'type': bucket['type'] as String? ?? 'spending',
           'categories': categoryRows.isEmpty
@@ -73,7 +73,7 @@ abstract final class BudgetPlanManagementDialog {
     }
     final draft = {
       'step': 0,
-      'planName': plan is Map ? plan['name'] ?? 'Custom' : '50/30/20',
+      'planName': plan is Map ? plan['name'] ?? QuickSetupStrings.customPlanName : QuickSetupStrings.template503020,
       'income': ((stored.settings['monthlyIncomeMinor'] as int? ?? 0) / 100)
           .toStringAsFixed(2),
       'buckets': buckets,
@@ -91,7 +91,7 @@ abstract final class BudgetPlanManagementDialog {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                  '${QuickSetupStrings.currentPlan}: ${plan is Map ? plan['name'] ?? 'Not set' : 'Not set'}'),
+                  '${QuickSetupStrings.currentPlan}: ${plan is Map ? plan['name'] ?? QuickSetupStrings.notSet : 'Not set'}'),
               const SizedBox(height: 8),
               Text(
                   '${QuickSetupStrings.existingCategories}: ${stored.categories.length}'),
