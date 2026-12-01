@@ -90,6 +90,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
 
   Map<String, dynamic> _draftJson(int step) => {
     'step': step,
+    'stepName': _stepNames[step],
     'planName': _planName,
     'income': _incomeController.text,
     'buckets': _buckets.map((bucket) => bucket.toJson()).toList(),
