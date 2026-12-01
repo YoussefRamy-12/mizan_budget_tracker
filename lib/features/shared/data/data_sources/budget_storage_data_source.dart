@@ -59,9 +59,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     final raw = _prefs.getString(storageKey);
     if (raw == null) {
       const fresh = BudgetStoredState(
-        categories: const [],
-        transactions: const [],
-        settings: const {
+        categories: [],
+        transactions: [],
+        settings: {
           'setupCompleted': false,
           'setupStep': 'welcome',
           'monthlyIncomeMinor': 0,
