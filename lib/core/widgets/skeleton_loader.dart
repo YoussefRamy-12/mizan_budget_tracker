@@ -53,21 +53,21 @@ class SkeletonLoader extends StatelessWidget {
             const SizedBox(height: AppDesignTokens.space4),
           ],
           for (var index = 0; index < rows; index++) ...[
-            Row(
+            const Row(
               children: [
-                const SkeletonBlock(width: 44, height: 44, radius: 22),
-                const SizedBox(width: AppDesignTokens.space3),
-                const Expanded(
+                SkeletonBlock(width: 44, height: 44, radius: 22),
+                SizedBox(width: AppDesignTokens.space3),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
+                    children: [
                       SkeletonBlock(width: 130, height: 14),
                       SizedBox(height: 8),
                       SkeletonBlock(width: 88, height: 11),
                     ],
                   ),
                 ),
-                const SkeletonBlock(width: 62, height: 16),
+                SkeletonBlock(width: 62, height: 16),
               ],
             ),
             if (index != rows - 1)
