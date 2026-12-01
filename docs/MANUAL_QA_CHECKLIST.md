@@ -178,3 +178,4 @@ Use a disposable browser profile for every first-launch and migration case.
 ## CI release gate
 
 - [ ] Confirm the pull-request workflow runs `scripts/verify.ps1` on the PR head branch and records the actual formatter, analyzer, test, and web-build outcomes.
+- [ ] Confirm the workflow does not push formatter commits to a different branch.
