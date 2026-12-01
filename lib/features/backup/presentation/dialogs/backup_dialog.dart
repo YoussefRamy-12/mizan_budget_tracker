@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
+import '../../../data_protection/data/storage_persistence_status.dart';
+import '../../../data_protection/presentation/providers/data_protection_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../data/services/file_handler.dart';
 import '../../domain/entities/backup_data.dart';
@@ -84,6 +86,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
     setState(() => _isProcessing = true);
     try {
       await ref.read(backupServiceProvider).downloadBackupFile();
+      await ref.read(dataProtectionControllerProvider.notifier)
+          .recordSuccessfulBackupExport();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -107,6 +111,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
     try {
       final json = await ref.read(backupServiceProvider).exportBackupJson();
       await Clipboard.setData(ClipboardData(text: json));
+      await ref.read(dataProtectionControllerProvider.notifier)
+          .recordSuccessfulBackupExport();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -258,6 +264,16 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
         ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
     final transactions =
         ref.watch(transactionListNotifierProvider).valueOrNull ?? [];
+    final protection = ref.watch(dataProtectionControllerProvider);
+    final persistenceLabel = switch (protection.persistenceStatus) {
+      StoragePersistenceStatus.granted => 'Enabled — browser storage is protected from automatic eviction',
+      StoragePersistenceStatus.denied => 'Not granted — browser may automatically clear site data',
+      StoragePersistenceStatus.unsupported => 'Not supported by this browser',
+      StoragePersistenceStatus.error => 'Could not determine browser storage protection',
+    };
+    final lastBackupLabel = protection.lastBackupAt == null
+        ? 'No successful backup export recorded'
+        : 'Last backup: ${DateFormat('d MMM yyyy, HH:mm').format(protection.lastBackupAt!)}';
 
     return AlertDialog(
       title: const Row(
@@ -284,6 +300,56 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
               ),
               const SizedBox(height: 8),
             ],
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest
+                    .withValues(alpha: .45),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline
+                      .withValues(alpha: .15),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        protection.persistenceStatus == StoragePersistenceStatus.granted
+                            ? Icons.shield_outlined
+                            : Icons.warning_amber_outlined,
+                        color: protection.persistenceStatus == StoragePersistenceStatus.granted
+                            ? AppColors.mint
+                            : AppColors.coral,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Browser storage protection',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    persistenceLabel,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    lastBackupLabel,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
             TabBar(
               controller: _tabController,
               labelColor: AppColors.violet,
@@ -352,7 +418,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
               ),
             ],
             SizedBox(
-              height: 320,
+              height: 280,
               child: TabBarView(
                 controller: _tabController,
                 children: [
@@ -398,7 +464,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               const SizedBox(height: 6),
                               Text('• Categories: ${categories.length}'),
                               Text('• Transactions: ${transactions.length}'),
-                              const Text('• Format: Mizan Backup v1 (JSON)'),
+                              const Text('• Format: Mizan Backup v2 (JSON)'),
                             ],
                           ),
                         ),
