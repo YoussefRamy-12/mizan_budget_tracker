@@ -1,6 +1,7 @@
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/formatting/currency_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/expanded_if_wide.dart';
@@ -12,6 +13,8 @@ import '../../../budgets/presentation/providers/budget_providers.dart';
 import '../../../categories/presentation/dialogs/manage_categories_dialog.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../transactions/domain/entities/tx_type.dart';
+import '../../../dashboard/domain/calculations/safe_to_spend_calculator.dart';
+import '../../../onboarding/presentation/providers/quick_setup_providers.dart';
 import '../../../transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
@@ -40,6 +43,15 @@ class DashboardPage extends ConsumerWidget {
     final spentPct = ref.watch(budgetSpentPercentageProvider);
     final savingsRate = ref.watch(savingsRateProvider);
     final categoriesMap = ref.watch(categoriesMapProvider);
+    final setupState = ref.watch(quickSetupStateProvider).valueOrNull;
+    final selectedMonth = ref.watch(selectedMonthProvider);
+    final safeToSpend = SafeToSpendCalculator.calculate(
+      categories: categories,
+      transactions: monthTransactions,
+      plan: setupState?.settings['plan'] as Map<String, dynamic>?,
+      selectedMonth: selectedMonth,
+      today: DateTime.now(),
+    );
 
     final recentSorted = [...monthTransactions]
       ..sort((a, b) => b.date.compareTo(a.date));
@@ -48,6 +60,8 @@ class DashboardPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildWelcome(context),
+        const SizedBox(height: 16),
+        _buildSafeToSpendCard(context, safeToSpend),
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (ctx, c) => GridView.count(
@@ -67,7 +81,7 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Total income',
                 value: CurrencyFormatters.formatEgp(income),
                 icon: Icons.south_west_rounded,
-                color: AppColors.mint,
+                color: AppDesignTokens.darkAccentText,
                 caption: 'This month',
               ),
               _buildMetricCard(
@@ -75,7 +89,7 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Total expenses',
                 value: CurrencyFormatters.formatEgp(expenses),
                 icon: Icons.north_east_rounded,
-                color: AppColors.coral,
+                color: AppDesignTokens.warningFill,
                 caption: 'This month',
               ),
               _buildMetricCard(
@@ -83,7 +97,7 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Budget remaining',
                 value: CurrencyFormatters.formatEgp(remaining),
                 icon: Icons.account_balance_wallet_outlined,
-                color: AppColors.violet,
+                color: AppDesignTokens.accentFill,
                 caption: 'Across categories',
               ),
               _buildMetricCard(
@@ -91,7 +105,7 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Net cash flow',
                 value: CurrencyFormatters.formatEgp(netCashFlow),
                 icon: Icons.show_chart_rounded,
-                color: netCashFlow >= 0 ? AppColors.mint : AppColors.coral,
+                color: netCashFlow >= 0 ? AppDesignTokens.darkAccentText : AppDesignTokens.warningFill,
                 caption: 'Income − expenses',
               ),
             ],
@@ -158,8 +172,8 @@ class DashboardPage extends ConsumerWidget {
                                 .onSurface
                                 .withValues(alpha: .08),
                             color: spentPct > .9
-                                ? AppColors.coral
-                                : AppColors.violet,
+                                ? AppDesignTokens.warningFill
+                                : AppDesignTokens.accentFill,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -175,8 +189,8 @@ class DashboardPage extends ConsumerWidget {
                               '${CurrencyFormatters.formatEgp(remaining)} left',
                               style: TextStyle(
                                 color: remaining < 0
-                                    ? AppColors.coral
-                                    : AppColors.mint,
+                                    ? AppDesignTokens.warningFill
+                                    : AppDesignTokens.darkAccentText,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -197,9 +211,9 @@ class DashboardPage extends ConsumerWidget {
                                 CircleAvatar(
                                   radius: 17,
                                   backgroundColor:
-                                      cat.color.withValues(alpha: .17),
+                                      Theme.of(context).colorScheme.primary.withValues(alpha: .17),
                                   child: Icon(cat.icon,
-                                      size: 17, color: cat.color),
+                                      size: 17, color: Theme.of(context).colorScheme.primary),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -223,8 +237,8 @@ class DashboardPage extends ConsumerWidget {
                                               .onSurface
                                               .withValues(alpha: .07),
                                           color: pct > .9
-                                              ? AppColors.coral
-                                              : cat.color,
+                                              ? AppDesignTokens.warningFill
+                                              : Theme.of(context).colorScheme.primary,
                                         ),
                                       ),
                                     ],
@@ -306,11 +320,11 @@ class DashboardPage extends ConsumerWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.mint.withValues(alpha: .15),
+                  color: AppDesignTokens.darkAccentText.withValues(alpha: .15),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child:
-                    const Icon(Icons.lightbulb_outline, color: AppColors.mint),
+                    const Icon(Icons.lightbulb_outline, color: AppDesignTokens.darkAccentText),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -340,6 +354,54 @@ class DashboardPage extends ConsumerWidget {
     );
   }
 
+  Widget _buildSafeToSpendCard(
+    BuildContext context,
+    SafeToSpendResult result,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final hasAmount = result.hasAmount;
+    return GlassCard(
+      dark: dark,
+      padding: const EdgeInsets.all(20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppDesignTokens.accentFill.withValues(alpha: .18),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(Icons.savings_outlined, color: scheme.primary, size: 25),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Safe to spend today', style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                if (hasAmount)
+                  Text(
+                    CurrencyFormatters.formatMinorUnits(result.amountMinorUnits!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: scheme.onSurface, fontSize: 25, fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()]),
+                  )
+                else
+                  Text(result.label, style: TextStyle(color: scheme.onSurface, fontSize: 16, fontWeight: FontWeight.w700)),
+                if (result.remainingDays != null) ...[
+                  const SizedBox(height: 3),
+                  Text('${result.remainingDays} days including today', style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
   Widget _buildWelcome(BuildContext context) {
     final isWideScreen = MediaQuery.of(context).size.width > 600;
 
@@ -358,7 +420,7 @@ class DashboardPage extends ConsumerWidget {
                     fontSize: 10,
                     letterSpacing: 1.8,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.violet,
+                    color: AppDesignTokens.accentFill,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -391,7 +453,7 @@ class DashboardPage extends ConsumerWidget {
                       icon: const Icon(Icons.add, size: 18),
                       label: const Text('Add expense'),
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.violet,
+                        backgroundColor: AppDesignTokens.accentFill,
                         foregroundColor: Colors.white,
                       ),
                     ),
@@ -418,11 +480,11 @@ class DashboardPage extends ConsumerWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF8E7FFF), Color(0xFFB4A9FF)],
+                  colors: [AppDesignTokens.accentFill, AppDesignTokens.darkAccentText],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.violet.withValues(alpha: .25),
+                    color: AppDesignTokens.accentFill.withValues(alpha: .25),
                     blurRadius: 25,
                     spreadRadius: 2,
                   ),
