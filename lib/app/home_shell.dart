@@ -325,7 +325,7 @@ class HomeShell extends ConsumerWidget {
                 color: AppDesignTokens.accentFill,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(Icons.auto_graph_rounded,
+              child: const Icon(Icons.auto_graph_rounded,
                   color: AppDesignTokens.accentForeground),
             ),
             const SizedBox(width: 10),
