@@ -8,7 +8,7 @@ import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart'
 import 'package:budget_glass/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
 
-const originalTransaction = MoneyTransaction.minorUnits(
+final originalTransaction = MoneyTransaction.minorUnits(
   id: 'tx-original',
   title: 'Coffee',
   categoryId: 'food',
@@ -20,7 +20,7 @@ const originalTransaction = MoneyTransaction.minorUnits(
 
 class InMemoryTransactionRepository implements TransactionRepository {
   InMemoryTransactionRepository([List<MoneyTransaction>? initial])
-      : transactions = List.of(initial ?? const []);
+      : transactions = List.of(initial ?? const <MoneyTransaction>[]);
 
   List<MoneyTransaction> transactions;
 
