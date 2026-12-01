@@ -61,14 +61,25 @@ class _EditBudgetDialogState extends ConsumerState<EditBudgetDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () {
+          onPressed: () async {
             final int? value = _parseLimit(_ctrl.text);
-            if (value != null && value >= 0) {
-              ref
-                  .read(categoryListNotifierProvider.notifier)
-                  .updateLimit(widget.category.id, value);
+            if (value == null || value < 0) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Enter a valid non-negative budget.')),
+              );
+              return;
             }
-            Navigator.pop(context);
+            try {
+              await ref.read(categoryListNotifierProvider.notifier)
+                  .updateLimit(widget.category.id, value);
+              if (mounted) Navigator.pop(context);
+            } catch (error) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Could not save budget: $error')),
+                );
+              }
+            }
           },
           child: const Text('Save'),
         ),
