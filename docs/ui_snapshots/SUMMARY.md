@@ -1,685 +1,162 @@
 # UI snapshot audit summary
 
-Generated from 90 scenario reports.
+Generated from 90 viewport reports.
+Findings are deduplicated across viewport/theme configurations.
+Tap-target scoring includes real actionable semantics nodes only; decorative icon glyphs are listed separately in each report.
 
-## Flagged problems
+## Unique findings by screen
 
-- transactions_populated__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_200_text_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_200_text_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 325 pixels on the right.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 16 pixels on the right.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 65 pixels on the right.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 89 pixels on the right.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 32 pixels on the right.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 85 pixels on the right.
-- transactions_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 111 pixels on the right.
-- transactions_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- transactions_empty__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_empty__phone_light.txt — - fg=#7967F8 bg=#E5DFF9 ratio=3.18:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- transactions_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- backup__phone_200_text_dark.txt — - FilledButton: 0.0×680.0 [FLAG: below 48×48]
-- backup__phone_200_text_dark.txt — - fg=#7967F8 bg=#2A292F ratio=3.51:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- backup__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- backup__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 763 pixels on the right.
-- backup__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 404 pixels on the right.
-- backup__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 26 pixels on the right.
-- setup_step_3__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
-- setup_step_3__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
-- setup_step_5__phone_200_text_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_200_text_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_200_text_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_200_text_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__phone_200_text_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__phone_200_text_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
-- setup_step_5__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
-- setup_step_5__tablet_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__tablet_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__tablet_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__tablet_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__tablet_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__tablet_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt —             [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- dashboard_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__desktop_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- dashboard_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__desktop_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__desktop_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__desktop_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
-- dashboard_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
-- dashboard_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
-- dashboard_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
-- dashboard_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- dashboard_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__tablet_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- dashboard_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__tablet_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__tablet_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__tablet_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_empty__phone_200_text_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 122 pixels on the bottom.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 183 pixels on the right.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 339 pixels on the bottom.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 135 pixels on the bottom.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 107 pixels on the bottom.
-- analytics_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 141 pixels on the bottom.
-- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_dark.txt —             [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- transactions_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
-- add_transaction_sheet__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_dark.txt —             [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- dashboard_empty__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_empty__phone_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- dashboard_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- budgets__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__phone_200_text_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_200_text_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_200_text_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 325 pixels on the right.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 16 pixels on the right.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 65 pixels on the right.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 89 pixels on the right.
-- budgets__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
-- setup_step_6__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
-- setup_step_6__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
-- analytics_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- analytics_empty__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_empty__phone_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- analytics_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_light.txt —             [FLAG: interactive semantics target below 48×48]
-- transactions_populated__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_light.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__phone_light.txt — - fg=#7967F8 bg=#E5DFF9 ratio=3.18:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_light.txt — - fg=#FF7C85 bg=#E5DFF9 ratio=1.92:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_light.txt — - fg=#45C7A5 bg=#F1F2FA ratio=1.89:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- transactions_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
-- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 36 pixels on the right.
-- analytics_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 14 pixels on the right.
-- setup_step_4__tablet_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_4__tablet_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- add_transaction_sheet__phone_light.txt —                     [FLAG: interactive semantics target below 48×48]
-- add_transaction_sheet__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- add_transaction_sheet__phone_light.txt — [FLAG] A RenderFlex overflowed by 173 pixels on the right.
-- setup_step_5__desktop_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__desktop_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__desktop_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__desktop_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__desktop_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__desktop_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- analytics_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__desktop_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- analytics_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__desktop_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__desktop_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__desktop_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
-- analytics_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
-- analytics_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
-- analytics_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
-- add_transaction_sheet__phone_200_text_dark.txt —                     [FLAG: interactive semantics target below 48×48]
-- add_transaction_sheet__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- add_transaction_sheet__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 94 pixels on the right.
-- add_transaction_sheet__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 497 pixels on the right.
-- analytics_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- analytics_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__tablet_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- analytics_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__tablet_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__tablet_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__tablet_dark.txt — [FLAG] A RenderFlex overflowed by 0.980 pixels on the bottom.
-- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- dashboard_empty__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_empty__desktop_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__desktop_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
-- dashboard_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
-- dashboard_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
-- backup__phone_dark.txt —                             [FLAG: interactive semantics target below 48×48]
-- backup__phone_dark.txt — - FilledButton: 44.1×340.0 [FLAG: below 48×48]
-- backup__phone_dark.txt — - fg=#7967F8 bg=#2A292F ratio=3.51:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- backup__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- backup__phone_dark.txt — [FLAG] A RenderFlex overflowed by 291 pixels on the right.
-- backup__phone_dark.txt — [FLAG] A RenderFlex overflowed by 124 pixels on the right.
-- backup__phone_dark.txt — [FLAG] A RenderFlex overflowed by 22 pixels on the right.
-- setup_step_2__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
-- setup_step_2__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
-- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_dark.txt —             [FLAG: interactive semantics target below 48×48]
-- budgets__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- budgets__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__phone_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- budgets__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__phone_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- budgets__phone_dark.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
-- dashboard_empty__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_empty__phone_200_text_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_200_text_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
-- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 122 pixels on the bottom.
-- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 183 pixels on the right.
-- dashboard_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 339 pixels on the bottom.
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt —             [FLAG: interactive semantics target below 48×48]
-- budgets__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- budgets__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__desktop_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- budgets__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__desktop_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__desktop_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__desktop_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
-- budgets__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
-- budgets__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
-- budgets__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
-- backup__desktop_dark.txt — - fg=#7967F8 bg=#2A292F ratio=3.51:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- backup__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- analytics_empty__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_empty__phone_light.txt — - fg=#7967F8 bg=#E5DFF9 ratio=3.18:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_light.txt — - fg=#FF7C85 bg=#F1F2FA ratio=2.22:1 threshold=3.0:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_light.txt — - fg=#45C7A5 bg=#F1F2FA ratio=1.89:1 threshold=3.0:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- analytics_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- transactions_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- transactions_empty__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_empty__tablet_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- transactions_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__desktop_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- transactions_populated__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__desktop_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__desktop_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__desktop_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
-- transactions_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
-- transactions_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
-- transactions_populated__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 1.9 pixels on the bottom.
-- setup_step_4__phone_light.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_4__phone_light.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_6__phone_light.txt — - fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__tablet_dark.txt —             [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- dashboard_empty__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_empty__tablet_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__tablet_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_200_text_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_200_text_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 325 pixels on the right.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 16 pixels on the right.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 65 pixels on the right.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 89 pixels on the right.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 135 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 118 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 46 pixels on the bottom.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 171 pixels on the right.
-- analytics_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 127 pixels on the right.
-- setup_step_7__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
-- setup_step_7__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 163 pixels on the right.
-- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- analytics_empty__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_empty__desktop_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__desktop_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
-- analytics_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
-- analytics_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
-- setup_step_5__phone_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_dark.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__phone_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__phone_dark.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_populated__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_light.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_populated__phone_light.txt — - fg=#7967F8 bg=#E5DFF9 ratio=3.18:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_light.txt — - fg=#FF7C85 bg=#E5DFF9 ratio=1.92:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_light.txt — - fg=#45C7A5 bg=#F1F2FA ratio=1.89:1 threshold=3.0:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_light.txt — - fg=#FF7C85 bg=#F1F2FA ratio=2.22:1 threshold=3.0:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 36 pixels on the right.
-- analytics_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 14 pixels on the right.
-- setup_step_5__phone_light.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_light.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_light.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_light.txt —                   [FLAG: interactive semantics target below 48×48]
-- setup_step_5__phone_light.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__phone_light.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- setup_step_5__phone_light.txt — - Switch: 60.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- dashboard_populated__phone_dark.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
-- transactions_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_populated__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- transactions_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__tablet_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- transactions_populated__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_populated__tablet_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__tablet_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_populated__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- setup_step_4__phone_200_text_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_4__phone_200_text_dark.txt —               [FLAG: interactive semantics target below 48×48]
-- setup_step_4__phone_200_text_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_4__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
-- setup_step_4__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 50 pixels on the right.
-- backup__tablet_dark.txt — - fg=#7967F8 bg=#2A292F ratio=3.51:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- backup__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- add_transaction_sheet__phone_dark.txt —                     [FLAG: interactive semantics target below 48×48]
-- add_transaction_sheet__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- add_transaction_sheet__phone_dark.txt — [FLAG] A RenderFlex overflowed by 173 pixels on the right.
-- add_transaction_sheet__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__phone_light.txt —             [FLAG: interactive semantics target below 48×48]
-- budgets__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- budgets__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__phone_light.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- budgets__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__phone_light.txt — - fg=#7967F8 bg=#E5DFF9 ratio=3.18:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_light.txt — - fg=#FF7C85 bg=#E5DFF9 ratio=1.92:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_light.txt — - fg=#7967F8 bg=#F1F2FA ratio=3.68:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- budgets__phone_light.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
-- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__desktop_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__desktop_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- transactions_empty__desktop_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_empty__desktop_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__desktop_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__desktop_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 20 pixels on the right.
-- transactions_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 33 pixels on the right.
-- transactions_empty__desktop_dark.txt — [FLAG] A RenderFlex overflowed by 56 pixels on the right.
-- analytics_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- analytics_empty__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- analytics_empty__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- analytics_empty__tablet_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- analytics_empty__tablet_dark.txt — [FLAG] A RenderFlex overflowed by 0.980 pixels on the bottom.
-- setup_step_1__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 101 pixels on the right.
-- transactions_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__phone_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__phone_dark.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- transactions_empty__phone_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_empty__phone_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__phone_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- transactions_empty__phone_dark.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- dashboard_populated__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_200_text_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_200_text_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_200_text_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 72 pixels on the bottom.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 69 pixels on the bottom.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 106 pixels on the bottom.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 325 pixels on the right.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 16 pixels on the right.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 65 pixels on the right.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 89 pixels on the right.
-- dashboard_populated__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 1033 pixels on the bottom.
-- transactions_empty__phone_200_text_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- transactions_empty__phone_200_text_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- transactions_empty__phone_200_text_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__phone_200_text_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 356 pixels on the right.
-- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 122 pixels on the bottom.
-- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 88 pixels on the bottom.
-- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 183 pixels on the right.
-- transactions_empty__phone_200_text_dark.txt — [FLAG] A RenderFlex overflowed by 339 pixels on the bottom.
-- backup__phone_light.txt —                             [FLAG: interactive semantics target below 48×48]
-- backup__phone_light.txt — - FilledButton: 44.1×340.0 [FLAG: below 48×48]
-- backup__phone_light.txt — - fg=#7967F8 bg=#EBE6EF ratio=3.35:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- backup__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- backup__phone_light.txt — [FLAG] A RenderFlex overflowed by 291 pixels on the right.
-- backup__phone_light.txt — [FLAG] A RenderFlex overflowed by 124 pixels on the right.
-- backup__phone_light.txt — [FLAG] A RenderFlex overflowed by 22 pixels on the right.
-- dashboard_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_light.txt —             [FLAG: interactive semantics target below 48×48]
-- dashboard_empty__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- dashboard_empty__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_empty__phone_light.txt — - fg=#7967F8 bg=#E5DFF9 ratio=3.18:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_light.txt — - fg=#7967F8 bg=#F1F2FA ratio=3.68:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_light.txt — - fg=#45C7A5 bg=#F1F2FA ratio=1.89:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- dashboard_empty__phone_light.txt — [FLAG] A RenderFlex overflowed by 9.9 pixels on the bottom.
-- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_light.txt —           [FLAG: interactive semantics target below 48×48]
-- dashboard_populated__phone_light.txt — - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_light.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_light.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- dashboard_populated__phone_light.txt — - fg=#7967F8 bg=#E5DFF9 ratio=3.18:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_light.txt — - fg=#FF7C85 bg=#E5DFF9 ratio=1.92:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_light.txt — - fg=#7967F8 bg=#F1F2FA ratio=3.68:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_light.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_light.txt — - fg=#45C7A5 bg=#F1F2FA ratio=1.89:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 134 pixels on the right.
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 3.4 pixels on the bottom.
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 1.3 pixels on the bottom.
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 11 pixels on the bottom.
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 28 pixels on the bottom.
-- dashboard_populated__phone_light.txt — [FLAG] A RenderFlex overflowed by 17 pixels on the right.
-- setup_step_4__desktop_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_4__desktop_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_4__phone_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- setup_step_4__phone_dark.txt —                 [FLAG: interactive semantics target below 48×48]
-- budgets__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__tablet_dark.txt —           [FLAG: interactive semantics target below 48×48]
-- budgets__tablet_dark.txt — - FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- budgets__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__tablet_dark.txt — - FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- budgets__tablet_dark.txt — - IconButton: 40.0×40.0 [FLAG: below 48×48]
-- budgets__tablet_dark.txt — - fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__tablet_dark.txt — - fg=#FF7C85 bg=#474459 ratio=3.78:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__tablet_dark.txt — - fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- budgets__tablet_dark.txt — - fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
+| Screen | Small actionable controls | Decorative glyphs (not controls) | WCAG AA color pairs | Layout signatures |
+|---|---:|---:|---:|---:|
+| about | 0 | 2 | 0 | 0 |
+| add transaction | 1 | 5 | 1 | 1 |
+| analytics | 8 | 19 | 8 | 2 |
+| backup | 1 | 4 | 3 | 1 |
+| budgets | 8 | 17 | 7 | 2 |
+| dashboard | 8 | 24 | 8 | 6 |
+| profile menu | 0 | 1 | 0 | 0 |
+| setup wizard | 7 | 10 | 1 | 0 |
+| transactions | 12 | 19 | 7 | 2 |
+
+## Small real controls (unique labels/roles)
+
+### add transaction
+- Change date (button)
+
+### analytics
+- (no label) (button)
+- Analysis (node)
+- Back up now (button)
+- Backup & Restore (button)
+- Backup & Restore (node)
+- Budgets (node)
+- Overview (node)
+- Transactions (node)
+
+### backup
+- Copy JSON (button)
+
+### budgets
+- (no label) (button)
+- Analysis (node)
+- Back up now (button)
+- Backup & Restore (button)
+- Backup & Restore (node)
+- Budgets (node)
+- Overview (node)
+- Transactions (node)
+
+### dashboard
+- (no label) (button)
+- Analysis (node)
+- Back up now (button)
+- Backup & Restore (button)
+- Backup & Restore (node)
+- Budgets (node)
+- Overview (node)
+- Transactions (node)
+
+### setup wizard
+- (no label) (node)
+- Back (button)
+- Bucket name (text field)
+- Continue (button)
+- Finish setup (button)
+- Import plan JSON (button)
+- Saving bucket (node)
+
+### transactions
+- (no label) (button)
+- + EGP 25,000 (node)
+- All (button)
+- Analysis (node)
+- Back up now (button)
+- Backup & Restore (button)
+- Backup & Restore (node)
+- Budgets (node)
+- Expenses (button)
+- Income (button)
+- Overview (node)
+- Transactions (node)
+
+
+## WCAG AA contrast failures (unique foreground/background pairs)
+
+### add transaction
+- #FFFFFF on #7967F8
+
+### analytics
+- #45C7A5 on #F1F2FA
+- #7967F8 on #101322
+- #7967F8 on #474459
+- #7967F8 on #E5DFF9
+- #FF7C85 on #474459
+- #FF7C85 on #E5DFF9
+- #FF7C85 on #F1F2FA
+- #FFFFFF on #7967F8
+
+### backup
+- #7967F8 on #2A292F
+- #7967F8 on #EBE6EF
+- #FFFFFF on #7967F8
+
+### budgets
+- #7967F8 on #101322
+- #7967F8 on #474459
+- #7967F8 on #E5DFF9
+- #7967F8 on #F1F2FA
+- #FF7C85 on #474459
+- #FF7C85 on #E5DFF9
+- #FFFFFF on #7967F8
+
+### dashboard
+- #45C7A5 on #F1F2FA
+- #7967F8 on #101322
+- #7967F8 on #474459
+- #7967F8 on #E5DFF9
+- #7967F8 on #F1F2FA
+- #FF7C85 on #474459
+- #FF7C85 on #E5DFF9
+- #FFFFFF on #7967F8
+
+### setup wizard
+- #45C7A5 on #F8F9FF
+
+### transactions
+- #45C7A5 on #F1F2FA
+- #7967F8 on #101322
+- #7967F8 on #474459
+- #7967F8 on #E5DFF9
+- #FF7C85 on #474459
+- #FF7C85 on #E5DFF9
+- #FFFFFF on #7967F8
+
+
+## Layout overflow signatures (deduplicated)
+
+### add transaction
+- [FLAG] A RenderFlex overflowed by # pixels on the right.
+
+### analytics
+- [FLAG] A RenderFlex overflowed by # pixels on the bottom.
+- [FLAG] A RenderFlex overflowed by # pixels on the right.
+
+### backup
+- [FLAG] A RenderFlex overflowed by # pixels on the right.
+
+### budgets
+- [FLAG] A RenderFlex overflowed by # pixels on the bottom.
+- [FLAG] A RenderFlex overflowed by # pixels on the right.
+
+### dashboard
+- Dashboard header child overflow: backup IconButton
+- Dashboard header child overflow: month selector Text
+- Dashboard header child overflow: next month IconButton
+- Dashboard header child overflow: profile PopupMenuButton
+- [FLAG] A RenderFlex overflowed by # pixels on the bottom.
+- [FLAG] A RenderFlex overflowed by # pixels on the right.
+
+### transactions
+- [FLAG] A RenderFlex overflowed by # pixels on the bottom.
+- [FLAG] A RenderFlex overflowed by # pixels on the right.
+
