@@ -257,7 +257,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final source = SharedPreferencesBudgetDataSource(prefs);
     final initial = await source.loadState();
-    final food = BudgetCategory.minorUnits(
+    const food = BudgetCategory.minorUnits(
       id: 'food',
       name: 'Food',
       iconCode: 1,
