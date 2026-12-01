@@ -142,4 +142,52 @@ void main() {
     expect((payload['settings'] as Map)['setupCompleted'], isTrue);
     expect(find.text('A clearer picture of your money.'), findsNothing);
   });
+  testWidgets('happy path commits categories and setup completion together',
+      (tester) async {
+    final prefs = await preferences();
+    await tester.pumpWidget(gate(prefs));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '20000');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finish setup'));
+    await tester.pumpAndSettle();
+
+    final payload = jsonDecode(prefs.getString(
+      SharedPreferencesBudgetDataSource.storageKey,
+    )!) as Map<String, dynamic>;
+    final settings = payload['settings'] as Map<String, dynamic>;
+    final categories = payload['categories'] as List;
+    expect(settings['setupCompleted'], isTrue);
+    expect(categories, hasLength(3));
+    expect(
+      categories.fold<int>(0, (sum, item) =>
+          sum + (item as Map<String, dynamic>)['monthlyLimit'] as int),
+      2000000,
+    );
+  });
+
+  testWidgets('backup action is available from the first welcome screen',
+      (tester) async {
+    final prefs = await preferences();
+    await tester.pumpWidget(gate(prefs));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('I already have a backup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Data Backup & Restore'), findsOneWidget);
+    expect(find.text('Restore Backup'), findsOneWidget);
+  });
+
 }
