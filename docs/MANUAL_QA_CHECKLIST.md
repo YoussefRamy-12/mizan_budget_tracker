@@ -56,7 +56,7 @@ Use only disposable test data.
 - [ ] Create a transaction and confirm it survives a normal reload.
 - [ ] Export a backup and store it outside the browser profile.
 - [ ] Clear site data/local storage for the test origin.
-- [ ] Reload Mizan. Confirm the previous local transactions are gone and first-launch seed data is shown (if that is the current first-run behavior).
+- [ ] Reload Mizan. Confirm the previous local transactions are gone and the Quick Setup welcome screen appears with no demo categories or transactions.
 - [ ] Restore the saved backup and confirm the dataset returns.
 - [ ] Confirm README/About copy clearly warns that clearing browser site data can erase the only local copy and recommends regular exports.
 
@@ -111,9 +111,9 @@ Use a disposable browser profile or test origin. Do not run this against persona
 3. If a previous test created `flutter.mizan_budget_state_v1_pre_v2_snapshot`, remove that snapshot key in this disposable profile so this run exercises first-migration snapshot creation.
 4. Reload the app. Confirm the records load and monetary values display as EGP 1,500.75 limit, EGP 125.50 expense, and EGP 10,000 income.
 5. Inspect local storage. Confirm the primary payload now has `"schemaVersion": 3`, and `monthlyLimit` / `amount` are integers in piastres (150075, 12550, and 1000000).
-6. Confirm `flutter.mizan_budget_state_v1_pre_v2_snapshot` exists and contains the exact original v1 JSON string (including the original decimal values).
+6. Confirm `flutter.mizan_budget_state_v1_pre_v2_snapshot` and `flutter.mizan_budget_state_v1_pre_v3_snapshot` exist and the pre-v2 snapshot contains the exact original v1 JSON string. The pre-v3 snapshot is taken before the v3 write.
 7. Reload again. Confirm no second migration occurs and the data remains unchanged.
-8. Confirm an invalid v1 payload or failed snapshot write does not overwrite the original primary payload.
+8. Confirm an invalid v1 payload or failed v2/v3 snapshot write does not overwrite the original primary payload.
 
 ## 7. EGP amount parsing and precision
 
