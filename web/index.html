@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
@@ -7,10 +7,77 @@
   <meta name="description" content="Mizan — a glassmorphic personal budget tracker.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171A2B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Mizan — Budget Tracker</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: #171A2B;
+    }
+    #app-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      color: #F5F6FF;
+      background: radial-gradient(circle at 50% 35%, #29264F 0, #171A2B 58%);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .loading-mark {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      border: 1px solid rgba(155, 139, 255, .55);
+      border-radius: 18px;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #7967F8, #45C7A5);
+      font-size: 30px;
+      font-weight: 800;
+      box-shadow: 0 12px 40px rgba(121, 103, 248, .28);
+    }
+    .loading-spinner {
+      width: 25px;
+      height: 25px;
+      border: 3px solid rgba(255, 255, 255, .18);
+      border-top-color: #9C8CFF;
+      border-radius: 50%;
+      animation: mizan-spin .8s linear infinite;
+    }
+    .loading-caption {
+      margin: 0;
+      color: #C9C9DD;
+      font-size: 13px;
+      letter-spacing: .02em;
+    }
+    @keyframes mizan-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .loading-spinner { animation-duration: 2s; }
+    }
+  </style>
 </head>
 <body>
+  <div id="app-loading" role="status" aria-live="polite">
+    <div class="loading-mark" aria-hidden="true">m</div>
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <p class="loading-caption">Getting your finances ready…</p>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      document.getElementById('app-loading')?.remove();
+    }, { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
