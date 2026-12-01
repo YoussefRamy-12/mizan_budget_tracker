@@ -144,7 +144,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   ? 'Transaction updated successfully'
                   : 'Transaction saved successfully',
             ),
-            backgroundColor: AppDesignTokens.darkAccentText,
+            backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -197,22 +197,22 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   padding: const EdgeInsets.all(10),
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: AppDesignTokens.warningFill.withValues(alpha: 0.15),
+                    color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: AppDesignTokens.warningFill.withValues(alpha: 0.4),
+                      color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline,
-                          color: AppDesignTokens.warningFill, size: 20),
+                      Icon(Icons.error_outline,
+                          color: Theme.of(context).colorScheme.error, size: 20),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(
-                            color: AppDesignTokens.warningFill,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
