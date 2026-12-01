@@ -194,14 +194,12 @@ class TransactionTile extends StatelessWidget {
               if (canEdit)
                 IconButton(
                   tooltip: 'Edit transaction',
-                  constraints: const BoxConstraints.tightFor(width: 48, height: 48),
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit_outlined, size: 19),
                 ),
               if (canDelete)
                 IconButton(
                   tooltip: 'Delete transaction',
-                  constraints: const BoxConstraints.tightFor(width: 48, height: 48),
                   onPressed: () => _showDeleteConfirmation(context, color),
                   icon: const Icon(Icons.delete_outline, size: 19),
                 ),
