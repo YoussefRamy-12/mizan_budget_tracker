@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $steps = @(
     @{ Name = 'flutter pub get'; File = 'flutter'; Args = @('pub', 'get') },
-    @{ Name = 'dart format --set-exit-code lib test'; File = 'dart'; Args = @('format', '--set-exit-code', 'lib', 'test') },
+    @{ Name = 'dart format --set-exit-if-changed --output=none lib test'; File = 'dart'; Args = @('format', '--set-exit-if-changed', '--output=none', 'lib', 'test') },
     @{ Name = 'flutter analyze'; File = 'flutter'; Args = @('analyze') },
     @{ Name = 'flutter test'; File = 'flutter'; Args = @('test') },
     @{ Name = 'flutter build web --release --base-href /'; File = 'flutter'; Args = @('build', 'web', '--release', '--base-href', '/') }
