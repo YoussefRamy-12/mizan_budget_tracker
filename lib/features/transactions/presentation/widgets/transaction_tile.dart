@@ -130,9 +130,7 @@ class TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = transaction.type == TxType.income
-        ? AppDesignTokens.darkAccentText
-        : (category?.color ?? AppDesignTokens.accentFill);
+    final color = Theme.of(context).colorScheme.primary;
 
     final showActions = canEdit || canDelete;
 
