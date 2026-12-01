@@ -345,7 +345,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       final decoded = jsonDecode(raw);
       if (decoded is Map) {
         final version = decoded['schemaVersion'] ?? 1;
-        if (version is int && version > currentSchemaVersion) {
+        if (version is num && version > currentSchemaVersion) {
           throw StorageFailure(
             'Stored schema $version is newer than supported schema $currentSchemaVersion. This app will not write to it.',
           );
