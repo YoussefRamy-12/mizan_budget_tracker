@@ -339,10 +339,6 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
-      ),
             const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.end,
@@ -372,6 +368,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                 ),
               ],
             ),
+            ],
           ),
         ),
       ),
