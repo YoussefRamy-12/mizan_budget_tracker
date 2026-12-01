@@ -146,6 +146,12 @@ abstract final class BackupParser {
       categories.add(BudgetCategory.fromJson(row));
     }
 
+    if (categories.isEmpty) {
+      throw const ValidationFailure(
+        'A backup must contain at least one budget category to complete setup.',
+      );
+    }
+
     final transactions = <MoneyTransaction>[];
     final transactionIds = <String>{};
     for (var i = 0; i < rawTransactions.length; i++) {
