@@ -62,7 +62,7 @@ class QuickSetupController {
         final existing =
             requestedId == null ? null : existingCategoriesById[requestedId];
         final id =
-            existing?.id ?? 'setup_$now_${bucketIndex}_$categoryIndex';
+            existing?.id ?? 'setup_${now}_${bucketIndex}_$categoryIndex';
         final amount = row['amountMinor'] as int;
         final name = (row['name'] as String).trim();
         categories.add(existing == null
