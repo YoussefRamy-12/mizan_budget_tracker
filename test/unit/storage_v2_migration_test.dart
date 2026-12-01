@@ -21,7 +21,7 @@ void main() {
       expect(MoneyUnits.fromDecimalString('-0.0049'), 0);
     });
   });
-  group('Schema v1 to v2 migration', () {
+  group('Schema v1 to v3 migration', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
     test(
         'migrates tricky legacy values, sums small amounts, and snapshots raw v1',
@@ -119,7 +119,7 @@ void main() {
       final migratedRaw =
           prefs.getString(SharedPreferencesBudgetDataSource.storageKey)!;
       final migrated = jsonDecode(migratedRaw) as Map<String, dynamic>;
-      expect(migrated['schemaVersion'], 2);
+      expect(migrated['schemaVersion'], 3);
       expect(
           (migrated['transactions'] as List)
               .firstWhere((t) => t['id'] == 't04')['amount'],
