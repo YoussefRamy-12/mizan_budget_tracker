@@ -92,7 +92,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Backup file download started'),
+            content: const Text('Backup file download started'),
             backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
@@ -119,7 +119,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Backup JSON copied to clipboard'),
+            content: const Text('Backup JSON copied to clipboard'),
             backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
@@ -249,7 +249,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Previous data restored successfully.'),
+          content: const Text('Previous data restored successfully.'),
           backgroundColor: Theme.of(context).colorScheme.primary,
           behavior: SnackBarBehavior.floating,
         ),
@@ -294,8 +294,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
         children: [
           Icon(Icons.backup_outlined,
               color: Theme.of(context).colorScheme.primary),
-          SizedBox(width: 10),
-          Text('Data Backup & Restore'),
+          const SizedBox(width: 10),
+          const Text('Data Backup & Restore'),
         ],
       ),
       content: SizedBox(
@@ -608,7 +608,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                                             .colorScheme
                                             .primary,
                                         size: 20),
-                                    SizedBox(width: 8),
+                                    const SizedBox(width: 8),
                                     Text(
                                       'Valid Backup Verified',
                                       style: TextStyle(
@@ -651,7 +651,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                                 Icon(Icons.warning_amber_rounded,
                                     color: Theme.of(context).colorScheme.error,
                                     size: 18),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Warning: Restoring will overwrite existing records with this backup.',
@@ -687,7 +687,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                                     ? null
                                     : _handleConfirmRestore,
                                 child: _isProcessing
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 18,
                                         height: 18,
                                         child: CircularProgressIndicator(
