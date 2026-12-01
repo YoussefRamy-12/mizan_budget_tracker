@@ -97,8 +97,32 @@ class TransactionsPage extends ConsumerWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text('Transaction "${t.title}" deleted'),
+                            duration: const Duration(seconds: 6),
                             backgroundColor: AppColors.coral,
                             behavior: SnackBarBehavior.floating,
+                            action: SnackBarAction(
+                              label: 'Undo',
+                              onPressed: () async {
+                                try {
+                                  await ref
+                                      .read(transactionListNotifierProvider
+                                          .notifier)
+                                      .restoreTransaction(t);
+                                } catch (error) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Could not restore transaction: $error',
+                                        ),
+                                        backgroundColor: AppColors.coral,
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                            ),
                           ),
                         );
                       }
