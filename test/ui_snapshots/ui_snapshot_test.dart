@@ -462,16 +462,36 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   }
   b.writeln('\nWIDGET OUTLINE (top 6 levels; framework internals omitted)');
   final rootElement = t.element(find.byKey(const ValueKey('snapshot-capture')));
+  const frameworkWrappers = <String>{
+    'MediaQuery', 'Theme', 'CupertinoTheme', 'InheritedCupertinoTheme',
+    'IconTheme', 'MaterialApp', 'WidgetsApp', 'Builder', 'Directionality',
+    'Localizations', 'DefaultTextStyle', 'Focus', 'Semantics', 'SafeArea',
+    'Scaffold', 'Material', 'InkWell', 'Padding', 'Container', 'Column',
+    'Row', 'Stack', 'Positioned', 'Align', 'Center', 'Expanded', 'Flexible',
+    'SizedBox', 'ConstrainedBox', 'DecoratedBox', 'ClipRRect', 'Card',
+    'ListView', 'SingleChildScrollView', 'Wrap', 'Text', 'Icon', 'Image',
+    'Divider', 'Spacer', 'LayoutBuilder', 'CustomPaint', 'GestureDetector',
+    'Listener', 'IgnorePointer', 'Opacity', 'AnimatedContainer',
+    'AnimatedPadding', 'AnimatedSwitcher', 'AnimatedSize', 'IntrinsicHeight',
+    'IntrinsicWidth', 'AspectRatio', 'FractionallySizedBox', 'OverflowBox',
+    'LimitedBox', 'Transform', 'Tooltip', 'Hero', 'Navigator', 'Overlay',
+    'OverlayEntry', 'SliverToBoxAdapter', 'SliverList', 'ScrollConfiguration',
+    'Scrollbar', 'PrimaryScrollController', 'InputDecorator', 'TextFormField',
+    'Form', 'Radio', 'Checkbox', 'Switch', 'Slider', 'DropdownButton',
+    'PopupMenuButton', 'NavigationBar', 'NavigationDestination',
+  };
   void outline(Element e, int d) {
     if (d > 5) return;
     final name = e.widget.runtimeType.toString();
-    final isFrameworkInternal =
-        name.startsWith('_') || name.contains('RenderObject');
+    final isFrameworkInternal = name.startsWith('_') ||
+        name.contains('RenderObject') ||
+        frameworkWrappers.contains(name);
     if (!isFrameworkInternal) {
       b.writeln('${'  ' * d}- $name');
     }
     e.visitChildren(
-        (child) => outline(child, d + (isFrameworkInternal ? 0 : 1)));
+      (child) => outline(child, d + (isFrameworkInternal ? 0 : 1)),
+    );
   }
 
   outline(rootElement, 0);
@@ -546,9 +566,6 @@ bool isInteractiveWidget(Widget widget) {
   if (widget is TextButton) return widget.onPressed != null;
   if (widget is IconButton) return widget.onPressed != null;
   if (widget is FloatingActionButton) return widget.onPressed != null;
-  if (widget is InkWell) {
-    return widget.onTap != null || widget.onLongPress != null;
-  }
   if (widget is TextField) return true;
   if (widget is Checkbox) return widget.onChanged != null;
   if (widget is Switch) return widget.onChanged != null;
