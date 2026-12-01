@@ -28,6 +28,15 @@ class HomeShell extends ConsumerWidget {
     final categoriesAsync = ref.watch(categoryListNotifierProvider);
     final transactionsAsync = ref.watch(transactionListNotifierProvider);
 
+    if (categoriesAsync.hasError || transactionsAsync.hasError) {
+      return _buildStartupError(
+        context,
+        ref,
+        categoriesFailed: categoriesAsync.hasError,
+        transactionsFailed: transactionsAsync.hasError,
+      );
+    }
+
     if (categoriesAsync.isLoading || transactionsAsync.isLoading) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
@@ -138,6 +147,116 @@ class HomeShell extends ConsumerWidget {
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _buildStartupError(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool categoriesFailed,
+    required bool transactionsFailed,
+  }) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: dark ? AppColors.darkGradient : AppColors.lightGradient,
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        color: AppColors.coral.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: const Icon(
+                        Icons.cloud_off_rounded,
+                        color: AppColors.coral,
+                        size: 38,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'We couldn’t load your data',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Mizan couldn’t read some of the information saved on this device. Your existing data has not been intentionally cleared.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        height: 1.5,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    if (categoriesFailed)
+                      const _StartupFailureItem(label: 'Categories could not be loaded'),
+                    if (transactionsFailed)
+                      const _StartupFailureItem(label: 'Transactions could not be loaded'),
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          ref.invalidate(categoryListNotifierProvider);
+                          ref.invalidate(transactionListNotifierProvider);
+                        },
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Retry'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.violet,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => BackupDialog.show(context),
+                        icon: const Icon(Icons.download_rounded),
+                        label: const Text('Try exporting a backup'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'If your saved data is still accessible, export a backup before trying again.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -398,6 +517,27 @@ class HomeShell extends ConsumerWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StartupFailureItem extends StatelessWidget {
+  const _StartupFailureItem({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.error_outline_rounded, color: AppColors.coral, size: 17),
+          const SizedBox(width: 8),
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
         ],
       ),
     );

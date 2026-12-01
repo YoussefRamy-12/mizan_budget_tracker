@@ -22,11 +22,14 @@ flutter run -d chrome
 ```
 
 ## Build for production
+
+See [Firebase Hosting deployment instructions](docs/DEPLOYMENT_FIREBASE.md) for project setup, the correct root base href, build/deploy commands, and cache behavior.
+
 ```bash
-flutter build web --release
+flutter build web --release --base-href /
 ```
 
-The output is created in `build/web/`. Deploy that directory to a static host such as GitHub Pages, Netlify, Cloudflare Pages, or Vercel.
+The output is created in `build/web/` and is published with `firebase deploy --only hosting`.
 
 ## Notes
 - This app stores data in the current browser profile on the current device. It does not sync across browsers/devices and clearing browser site data may erase transactions.
