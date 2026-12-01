@@ -76,4 +76,7 @@ abstract final class QuickSetupStrings {
   static const replacePreview =
       'Replace preview: unused old categories will be removed; categories referenced by saved transactions remain as legacy categories. Transactions are preserved.';
   static const backupExportStarted = 'Budget plan export started';
+  static const menuBudgetPlan = 'Budget plan';
+  static const exportBudgetPlan = 'Export budget plan';
+  static const exportFailed = 'Could not export plan:';
 }
