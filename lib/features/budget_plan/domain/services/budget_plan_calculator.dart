@@ -4,13 +4,15 @@ class BudgetPlanCalculator {
     if (totalMinor < 0 || weights.isEmpty || weights.any((w) => w <= 0)) {
       throw ArgumentError('A non-negative amount and positive weights are required.');
     }
-    final weightTotal = weights.fold<int>(0, (sum, value) => sum + value);
+    final weightTotal = BigInt.from(
+      weights.fold<int>(0, (sum, value) => sum + value),
+    );
     final floors = <int>[];
-    final remainders = <int>[];
+    final remainders = <BigInt>[];
     for (final weight in weights) {
-      final product = totalMinor * weight;
-      floors.add(product ~/ weightTotal);
-      remainders.add(product % weightTotal);
+      final product = BigInt.from(totalMinor) * BigInt.from(weight);
+      floors.add((product ~/ weightTotal).toInt());
+      remainders.add(product.remainder(weightTotal));
     }
     var remaining = totalMinor - floors.fold<int>(0, (a, b) => a + b);
     final order = List<int>.generate(weights.length, (index) => index)
