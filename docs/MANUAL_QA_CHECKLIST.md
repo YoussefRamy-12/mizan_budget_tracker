@@ -37,7 +37,7 @@ Use two tabs on the same deployed origin and in the same browser profile.
 - [ ] Change or remove records, then restore the exported file. Confirm the preview counts are correct and the restored categories and transactions exactly match the backup.
 - [ ] Confirm restore replaces the full dataset rather than merging with existing records.
 - [ ] **Undo restore:** perform a restore, then use the in-app Undo last restore action. Confirm the original pre-restore dataset returns and the snapshot is consumed.
-- [ ] Confirm a v1 backup can be validated and imported, and that it is converted to the v2 in-memory/storage representation.
+- [ ] Confirm a v1 backup can be validated and imported, and that it is converted to the v3 in-memory/storage representation.
 - [ ] Try malformed JSON, unsupported version, duplicate IDs, and an expense referencing a missing category. Confirm validation rejects each file without changing the current dataset.
 
 The restore flow stores a pre-restore snapshot before writing imported data. Test both automatic rollback after a simulated failed save and the in-app Undo last restore action.
@@ -108,7 +108,7 @@ Use a disposable browser profile or test origin. Do not run this against persona
 }
 ```
 
-3. If a previous test created `flutter.mizan_budget_state_v1_pre_v2_snapshot`, remove that snapshot key in this disposable profile so this run exercises first-migration snapshot creation.
+3. If a previous test created `flutter.mizan_budget_state_v1_pre_v2_snapshot`, remove that snapshot key and `flutter.mizan_budget_state_v1_pre_v3_snapshot` in this disposable profile so this run exercises both migration snapshots.
 4. Reload the app. Confirm the records load and monetary values display as EGP 1,500.75 limit, EGP 125.50 expense, and EGP 10,000 income.
 5. Inspect local storage. Confirm the primary payload now has `"schemaVersion": 3`, and `monthlyLimit` / `amount` are integers in piastres (150075, 12550, and 1000000).
 6. Confirm `flutter.mizan_budget_state_v1_pre_v2_snapshot` and `flutter.mizan_budget_state_v1_pre_v3_snapshot` exist and the pre-v2 snapshot contains the exact original v1 JSON string. The pre-v3 snapshot is taken before the v3 write.
