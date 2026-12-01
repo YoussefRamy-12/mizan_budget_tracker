@@ -73,7 +73,7 @@ void main() {
       home: Builder(
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(2),
+            textScaler: const TextScaler.linear(2),
           ),
           child: const Scaffold(
             body: Center(

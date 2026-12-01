@@ -18,7 +18,7 @@ void main() {
 
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
-      debugPrint('Flutter framework error: ' + details.exceptionAsString());
+      debugPrint('Flutter framework error: ${details.exceptionAsString()}');
     };
 
     PlatformDispatcher.instance.onError = (error, stackTrace) {
@@ -41,15 +41,11 @@ void main() {
     // Theme is a UI preference, separate from the financial state/schema.
     // Honor a pre-existing preference key if one exists. Existing data users
     // without one retain the former system appearance; fresh installs use dark.
-    final savedTheme = prefs.getString('mizan_theme_mode');
-    final hasExistingFinancialState =
-        prefs.getString(SharedPreferencesBudgetDataSource.storageKey) != null;
-    final initialThemeMode = switch (savedTheme) {
-      'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      'system' => ThemeMode.system,
-      _ => hasExistingFinancialState ? ThemeMode.system : ThemeMode.dark,
-    };
+    final initialThemeMode = resolveInitialThemeMode(
+      savedThemeMode: prefs.getString('mizan_theme_mode'),
+      hasExistingFinancialState:
+          prefs.getString(SharedPreferencesBudgetDataSource.storageKey) != null,
+    );
 
     var persistenceStatus = StoragePersistenceStatus.error;
     try {

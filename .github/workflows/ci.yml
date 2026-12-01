@@ -45,6 +45,7 @@ jobs:
           flutter build web --release --base-href /
           bytes=$(du -sb build/web | cut -f1)
           echo "bytes=$bytes" >> "$GITHUB_OUTPUT"
+          echo "MAIN_BASELINE_BUILD_BYTES=$bytes"
           echo "### Main baseline web build" >> "$GITHUB_STEP_SUMMARY"
           echo "- Commit: ${{ github.event.pull_request.base.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- build/web: $bytes bytes ($(numfmt --to=iec-i --suffix=B "$bytes"))" >> "$GITHUB_STEP_SUMMARY"
@@ -81,6 +82,8 @@ jobs:
           bytes=$(du -sb build/web | cut -f1)
           baseline="${{ steps.baseline_size.outputs.bytes }}"
           delta=$((bytes - baseline))
+          echo "PR_BUILD_BYTES=$bytes"
+          echo "BUILD_SIZE_DELTA_BYTES=$delta"
           echo "### Pull request web build" >> "$GITHUB_STEP_SUMMARY"
           echo "- build/web: $bytes bytes ($(numfmt --to=iec-i --suffix=B "$bytes"))" >> "$GITHUB_STEP_SUMMARY"
           echo "- Delta from base: $delta bytes" >> "$GITHUB_STEP_SUMMARY"

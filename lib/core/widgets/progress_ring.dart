@@ -27,7 +27,7 @@ class ProgressRing extends StatelessWidget {
 
     return Semantics(
       label: semanticLabel,
-      value: (target * 100).round().toString() + '%',
+      value: '${(target * 100).round()}%',
       child: ExcludeSemantics(
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(begin: reduceMotion ? target : 0, end: target),

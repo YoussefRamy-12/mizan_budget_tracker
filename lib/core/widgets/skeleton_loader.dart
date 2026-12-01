@@ -60,7 +60,7 @@ class SkeletonLoader extends StatelessWidget {
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: const [
                       SkeletonBlock(width: 130, height: 14),
                       SizedBox(height: 8),
                       SkeletonBlock(width: 88, height: 11),
