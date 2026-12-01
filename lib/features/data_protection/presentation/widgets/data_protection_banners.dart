@@ -130,7 +130,6 @@ class _ProtectionBanner extends StatelessWidget {
                       style: FilledButton.styleFrom(
                         backgroundColor: colors.primary,
                         foregroundColor: colors.onPrimary,
-                        minimumSize: const Size(48, 48),
                       ),
                       child: Text(actionLabel),
                     ),
@@ -146,7 +145,6 @@ class _ProtectionBanner extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Dismiss',
-            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             onPressed: onDismiss,
             icon: const Icon(Icons.close, size: 18),
           ),
