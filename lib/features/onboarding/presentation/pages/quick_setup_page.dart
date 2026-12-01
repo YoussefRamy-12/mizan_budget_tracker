@@ -201,7 +201,10 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         buckets: _buckets.map((bucket) => bucket.toJson()).toList(),
         replaceExisting: widget.replaceExisting,
       );
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+        if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+      }
     } catch (error) {
       if (mounted) setState(() {
         _saving = false;
