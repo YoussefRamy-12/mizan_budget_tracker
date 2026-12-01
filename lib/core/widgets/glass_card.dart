@@ -1,6 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../theme/app_design_tokens.dart';
 
+/// Backwards-compatible solid card surface for legacy screens.
+///
+/// The old implementation blurred every card with sigma 18. Glass is now
+/// isolated to AppGlassSurface and this widget intentionally stays opaque.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -17,34 +21,31 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: dark
-                ? Colors.white.withValues(alpha: .065)
-                : Colors.white.withValues(alpha: .66),
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(
-              color: dark
-                  ? Colors.white.withValues(alpha: .11)
-                  : Colors.white.withValues(alpha: .9),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: dark ? 0.08 : 0.035),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: child,
+    final background = dark
+        ? AppDesignTokens.darkSurface
+        : AppDesignTokens.lightSurface;
+    final outline = dark
+        ? AppDesignTokens.darkOutline
+        : AppDesignTokens.lightOutline;
+
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(
+          color: outline.withValues(alpha: .22),
+          width: 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? .12 : .035),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
+      child: child,
     );
   }
 }

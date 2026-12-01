@@ -8,6 +8,7 @@ import 'package:budget_glass/core/widgets/app_chip.dart';
 import 'package:budget_glass/core/widgets/app_glass_surface.dart';
 import 'package:budget_glass/core/widgets/count_up_text.dart';
 import 'package:budget_glass/core/widgets/empty_state.dart';
+import 'package:budget_glass/core/widgets/glass_card.dart';
 import 'package:budget_glass/core/widgets/progress_ring.dart';
 import 'package:budget_glass/core/widgets/skeleton_loader.dart';
 import 'package:budget_glass/core/theme/app_theme.dart';
@@ -34,6 +35,18 @@ void main() {
     expect(find.text('50%'), findsOneWidget);
     expect(find.bySemanticsLabel('Budget used'), findsOneWidget);
     expect(find.byType(BackdropFilter), findsOneWidget);
+  });
+
+  testWidgets('legacy glass card is solid and avoids backdrop blur',
+      (tester) async {
+    await tester.pumpWidget(app(
+      const GlassCard(
+        dark: false,
+        child: Text('Legacy card'),
+      ),
+    ));
+    expect(find.text('Legacy card'), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets('skeleton exposes a loading semantic', (tester) async {
