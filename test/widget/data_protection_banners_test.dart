@@ -106,7 +106,10 @@ void main() {
     await prefs.setBool(firstLaunchDismissedKey, true);
     await prefs.setString(
       lastSuccessfulBackupKey,
-      DateTime.now().subtract(const Duration(days: 14)).add(const Duration(minutes: 1)).toIso8601String(),
+      DateTime.now()
+          .subtract(const Duration(days: 14))
+          .add(const Duration(minutes: 1))
+          .toIso8601String(),
     );
     await tester.pumpWidget(createHarness(prefs, transactions: 1));
 
@@ -126,7 +129,8 @@ void main() {
     expect(find.text('It’s time to back up your data'), findsOneWidget);
   });
 
-  testWidgets('records the timestamp after a successful export', (tester) async {
+  testWidgets('records the timestamp after a successful export',
+      (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(firstLaunchDismissedKey, true);
     await tester.pumpWidget(createHarness(prefs, transactions: 1));

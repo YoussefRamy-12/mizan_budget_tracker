@@ -15,7 +15,8 @@ abstract final class BackupParser {
   static const int maximumFileSizeBytes = 10 * 1024 * 1024;
   static const int maximumRecordCount = 50000;
   // Category limits use the largest exactly representable integer in JS/web.
-  static const int maximumCategoryLimitMinorUnits = MoneyUnits.maximumSafeMinorUnits;
+  static const int maximumCategoryLimitMinorUnits =
+      MoneyUnits.maximumSafeMinorUnits;
 
   static BackupData parseAndValidate(
     String jsonString, {
@@ -62,9 +63,8 @@ abstract final class BackupParser {
         );
       }
       app = appValue;
-      exportedAt =
-          DateTime.tryParse(map['exportedAt'] as String? ?? '') ??
-              DateTime.now();
+      exportedAt = DateTime.tryParse(map['exportedAt'] as String? ?? '') ??
+          DateTime.now();
       if (map['data'] is! Map) {
         throw const ValidationFailure(
           'Backup "data" section must be a JSON object.',
@@ -132,10 +132,10 @@ abstract final class BackupParser {
       final limitMinorUnits = sourceVersion == 1
           ? _convertLegacyAmount(limit, 'Category "$id" monthlyLimit')
           : _requireInt(
-                limit,
-                'Category "$id" monthlyLimit',
-                enforceMaximum: enforceImportLimits,
-              );
+              limit,
+              'Category "$id" monthlyLimit',
+              enforceMaximum: enforceImportLimits,
+            );
       if (enforceImportLimits &&
           limitMinorUnits > maximumCategoryLimitMinorUnits) {
         throw ValidationFailure(
@@ -203,10 +203,10 @@ abstract final class BackupParser {
       final amountMinorUnits = sourceVersion == 1
           ? _convertLegacyAmount(amount, 'Transaction "$id" amount')
           : _requireInt(
-                amount,
-                'Transaction "$id" amount',
-                enforceMaximum: enforceImportLimits,
-              );
+              amount,
+              'Transaction "$id" amount',
+              enforceMaximum: enforceImportLimits,
+            );
       if (amountMinorUnits <= 0) {
         throw ValidationFailure(
           'Transaction "$id" amount must be greater than zero.',

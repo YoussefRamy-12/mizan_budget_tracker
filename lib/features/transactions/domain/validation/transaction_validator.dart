@@ -16,12 +16,15 @@ abstract final class TransactionValidator {
       return 'Amount is too large';
     }
   }
+
   static int? parseAmount(String? input) {
     if (validateAmount(input) != null) return null;
     return MoneyUnits.parseEgp(input!);
   }
+
   static String? validateCategory(String? categoryId, TxType type) {
-    if (type == TxType.expense && (categoryId == null || categoryId.trim().isEmpty)) {
+    if (type == TxType.expense &&
+        (categoryId == null || categoryId.trim().isEmpty)) {
       return 'Please select a category';
     }
     return null;

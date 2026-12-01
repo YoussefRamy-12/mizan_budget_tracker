@@ -25,8 +25,13 @@ class EditBudgetDialog extends ConsumerStatefulWidget {
 
 class _EditBudgetDialogState extends ConsumerState<EditBudgetDialog> {
   int? _parseLimit(String input) {
-    try { return MoneyUnits.parseEgp(input); } catch (_) { return null; }
+    try {
+      return MoneyUnits.parseEgp(input);
+    } catch (_) {
+      return null;
+    }
   }
+
   late final TextEditingController _ctrl;
 
   @override
@@ -65,12 +70,14 @@ class _EditBudgetDialogState extends ConsumerState<EditBudgetDialog> {
             final int? value = _parseLimit(_ctrl.text);
             if (value == null || value < 0) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Enter a valid non-negative budget.')),
+                const SnackBar(
+                    content: Text('Enter a valid non-negative budget.')),
               );
               return;
             }
             try {
-              await ref.read(categoryListNotifierProvider.notifier)
+              await ref
+                  .read(categoryListNotifierProvider.notifier)
                   .updateLimit(widget.category.id, value);
               if (context.mounted) Navigator.pop(context);
             } catch (error) {

@@ -9,7 +9,8 @@ Stream<int> listenForStorageChanges() {
   final controller = StreamController<int>();
   final listener = ((web.Event event) {
     final storageEvent = event as web.StorageEvent;
-    if (storageEvent.key == SharedPreferencesBudgetDataSource.browserStorageKey) {
+    if (storageEvent.key ==
+        SharedPreferencesBudgetDataSource.browserStorageKey) {
       controller.add(DateTime.now().microsecondsSinceEpoch);
     }
   }).toJS;

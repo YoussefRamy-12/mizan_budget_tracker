@@ -51,7 +51,8 @@ class CategoryListNotifier extends AsyncNotifier<List<BudgetCategory>> {
       (c) => c.id == categoryId,
       orElse: () => throw ArgumentError('Category $categoryId not found'),
     );
-    await updateCategory(existing.copyWith(monthlyLimitMinorUnits: newLimitMinorUnits));
+    await updateCategory(
+        existing.copyWith(monthlyLimitMinorUnits: newLimitMinorUnits));
   }
 }
 

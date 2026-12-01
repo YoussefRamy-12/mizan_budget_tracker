@@ -86,7 +86,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
     setState(() => _isProcessing = true);
     try {
       await ref.read(backupServiceProvider).downloadBackupFile();
-      await ref.read(dataProtectionControllerProvider.notifier)
+      await ref
+          .read(dataProtectionControllerProvider.notifier)
           .recordSuccessfulBackupExport();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -99,7 +100,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _showError(e, fallback: 'Could not download your backup. Please try again.'));
+        setState(() => _showError(e,
+            fallback: 'Could not download your backup. Please try again.'));
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -111,7 +113,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
     try {
       final json = await ref.read(backupServiceProvider).exportBackupJson();
       await Clipboard.setData(ClipboardData(text: json));
-      await ref.read(dataProtectionControllerProvider.notifier)
+      await ref
+          .read(dataProtectionControllerProvider.notifier)
           .recordSuccessfulBackupExport();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -124,7 +127,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _showError(e, fallback: 'Could not copy your backup. Please try again.'));
+        setState(() => _showError(e,
+            fallback: 'Could not copy your backup. Please try again.'));
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -155,7 +159,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
     } catch (e) {
       if (mounted) {
         setState(() {
-          _showError(e, fallback: 'Could not read or validate this backup file.');
+          _showError(e,
+              fallback: 'Could not read or validate this backup file.');
           _isProcessing = false;
         });
       }
@@ -174,7 +179,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
           ref.read(backupServiceProvider).validateBackupString(_pasteCtrl.text);
       setState(() => _previewData = parsed);
     } catch (e) {
-      setState(() => _showError(e, fallback: 'This backup could not be validated. Check the file and try again.'));
+      setState(() => _showError(e,
+          fallback:
+              'This backup could not be validated. Check the file and try again.'));
     }
   }
 
@@ -202,7 +209,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       if (mounted) {
         setState(() {
           _isProcessing = false;
-          _showError(e, fallback: 'Could not restore this backup. Your existing data has been protected where possible.');
+          _showError(e,
+              fallback:
+                  'Could not restore this backup. Your existing data has been protected where possible.');
         });
       }
     }
@@ -248,9 +257,10 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
     } catch (error) {
       if (mounted) {
         setState(() => _showError(
-          error,
-          fallback: 'Could not undo the last restore. The recovery snapshot has been kept.',
-        ));
+              error,
+              fallback:
+                  'Could not undo the last restore. The recovery snapshot has been kept.',
+            ));
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -266,10 +276,13 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
         ref.watch(transactionListNotifierProvider).valueOrNull ?? [];
     final protection = ref.watch(dataProtectionControllerProvider);
     final persistenceLabel = switch (protection.persistenceStatus) {
-      StoragePersistenceStatus.granted => 'Enabled — browser storage is protected from automatic eviction',
-      StoragePersistenceStatus.denied => 'Not granted — browser may automatically clear site data',
+      StoragePersistenceStatus.granted =>
+        'Enabled — browser storage is protected from automatic eviction',
+      StoragePersistenceStatus.denied =>
+        'Not granted — browser may automatically clear site data',
       StoragePersistenceStatus.unsupported => 'Not supported by this browser',
-      StoragePersistenceStatus.error => 'Could not determine browser storage protection',
+      StoragePersistenceStatus.error =>
+        'Could not determine browser storage protection',
     };
     final lastBackupLabel = protection.lastBackupAt == null
         ? 'No successful backup export recorded'
@@ -305,11 +318,15 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
               padding: const EdgeInsets.all(12),
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest
+                color: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest
                     .withValues(alpha: .45),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.outline
+                  color: Theme.of(context)
+                      .colorScheme
+                      .outline
                       .withValues(alpha: .15),
                 ),
               ),
@@ -319,10 +336,12 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                   Row(
                     children: [
                       Icon(
-                        protection.persistenceStatus == StoragePersistenceStatus.granted
+                        protection.persistenceStatus ==
+                                StoragePersistenceStatus.granted
                             ? Icons.shield_outlined
                             : Icons.warning_amber_outlined,
-                        color: protection.persistenceStatus == StoragePersistenceStatus.granted
+                        color: protection.persistenceStatus ==
+                                StoragePersistenceStatus.granted
                             ? AppColors.mint
                             : AppColors.coral,
                         size: 18,
@@ -330,7 +349,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                       const SizedBox(width: 8),
                       const Text(
                         'Browser storage protection',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 12),
                       ),
                     ],
                   ),
@@ -345,7 +365,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                   const SizedBox(height: 8),
                   Text(
                     lastBackupLabel,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                        fontSize: 11, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -397,7 +418,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               dense: true,
                               title: const Text(
                                 'Technical details',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                                style: TextStyle(
+                                    fontSize: 11, fontWeight: FontWeight.w600),
                               ),
                               children: [
                                 Align(

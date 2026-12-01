@@ -23,21 +23,26 @@ class BackupData {
   final List<MoneyTransaction> transactions;
 
   Map<String, dynamic> toJson() => {
-    'version': currentVersion,
-    'app': app,
-    'exportedAt': exportedAt.toIso8601String(),
-    'data': {
-      'categories': categories.map((c) => c.toJson()).toList(),
-      'transactions': transactions.map((t) => t.toJson()).toList(),
-    },
-  };
+        'version': currentVersion,
+        'app': app,
+        'exportedAt': exportedAt.toIso8601String(),
+        'data': {
+          'categories': categories.map((c) => c.toJson()).toList(),
+          'transactions': transactions.map((t) => t.toJson()).toList(),
+        },
+      };
 
   @override
-  bool operator ==(Object other) => identical(this, other) ||
-      other is BackupData && runtimeType == other.runtimeType &&
-      version == other.version && app == other.app &&
-      listEquals(categories, other.categories) && listEquals(transactions, other.transactions);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackupData &&
+          runtimeType == other.runtimeType &&
+          version == other.version &&
+          app == other.app &&
+          listEquals(categories, other.categories) &&
+          listEquals(transactions, other.transactions);
 
   @override
-  int get hashCode => Object.hash(version, app, Object.hashAll(categories), Object.hashAll(transactions));
+  int get hashCode => Object.hash(
+      version, app, Object.hashAll(categories), Object.hashAll(transactions));
 }

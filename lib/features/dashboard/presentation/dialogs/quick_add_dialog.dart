@@ -62,7 +62,9 @@ class _QuickAddDialogState extends ConsumerState<QuickAddDialog> {
             type: TxType.expense,
             categoryId: cat.id,
             amountMinorUnits: value,
-            title: _noteCtrl.text.trim().isEmpty ? cat.name : _noteCtrl.text.trim(),
+            title: _noteCtrl.text.trim().isEmpty
+                ? cat.name
+                : _noteCtrl.text.trim(),
             note: _noteCtrl.text.trim(),
           );
 
@@ -70,7 +72,8 @@ class _QuickAddDialogState extends ConsumerState<QuickAddDialog> {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Expense of ${CurrencyFormatters.formatMinorUnits(value)} added for ${cat.name}'),
+            content: Text(
+                'Expense of ${CurrencyFormatters.formatMinorUnits(value)} added for ${cat.name}'),
             backgroundColor: AppColors.mint,
             behavior: SnackBarBehavior.floating,
           ),

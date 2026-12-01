@@ -45,7 +45,8 @@ void main() {
       expect(data['transactions'][0]['id'], 'tx_coffee');
     });
 
-    test('parseAndValidate parses valid versioned backup and preserves IDs', () {
+    test('parseAndValidate parses valid versioned backup and preserves IDs',
+        () {
       final jsonStr = BackupParser.serializeBackup(
         categories: [testCategory],
         transactions: [testTx],
@@ -72,8 +73,26 @@ void main() {
 
     test('parseAndValidate supports legacy unversioned storage payload', () {
       final legacyPayload = jsonEncode({
-        'categories': [{'id': 'cat_groceries', 'name': 'Groceries', 'iconCode': 12345, 'colorValue': 4280000000, 'monthlyLimit': 2500.0}],
-        'transactions': [{'id': 'tx_coffee', 'title': 'Latte', 'categoryId': 'cat_groceries', 'amount': 75.5, 'type': 'expense', 'date': '2026-10-25T10:30:00.000', 'note': 'Morning coffee'}],
+        'categories': [
+          {
+            'id': 'cat_groceries',
+            'name': 'Groceries',
+            'iconCode': 12345,
+            'colorValue': 4280000000,
+            'monthlyLimit': 2500.0
+          }
+        ],
+        'transactions': [
+          {
+            'id': 'tx_coffee',
+            'title': 'Latte',
+            'categoryId': 'cat_groceries',
+            'amount': 75.5,
+            'type': 'expense',
+            'date': '2026-10-25T10:30:00.000',
+            'note': 'Morning coffee'
+          }
+        ],
       });
 
       final backup = BackupParser.parseAndValidate(legacyPayload);
@@ -303,7 +322,8 @@ void main() {
       expect(backup.transactions.single.type, TxType.income);
     });
 
-    test('rejects income transactions that do not use the reserved category', () {
+    test('rejects income transactions that do not use the reserved category',
+        () {
       final invalidIncome = MoneyTransaction(
         id: 'tx_salary',
         title: 'Salary',

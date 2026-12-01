@@ -8,8 +8,13 @@ import '../providers/category_providers.dart';
 
 class ManageCategoriesDialog extends ConsumerWidget {
   int? _parseLimit(String input) {
-    try { return MoneyUnits.parseEgp(input); } catch (_) { return null; }
+    try {
+      return MoneyUnits.parseEgp(input);
+    } catch (_) {
+      return null;
+    }
   }
+
   const ManageCategoriesDialog({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -108,7 +113,9 @@ class ManageCategoriesDialog extends ConsumerWidget {
               final int? limit = _parseLimit(limitCtrl.text);
               if (nameCtrl.text.trim().isEmpty || limit == null || limit < 0) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Enter a valid category name and non-negative budget.')),
+                  const SnackBar(
+                      content: Text(
+                          'Enter a valid category name and non-negative budget.')),
                 );
                 return;
               }
@@ -117,7 +124,8 @@ class ManageCategoriesDialog extends ConsumerWidget {
                 monthlyLimitMinorUnits: limit,
               );
               try {
-                await ref.read(categoryListNotifierProvider.notifier)
+                await ref
+                    .read(categoryListNotifierProvider.notifier)
                     .updateCategory(updated);
                 if (d.mounted) Navigator.pop(d);
               } catch (error) {
@@ -172,7 +180,8 @@ class ManageCategoriesDialog extends ConsumerWidget {
                 monthlyLimit: 0,
               );
               try {
-                await ref.read(categoryListNotifierProvider.notifier)
+                await ref
+                    .read(categoryListNotifierProvider.notifier)
                     .addCategory(newCategory);
                 if (d.mounted) Navigator.pop(d);
               } catch (error) {

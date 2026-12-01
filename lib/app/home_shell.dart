@@ -91,7 +91,8 @@ class HomeShell extends ConsumerWidget {
                     children: [
                       _buildTopBar(context, ref, dark, wide, currentTab),
                       DataProtectionBanners(
-                        transactionCount: transactionsAsync.valueOrNull?.length ?? 0,
+                        transactionCount:
+                            transactionsAsync.valueOrNull?.length ?? 0,
                         onOpenBackup: () => BackupDialog.show(context),
                       ),
                       Expanded(
@@ -215,9 +216,11 @@ class HomeShell extends ConsumerWidget {
                     ),
                     const SizedBox(height: 18),
                     if (categoriesFailed)
-                      const _StartupFailureItem(label: 'Categories could not be loaded'),
+                      const _StartupFailureItem(
+                          label: 'Categories could not be loaded'),
                     if (transactionsFailed)
-                      const _StartupFailureItem(label: 'Transactions could not be loaded'),
+                      const _StartupFailureItem(
+                          label: 'Transactions could not be loaded'),
                     const SizedBox(height: 22),
                     SizedBox(
                       width: double.infinity,
@@ -550,7 +553,8 @@ class _StartupFailureItem extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline_rounded, color: AppColors.coral, size: 17),
+          const Icon(Icons.error_outline_rounded,
+              color: AppColors.coral, size: 17),
           const SizedBox(width: 8),
           Flexible(child: Text(label, textAlign: TextAlign.center)),
         ],

@@ -54,9 +54,10 @@ class AboutScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       Text(
                         'All data stays on your device.',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                       ),
                       const SizedBox(height: 8),
                       const Text(

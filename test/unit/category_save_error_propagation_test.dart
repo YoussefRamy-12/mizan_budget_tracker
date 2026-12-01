@@ -23,7 +23,9 @@ void main() {
     );
 
     await expectLater(
-      container.read(categoryListNotifierProvider.notifier).addCategory(category),
+      container
+          .read(categoryListNotifierProvider.notifier)
+          .addCategory(category),
       throwsA(isA<StateError>()),
     );
     expect(container.read(categoryListNotifierProvider).hasValue, isTrue);
