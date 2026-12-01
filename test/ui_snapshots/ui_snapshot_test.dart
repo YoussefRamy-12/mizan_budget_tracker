@@ -657,292 +657,96 @@ String hex(Color c) =>
 void writeSummary() {
   final root = Directory('docs/ui_snapshots');
   final reports = root.existsSync()
-      ? root
-          .listSync()
-          .whereType<File>()
-          .where(
-              (f) => f.path.endsWith('.txt') && !f.path.endsWith('SUMMARY.md'))
-          .toList()
+      ? root.listSync().whereType<File>().where(
+            (file) => file.path.endsWith('.txt'),
+          ).toList()
       : <File>[];
-  final findings = <String>[];
+
+  final tapTargets = <String, Set<String>>{};
+  final contrastPairs = <String, Set<String>>{};
+  final layoutIssues = <String, Set<String>>{};
+
+  String screenName(String scenario) {
+    if (scenario.startsWith('setup_step_')) return 'setup wizard';
+    if (scenario == 'add_transaction_sheet') return 'add transaction';
+    if (scenario == 'profile_menu') return 'profile menu';
+    return scenario
+        .replaceAll('_empty', '')
+        .replaceAll('_populated', '');
+  }
+
   for (final file in reports) {
-    final lines = file.readAsLinesSync();
-    final scenario = file.uri.pathSegments.last;
-    for (final line in lines) {
-      if (line.contains('[FLAG')) findings.add('- $scenario — $line');
+    final name = file.uri.pathSegments.last;
+    final scenario = name.split('__').first;
+    final screen = screenName(scenario);
+    tapTargets.putIfAbsent(screen, () => <String>{});
+    contrastPairs.putIfAbsent(screen, () => <String>{});
+    layoutIssues.putIfAbsent(screen, () => <String>{});
+
+    for (final line in file.readAsLinesSync()) {
+      if (line.contains('[FLAG: interactive semantics target below 48×48]')) {
+        final parts = line.trim().replaceFirst(RegExp(r'^- '), '').split(' | ');
+        final label = parts.isNotEmpty ? parts[0] : 'unlabelled control';
+        final role = parts.length > 1 ? parts[1] : 'control';
+        tapTargets[screen]!.add('$label ($role)');
+      } else if (line.contains('[FLAG: below WCAG AA]')) {
+        final fg = RegExp(r'fg=(#[0-9A-Fa-f]+)').firstMatch(line)?.group(1);
+        final bg = RegExp(r'bg=(#[0-9A-Fa-f]+)').firstMatch(line)?.group(1);
+        if (fg != null && bg != null) {
+          contrastPairs[screen]!.add('$fg on $bg');
+        }
+      } else if (line.startsWith('[FLAG]')) {
+        final normalized = line
+            .replaceAll(RegExp(r'\d+(?:\.\d+)?'), '#')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim();
+        layoutIssues[screen]!.add(normalized);
+      }
     }
   }
+
+  final screens = <String>{
+    ...tapTargets.keys,
+    ...contrastPairs.keys,
+    ...layoutIssues.keys,
+  }.toList()..sort();
   final output = StringBuffer()
     ..writeln('# UI snapshot audit summary')
     ..writeln()
-    ..writeln('Generated from ${reports.length} scenario reports.')
+    ..writeln('Generated from ${reports.length} viewport reports.')
+    ..writeln('Findings are deduplicated across viewport/theme configurations.')
+    ..writeln('Tap-target scoring includes real actionable semantics nodes only; decorative icon glyphs are listed separately in each report.')
     ..writeln()
-    ..writeln('## Flagged problems')
-    ..writeln();
-  if (findings.isEmpty) {
+    ..writeln('## Unique findings by screen')
+    ..writeln()
+    ..writeln('| Screen | Small actionable controls | WCAG AA color pairs | Layout signatures |')
+    ..writeln('|---|---:|---:|---:|');
+
+  for (final screen in screens) {
     output.writeln(
-        'No flagged small targets, WCAG contrast failures, or captured layout exceptions were found in the generated reports.');
-  } else {
-    for (final finding in findings) {
-      output.writeln(finding);
-    }
-  }
-  File('docs/ui_snapshots/SUMMARY.md').writeAsStringSync(output.toString());
-}
-
-bool isInteractiveWidget(Widget widget) {
-  if (widget is ElevatedButton) return widget.onPressed != null;
-  if (widget is FilledButton) return widget.onPressed != null;
-  if (widget is OutlinedButton) return widget.onPressed != null;
-  if (widget is TextButton) return widget.onPressed != null;
-  if (widget is IconButton) return widget.onPressed != null;
-  if (widget is FloatingActionButton) return widget.onPressed != null;
-  if (widget is TextField) return true;
-  if (widget is Checkbox) return widget.onChanged != null;
-  if (widget is Switch) return widget.onChanged != null;
-  if (widget is Slider) return widget.onChanged != null;
-  if (widget is DropdownButton) return widget.onChanged != null;
-  if (widget is PopupMenuButton) return widget.enabled;
-  if (widget is NavigationBar) return true;
-  return false;
-}
-).hasMatch(widget.data ?? ''),
-      );
-      final widgets = <String, Finder>{
-        'brand title Text (mizan)': find.text('mizan'),
-        'previous month IconButton': previousMonth,
-        'month selector Text': monthLabel,
-        'next month IconButton': find.byTooltip('Next month'),
-        'backup IconButton': find.byTooltip('Backup & Restore'),
-        'profile PopupMenuButton': find.byTooltip('Appearance and information'),
-      };
-      for (final entry in widgets.entries) {
-        if (entry.value.evaluate().isEmpty) continue;
-        final rect = t.getRect(entry.value.first);
-        final left = math.max(0.0, rowRect.left - rect.left);
-        final right = math.max(0.0, rect.right - rowRect.right);
-        b.writeln(
-          '- ${entry.key}: rect=(${rect.left.toStringAsFixed(1)}, ${rect.top.toStringAsFixed(1)}, ${rect.width.toStringAsFixed(1)}×${rect.height.toStringAsFixed(1)}); outside header row left=${left.toStringAsFixed(1)} right=${right.toStringAsFixed(1)}${left > 0 || right > 0 ? ' [FLAG: child extends beyond header Row]' : ''}',
-        );
-      }
-    } else {
-      b.writeln('[Header Row not found from Previous month control]');
-    }
-  }
-
-  b.writeln('\nWIDGET OUTLINE (top 6 levels; framework internals omitted)');
-  final homeShell = find.byType(HomeShell);
-  final setupPage = find.byType(QuickSetupPage);
-  final dialog = find.byType(Dialog);
-  final rootElement = homeShell.evaluate().isNotEmpty
-      ? t.element(homeShell.first)
-      : setupPage.evaluate().isNotEmpty
-          ? t.element(setupPage.first)
-          : dialog.evaluate().isNotEmpty
-              ? t.element(dialog.first)
-              : t.element(find.byType(Scaffold).first);
-  const frameworkWrappers = <String>{
-    'MediaQuery',
-    'Theme',
-    'ScrollNotificationObserver',
-    'AnimatedPhysicalModel',
-    'PhysicalModel',
-    'Viewport',
-    'SliverPadding',
-    'SliverFillRemaining',
-    'CustomScrollView',
-    'Scrollable',
-    'ScrollView',
-    'RawGestureDetector',
-    'MouseRegion',
-    'RepaintBoundary',
-    'ClipRect',
-    'ClipPath',
-    'DefaultSelectionStyle',
-    'ProviderScope',
-    'UncontrolledProviderScope',
-    'HeroControllerScope',
-    'RootRestorationScope',
-    'InheritedProviderScope',
-    'FocusTraversalGroup',
-    'Actions',
-    'Shortcuts',
-    'RestorationScope',
-    'InheritedTheme',
-    'InheritedWidget',
-    'InheritedModel',
-    'AnimatedBuilder',
-    'StatefulBuilder',
-    'CupertinoTheme',
-    'InheritedCupertinoTheme',
-    'IconTheme',
-    'MaterialApp',
-    'WidgetsApp',
-    'Builder',
-    'Directionality',
-    'Localizations',
-    'DefaultTextStyle',
-    'Focus',
-    'Semantics',
-    'SafeArea',
-    'Scaffold',
-    'Material',
-    'InkWell',
-    'Padding',
-    'Container',
-    'Column',
-    'Row',
-    'Stack',
-    'Positioned',
-    'Align',
-    'Center',
-    'Expanded',
-    'Flexible',
-    'SizedBox',
-    'ConstrainedBox',
-    'DecoratedBox',
-    'ClipRRect',
-    'Card',
-    'ListView',
-    'SingleChildScrollView',
-    'Wrap',
-    'Text',
-    'Icon',
-    'Image',
-    'Divider',
-    'Spacer',
-    'LayoutBuilder',
-    'CustomPaint',
-    'GestureDetector',
-    'Listener',
-    'IgnorePointer',
-    'Opacity',
-    'AnimatedContainer',
-    'AnimatedPadding',
-    'AnimatedSwitcher',
-    'AnimatedSize',
-    'IntrinsicHeight',
-    'IntrinsicWidth',
-    'AspectRatio',
-    'FractionallySizedBox',
-    'OverflowBox',
-    'LimitedBox',
-    'Transform',
-    'Tooltip',
-    'Hero',
-    'Navigator',
-    'Overlay',
-    'OverlayEntry',
-    'SliverToBoxAdapter',
-    'SliverList',
-    'ScrollConfiguration',
-    'Scrollbar',
-    'PrimaryScrollController',
-    'InputDecorator',
-    'TextFormField',
-    'Form',
-    'Radio',
-    'Checkbox',
-    'Switch',
-    'Slider',
-    'DropdownButton',
-    'PopupMenuButton',
-    'NavigationBar',
-    'NavigationDestination',
-  };
-  void outline(Element e, int d) {
-    if (d > 5) return;
-    final name = e.widget.runtimeType.toString();
-    final isFrameworkInternal = name.startsWith('_') ||
-        name.startsWith('NotificationListener<') ||
-        name.contains('RenderObject') ||
-        frameworkWrappers.contains(name);
-    if (!isFrameworkInternal) {
-      b.writeln('${'  ' * d}- $name');
-    }
-    e.visitChildren(
-      (child) => outline(child, d + (isFrameworkInternal ? 0 : 1)),
+      '| $screen | ${tapTargets[screen]?.length ?? 0} | ${contrastPairs[screen]?.length ?? 0} | ${layoutIssues[screen]?.length ?? 0} |',
     );
   }
 
-  outline(rootElement, 0);
-  return b.toString();
-}
-
-void contrast(StringBuffer b, String label, Color fg, Color bg) {
-  final ratio = contrastRatio(fg, bg);
-  b.writeln(
-      '- $label: fg=${hex(fg)} bg=${hex(bg)} ratio=${ratio.toStringAsFixed(2)}:1${ratio < 4.5 ? ' [FLAG: below WCAG AA 4.5:1]' : ''}');
-}
-
-double contrastRatio(Color a, Color b) {
-  final x = luminance(a), y = luminance(b);
-  return (math.max(x, y) + .05) / (math.min(x, y) + .05);
-}
-
-double luminance(Color c) {
-  double f(int v) {
-    final x = v / 255;
-    return x <= .04045
-        ? x / 12.92
-        : math.pow((x + .055) / 1.055, 2.4).toDouble();
-  }
-
-  return .2126 * f(c.red) + .7152 * f(c.green) + .0722 * f(c.blue);
-}
-
-String hex(Color c) =>
-    '#${c.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
-
-void writeSummary() {
-  final root = Directory('docs/ui_snapshots');
-  final reports = root.existsSync()
-      ? root
-          .listSync()
-          .whereType<File>()
-          .where(
-              (f) => f.path.endsWith('.txt') && !f.path.endsWith('SUMMARY.md'))
-          .toList()
-      : <File>[];
-  final findings = <String>[];
-  for (final file in reports) {
-    final lines = file.readAsLinesSync();
-    final scenario = file.uri.pathSegments.last;
-    for (final line in lines) {
-      if (line.contains('[FLAG')) findings.add('- $scenario — $line');
+  void section(String title, Map<String, Set<String>> values) {
+    output.writeln();
+    output.writeln('## $title');
+    output.writeln();
+    for (final screen in screens) {
+      final items = values[screen] ?? const <String>{};
+      if (items.isEmpty) continue;
+      output.writeln('### $screen');
+      for (final item in items.toList()..sort()) {
+        output.writeln('- $item');
+      }
+      output.writeln();
     }
   }
-  final output = StringBuffer()
-    ..writeln('# UI snapshot audit summary')
-    ..writeln()
-    ..writeln('Generated from ${reports.length} scenario reports.')
-    ..writeln()
-    ..writeln('## Flagged problems')
-    ..writeln();
-  if (findings.isEmpty) {
-    output.writeln(
-        'No flagged small targets, WCAG contrast failures, or captured layout exceptions were found in the generated reports.');
-  } else {
-    for (final finding in findings) {
-      output.writeln(finding);
-    }
-  }
+
+  section('Small real controls (unique labels/roles)', tapTargets);
+  section('WCAG AA contrast failures (unique foreground/background pairs)', contrastPairs);
+  section('Layout overflow signatures (deduplicated)', layoutIssues);
+
   File('docs/ui_snapshots/SUMMARY.md').writeAsStringSync(output.toString());
 }
 
-bool isInteractiveWidget(Widget widget) {
-  if (widget is ElevatedButton) return widget.onPressed != null;
-  if (widget is FilledButton) return widget.onPressed != null;
-  if (widget is OutlinedButton) return widget.onPressed != null;
-  if (widget is TextButton) return widget.onPressed != null;
-  if (widget is IconButton) return widget.onPressed != null;
-  if (widget is FloatingActionButton) return widget.onPressed != null;
-  if (widget is TextField) return true;
-  if (widget is Checkbox) return widget.onChanged != null;
-  if (widget is Switch) return widget.onChanged != null;
-  if (widget is Slider) return widget.onChanged != null;
-  if (widget is DropdownButton) return widget.onChanged != null;
-  if (widget is PopupMenuButton) return widget.enabled;
-  if (widget is NavigationBar) return true;
-  return false;
-}
