@@ -63,10 +63,18 @@ class AmountKeypad extends StatefulWidget {
 
 class _AmountKeypadState extends State<AmountKeypad> {
   static const _keys = <String>[
-    '1', '2', '3',
-    '4', '5', '6',
-    '7', '8', '9',
-    '.', '0', 'backspace',
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '.',
+    '0',
+    'backspace',
   ];
 
   @override
@@ -133,8 +141,7 @@ class _AmountKeypadState extends State<AmountKeypad> {
       builder: (context, constraints) {
         final availableWidth =
             constraints.maxWidth.isFinite ? constraints.maxWidth : 420.0;
-        final keypadWidth =
-            availableWidth > 420 ? 420.0 : availableWidth;
+        final keypadWidth = availableWidth > 420 ? 420.0 : availableWidth;
 
         return Center(
           child: SizedBox(
@@ -166,8 +173,7 @@ class _AmountKeypadState extends State<AmountKeypad> {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: _keys.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     mainAxisSpacing: AppDesignTokens.space2,
                     crossAxisSpacing: AppDesignTokens.space2,
