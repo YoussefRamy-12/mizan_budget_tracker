@@ -74,6 +74,20 @@ class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
     if (result.hasError) throw result.error!;
     return true;
   }
+
+  Future<bool> restoreTransaction(MoneyTransaction transaction) async {
+    final repo = ref.read(transactionRepositoryProvider);
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(() async {
+      // Reuse the normal add path: the repository reloads the latest state
+      // before writing, so intervening writes from another tab are preserved.
+      await repo.addTransaction(transaction);
+      return repo.getTransactions();
+    });
+    state = result;
+    if (result.hasError) throw result.error!;
+    return true;
+  }
 }
 
 final transactionListNotifierProvider =
