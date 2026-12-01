@@ -292,7 +292,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       scrollable: true,
       title: Row(
         children: [
-          Icon(Icons.backup_outlined, color: Theme.of(context).colorScheme.primary),
+          Icon(Icons.backup_outlined,
+              color: Theme.of(context).colorScheme.primary),
           SizedBox(width: 10),
           Text('Data Backup & Restore'),
         ],
@@ -387,10 +388,16 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                 padding: const EdgeInsets.all(12),
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.15),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .errorContainer
+                      .withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .error
+                        .withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
@@ -464,8 +471,14 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           decoration: BoxDecoration(
                             color:
                                 Theme.of(context).brightness == Brightness.dark
-                                    ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.05)
-                                    : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.03),
+                                    ? Theme.of(context)
+                                        .colorScheme
+                                        .onPrimary
+                                        .withValues(alpha: 0.05)
+                                    : Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.03),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: Theme.of(context)
@@ -502,8 +515,10 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                                 icon: const Icon(Icons.download_rounded),
                                 label: const Text('Download .json file'),
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: Theme.of(context).colorScheme.primary,
-                                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                                  backgroundColor:
+                                      Theme.of(context).colorScheme.primary,
+                                  foregroundColor:
+                                      Theme.of(context).colorScheme.onPrimary,
                                 ),
                               ),
                             ),
@@ -571,10 +586,16 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.12),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer
+                                  .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.35),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.35),
                               ),
                             ),
                             child: Column(
@@ -583,13 +604,18 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                                 Row(
                                   children: [
                                     Icon(Icons.check_circle_outline,
-                                        color: Theme.of(context).colorScheme.primary, size: 20),
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                        size: 20),
                                     SizedBox(width: 8),
                                     Text(
                                       'Valid Backup Verified',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w800,
-                                        color: Theme.of(context).colorScheme.primary,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                       ),
                                     ),
                                   ],
@@ -614,20 +640,25 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.1),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .errorContainer
+                                  .withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
                               children: [
                                 Icon(Icons.warning_amber_rounded,
-                                    color: Theme.of(context).colorScheme.error, size: 18),
+                                    color: Theme.of(context).colorScheme.error,
+                                    size: 18),
                                 SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Warning: Restoring will overwrite existing records with this backup.',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: Theme.of(context).colorScheme.error,
+                                      color:
+                                          Theme.of(context).colorScheme.error,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -647,8 +678,10 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               const Spacer(),
                               FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: Theme.of(context).colorScheme.error,
-                                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                                  backgroundColor:
+                                      Theme.of(context).colorScheme.error,
+                                  foregroundColor:
+                                      Theme.of(context).colorScheme.onPrimary,
                                 ),
                                 onPressed: _isProcessing
                                     ? null
@@ -659,7 +692,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                                         height: 18,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Theme.of(context).colorScheme.onPrimary,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onPrimary,
                                         ),
                                       )
                                     : const Text('Confirm Restore'),
