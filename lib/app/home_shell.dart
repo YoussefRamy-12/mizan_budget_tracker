@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../core/constants/app_colors.dart';
+import '../core/theme/app_design_tokens.dart';
 import '../core/theme/app_design_tokens.dart';
 import '../core/widgets/glass_card.dart';
 import '../core/widgets/orb_background.dart';
@@ -72,7 +72,7 @@ class HomeShell extends ConsumerWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors:
-                      dark ? AppColors.darkGradient : AppColors.lightGradient,
+                      [dark ? AppDesignTokens.darkBackground : AppDesignTokens.lightBackground, dark ? AppDesignTokens.darkSurface : AppDesignTokens.lightSurface],
                 ),
               ),
             ),
@@ -80,12 +80,12 @@ class HomeShell extends ConsumerWidget {
           const Positioned(
             top: -80,
             right: -60,
-            child: GlowingOrb(color: AppColors.orbViolet, size: 220),
+            child: GlowingOrb(color: AppDesignTokens.accentFill, size: 220),
           ),
           const Positioned(
             bottom: 80,
             left: -100,
-            child: GlowingOrb(color: AppColors.mint, size: 230),
+            child: GlowingOrb(color: AppDesignTokens.darkAccentText, size: 230),
           ),
           SafeArea(
             child: Row(
@@ -130,7 +130,7 @@ class HomeShell extends ConsumerWidget {
         onPressed: () => AddTransactionDialog.show(context),
         icon: const Icon(Icons.add),
         label: const Text('Add transaction'),
-        backgroundColor: AppColors.violet,
+        backgroundColor: AppDesignTokens.accentFill,
         foregroundColor: AppDesignTokens.accentForeground,
       ) : null,
       bottomNavigationBar: wide
@@ -200,12 +200,12 @@ class HomeShell extends ConsumerWidget {
                       width: 76,
                       height: 76,
                       decoration: BoxDecoration(
-                        color: AppColors.coral.withValues(alpha: 0.14),
+                        color: AppDesignTokens.warningFill.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: const Icon(
                         Icons.cloud_off_rounded,
-                        color: AppColors.coral,
+                        color: AppDesignTokens.warningFill,
                         size: 38,
                       ),
                     ),
@@ -245,7 +245,7 @@ class HomeShell extends ConsumerWidget {
                         icon: const Icon(Icons.refresh_rounded),
                         label: const Text('Retry'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.violet,
+                          backgroundColor: AppDesignTokens.accentFill,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 15),
                         ),
@@ -498,7 +498,7 @@ class HomeShell extends ConsumerWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.violet, AppColors.violetLight],
+                    colors: [AppDesignTokens.accentFill, AppDesignTokens.accentFillLight],
                   ),
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -538,7 +538,7 @@ class HomeShell extends ConsumerWidget {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.violet.withValues(alpha: .16)
+                        ? AppDesignTokens.accentFill.withValues(alpha: .16)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -546,7 +546,7 @@ class HomeShell extends ConsumerWidget {
                     children: [
                       Icon(
                         icons[e.key],
-                        color: isSelected ? AppColors.violet : null,
+                        color: isSelected ? AppDesignTokens.accentFill : null,
                         size: 20,
                       ),
                       const SizedBox(width: 12),
@@ -555,7 +555,7 @@ class HomeShell extends ConsumerWidget {
                         style: TextStyle(
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? AppColors.violet : null,
+                          color: isSelected ? AppDesignTokens.accentFill : null,
                         ),
                       ),
                       if (isSelected) ...[
@@ -564,7 +564,7 @@ class HomeShell extends ConsumerWidget {
                           width: 5,
                           height: 5,
                           decoration: const BoxDecoration(
-                            color: AppColors.violet,
+                            color: AppDesignTokens.accentFill,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -593,7 +593,7 @@ class HomeShell extends ConsumerWidget {
               child: const Row(
                 children: [
                   Icon(Icons.backup_outlined,
-                      size: 18, color: AppColors.violet),
+                      size: 18, color: AppDesignTokens.accentFill),
                   SizedBox(width: 10),
                   Text('Backup & Restore',
                       style:
@@ -610,7 +610,7 @@ class HomeShell extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(Icons.tips_and_updates_outlined,
-                    color: AppColors.mint),
+                    color: AppDesignTokens.darkAccentText),
                 const SizedBox(height: 8),
                 const Text(
                   'Small steps add up.',
@@ -646,7 +646,7 @@ class _StartupFailureItem extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.error_outline_rounded,
-              color: AppColors.coral, size: 17),
+              color: AppDesignTokens.warningFill, size: 17),
           const SizedBox(width: 8),
           Flexible(child: Text(label, textAlign: TextAlign.center)),
         ],
