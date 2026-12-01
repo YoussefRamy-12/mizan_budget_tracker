@@ -4,7 +4,8 @@ import 'package:budget_glass/features/transactions/domain/entities/money_transac
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 
 void main() {
-  test('savings rate counts actual Savings and Investments contributions only', () {
+  test('savings rate counts actual Savings and Investments contributions only',
+      () {
     final transactions = [
       MoneyTransaction.minorUnits(
         id: 'salary',

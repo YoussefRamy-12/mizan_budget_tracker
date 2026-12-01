@@ -281,16 +281,17 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
             width: 420,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 420),
-              child: SingleChildScrollView(child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: (plan['buckets'] as List).map((item) {
-                final bucket = Map<String, dynamic>.from(item as Map);
-                return ListTile(
-                  title: Text(bucket['name'] as String),
-                  trailing: Text('${bucket['percent']}%'),
-                );
-              }).toList(),
-            )),
+              child: SingleChildScrollView(
+                  child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: (plan['buckets'] as List).map((item) {
+                  final bucket = Map<String, dynamic>.from(item as Map);
+                  return ListTile(
+                    title: Text(bucket['name'] as String),
+                    trailing: Text('${bucket['percent']}%'),
+                  );
+                }).toList(),
+              )),
             ),
           ),
           actions: [
@@ -593,8 +594,9 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                               child: TextFormField(
                                   initialValue: bucket.percentage.toString(),
                                   keyboardType: TextInputType.number,
-                                  decoration:
-                                      const InputDecoration(labelText: QuickSetupStrings.percentLabel),
+                                  decoration: const InputDecoration(
+                                      labelText:
+                                          QuickSetupStrings.percentLabel),
                                   onChanged: (value) => setState(() => bucket
                                       .percentage = int.tryParse(value) ?? 0))),
                           IconButton(
@@ -637,7 +639,9 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                                       30
                                   ? null
                                   : () => setState(() => bucket.categories.add(
-                                      _SetupCategory(name: QuickSetupStrings.newCategory))),
+                                      _SetupCategory(
+                                          name:
+                                              QuickSetupStrings.newCategory))),
                               icon: const Icon(Icons.add),
                               label:
                                   const Text(QuickSetupStrings.addCategory))),
@@ -670,12 +674,11 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         );
       case 5:
         final amounts = _bucketAmounts();
-        final totalAllocated = _buckets
-            .expand((bucket) => bucket.categories)
-            .fold<BigInt>(
-              BigInt.zero,
-              (sum, category) => sum + BigInt.from(category.amountMinor),
-            );
+        final totalAllocated =
+            _buckets.expand((bucket) => bucket.categories).fold<BigInt>(
+                  BigInt.zero,
+                  (sum, category) => sum + BigInt.from(category.amountMinor),
+                );
         final remaining = BigInt.from(_incomeMinor) - totalAllocated;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -683,7 +686,8 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
             const Text(QuickSetupStrings.reviewTitle,
                 style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text('${QuickSetupStrings.reviewIncome}: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
+            Text(
+                '${QuickSetupStrings.reviewIncome}: EGP ${(_incomeMinor / 100).toStringAsFixed(2)}'),
             const SizedBox(height: 12),
             ..._buckets.asMap().entries.map((entry) {
               final i = entry.key;
@@ -705,7 +709,8 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             decoration: InputDecoration(
-                                labelText: '${category.name} ${QuickSetupStrings.categoryLimit}'),
+                                labelText:
+                                    '${category.name} ${QuickSetupStrings.categoryLimit}'),
                             onChanged: (value) {
                               try {
                                 category.amountMinor =

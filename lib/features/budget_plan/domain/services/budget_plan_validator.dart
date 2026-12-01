@@ -13,7 +13,8 @@ class BudgetPlanValidator {
     final dynamic decoded = jsonDecode(source);
     if (decoded is! Map) throw const FormatException('Plan must be an object.');
     final map = Map<String, dynamic>.from(decoded);
-    if (map['planVersion'] is! int || map['planVersion'] != 1 ||
+    if (map['planVersion'] is! int ||
+        map['planVersion'] != 1 ||
         map['name'] is! String ||
         map['buckets'] is! List) {
       throw const FormatException('Unsupported or malformed plan format.');

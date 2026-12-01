@@ -31,8 +31,9 @@ final savingsRateProvider = Provider<double>((ref) {
             .addAll((item['categoryIds'] as List).whereType<String>());
       }
     }
-    final savedMinor = AnalyticsCalculator
-        .calculateSavingContributionsMinorUnits(transactions, savingCategoryIds);
+    final savedMinor =
+        AnalyticsCalculator.calculateSavingContributionsMinorUnits(
+            transactions, savingCategoryIds);
     return AnalyticsCalculator.calculateContributionSavingsRateMinorUnits(
       income,
       savedMinor,

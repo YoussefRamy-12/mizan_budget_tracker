@@ -109,5 +109,4 @@ abstract final class QuickSetupStrings {
       'Save a budget plan and monthly income before recalculating limits.';
   static String categoryAmountMismatch(String bucketName, String amount) =>
       '$bucketName: category amounts must total EGP $amount.';
-
 }

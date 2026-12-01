@@ -23,7 +23,9 @@ abstract final class BudgetPlanManagementDialog {
         final categoryRows = ids.map((id) {
           final category = categoriesById[id];
           return {
-            'name': category?.name ?? bucket['name'] ?? QuickSetupStrings.categoryFallback,
+            'name': category?.name ??
+                bucket['name'] ??
+                QuickSetupStrings.categoryFallback,
             'amountMinor': category?.monthlyLimitMinorUnits ?? 0,
           };
         }).toList();
@@ -73,7 +75,9 @@ abstract final class BudgetPlanManagementDialog {
     }
     final draft = {
       'step': 0,
-      'planName': plan is Map ? plan['name'] ?? QuickSetupStrings.customPlanName : QuickSetupStrings.template503020,
+      'planName': plan is Map
+          ? plan['name'] ?? QuickSetupStrings.customPlanName
+          : QuickSetupStrings.template503020,
       'income': ((stored.settings['monthlyIncomeMinor'] as int? ?? 0) / 100)
           .toStringAsFixed(2),
       'buckets': buckets,
@@ -149,16 +153,18 @@ abstract final class BudgetPlanManagementDialog {
                     constraints: const BoxConstraints(maxHeight: 360),
                     child: SingleChildScrollView(
                       child: Column(
-                        children: changes.map((change) => ListTile(
-                          title: Text(change.categoryName),
-                          subtitle: Text(
-                            '${QuickSetupStrings.oldLimit}: EGP ${(change.oldLimitMinor / 100).toStringAsFixed(2)}',
-                          ),
-                          trailing: Text(
-                            '${QuickSetupStrings.newLimit}: EGP ${(change.newLimitMinor / 100).toStringAsFixed(2)}',
-                            textAlign: TextAlign.end,
-                          ),
-                        )).toList(),
+                        children: changes
+                            .map((change) => ListTile(
+                                  title: Text(change.categoryName),
+                                  subtitle: Text(
+                                    '${QuickSetupStrings.oldLimit}: EGP ${(change.oldLimitMinor / 100).toStringAsFixed(2)}',
+                                  ),
+                                  trailing: Text(
+                                    '${QuickSetupStrings.newLimit}: EGP ${(change.newLimitMinor / 100).toStringAsFixed(2)}',
+                                    textAlign: TextAlign.end,
+                                  ),
+                                ))
+                            .toList(),
                       ),
                     ),
                   ),
@@ -189,7 +195,9 @@ abstract final class BudgetPlanManagementDialog {
       } catch (error) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('${QuickSetupStrings.noPlanToRecalculate} $error')),
+            SnackBar(
+                content:
+                    Text('${QuickSetupStrings.noPlanToRecalculate} $error')),
           );
         }
       }

@@ -118,7 +118,10 @@ void main() {
     final v2 = BackupParser.parseAndValidate(jsonEncode({
       'version': 2,
       'app': 'mizan',
-      'data': {'categories': [categoryV2], 'transactions': []},
+      'data': {
+        'categories': [categoryV2],
+        'transactions': []
+      },
     }));
     expect(v2.version, 2);
     expect(v2.categories.single.monthlyLimitMinorUnits, 1250);
@@ -144,5 +147,4 @@ void main() {
     expect(v1.categories.single.monthlyLimitMinorUnits, 1250);
     expect(v1.settings['setupCompleted'], isTrue);
   });
-
 }

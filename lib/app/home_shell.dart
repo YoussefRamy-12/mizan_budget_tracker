@@ -366,7 +366,9 @@ class HomeShell extends ConsumerWidget {
                 } catch (error) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${QuickSetupStrings.exportFailed} $error')),
+                      SnackBar(
+                          content:
+                              Text('${QuickSetupStrings.exportFailed} $error')),
                     );
                   }
                 }

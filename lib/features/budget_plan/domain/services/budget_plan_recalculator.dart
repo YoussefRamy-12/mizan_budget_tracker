@@ -27,7 +27,8 @@ class BudgetPlanRecalculator {
     final income = settings['monthlyIncomeMinor'] as int? ?? 0;
     final plan = settings['plan'];
     if (income <= 0 || plan is! Map || plan['buckets'] is! List) {
-      throw StateError('A saved plan and positive monthly income are required.');
+      throw StateError(
+          'A saved plan and positive monthly income are required.');
     }
 
     final categoriesById = {

@@ -251,5 +251,4 @@ void main() {
     expect((await source.loadState()).categories.single.monthlyLimitMinorUnits,
         100000);
   });
-
 }

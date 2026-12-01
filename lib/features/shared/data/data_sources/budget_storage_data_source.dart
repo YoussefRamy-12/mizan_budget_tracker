@@ -308,7 +308,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         value['setupStep'] is! String ||
         value['monthlyIncomeMinor'] is! int ||
         (value['monthlyIncomeMinor'] as int) < 0 ||
-        (value['monthlyIncomeMinor'] as int) > MoneyUnits.maximumSafeMinorUnits ||
+        (value['monthlyIncomeMinor'] as int) >
+            MoneyUnits.maximumSafeMinorUnits ||
         value['currency'] != 'EGP' ||
         (value['plan'] != null && value['plan'] is! Map) ||
         (value['draft'] != null && value['draft'] is! Map)) {
@@ -321,7 +322,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       if (plan['name'] is! String ||
           (plan['name'] as String).trim().isEmpty ||
           (plan['name'] as String).length > 40 ||
-          buckets is! List || buckets.isEmpty || buckets.length > 12) {
+          buckets is! List ||
+          buckets.isEmpty ||
+          buckets.length > 12) {
         throw const FormatException('Invalid budget plan in schema v3.');
       }
       final categoryIds = (map['categories'] as List)
@@ -355,13 +358,16 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         categoryCount += ids.length;
         referencedIds.addAll(ids.cast<String>());
       }
-      if (percentageTotal != 100 || categoryCount > 30 ||
-          referencedIds.length != (buckets as List).fold<int>(
-            0,
-            (sum, item) => sum +
-                ((item as Map)['categoryIds'] as List).length,
-          )) {
-        throw const FormatException('Budget plan percentages or category mappings are invalid.');
+      if (percentageTotal != 100 ||
+          categoryCount > 30 ||
+          referencedIds.length !=
+              (buckets as List).fold<int>(
+                0,
+                (sum, item) =>
+                    sum + ((item as Map)['categoryIds'] as List).length,
+              )) {
+        throw const FormatException(
+            'Budget plan percentages or category mappings are invalid.');
       }
     }
   }
