@@ -221,7 +221,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                       Icon(
                         protection.persistenceStatus == StoragePersistenceStatus.granted
                             ? Icons.shield_outlined
-                            : Icons.shield_warning_outlined,
+                            : Icons.warning_amber_outlined,
                         color: protection.persistenceStatus == StoragePersistenceStatus.granted
                             ? AppColors.mint
                             : AppColors.coral,
