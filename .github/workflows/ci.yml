@@ -50,6 +50,11 @@ jobs:
           echo "- Commit: ${{ github.event.pull_request.base.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- build/web: $bytes bytes ($(numfmt --to=iec-i --suffix=B "$bytes"))" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Report main baseline gzip transfer sizes
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: ./scripts/measure_web_size.ps1 -BuildDirectory baseline/build/web -SummaryTitle "Main baseline web transfer sizes"
+
       - name: Install pull request dependencies
         run: flutter pub get
 
