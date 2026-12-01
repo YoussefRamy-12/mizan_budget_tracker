@@ -465,7 +465,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             color:
                                 Theme.of(context).brightness == Brightness.dark
                                     ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.05)
-                                    : Colors.black.withValues(alpha: 0.03),
+                                    : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.03),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: Theme.of(context)
@@ -580,7 +580,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
                                     Icon(Icons.check_circle_outline,
                                         color: Theme.of(context).colorScheme.primary, size: 20),
