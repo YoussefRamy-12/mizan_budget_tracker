@@ -1,6 +1,6 @@
 # Mizan architecture and data contract
 
-This document describes the integrated implementation on `release/mvp-candidate`.
+This document describes the implementation based on `main`, including mandatory Quick Setup.
 
 ## Application structure
 
@@ -37,7 +37,7 @@ lib/
 - **Data** contains repository implementations and the SharedPreferences-backed storage data source.
 - `main.dart` initializes Flutter and SharedPreferences, requests persistent browser storage where supported, configures global error handling, and injects preferences through `ProviderScope`.\n- `about/` provides the app version and local-data privacy statement. `data_protection/` provides browser persistence status and backup reminders.
 
-## Persistence contract: storage schema v2
+## Persistence contract: storage schema v3
 
 The storage adapter is `SharedPreferencesBudgetDataSource` in `lib/features/shared/data/data_sources/budget_storage_data_source.dart`.
 
@@ -45,23 +45,24 @@ The storage adapter is `SharedPreferencesBudgetDataSource` in `lib/features/shar
 |---|---|
 | SharedPreferences key | `mizan_budget_state_v1` (kept for compatibility) |
 | Browser localStorage key | `flutter.mizan_budget_state_v1` |
-| Payload version | `schemaVersion: 2` |
-| Recovery snapshot key | `mizan_budget_state_v1_pre_v2_snapshot` |
-| Browser snapshot key | `flutter.mizan_budget_state_v1_pre_v2_snapshot` |
+| Payload version | `schemaVersion: 3` |
+| v1 recovery snapshot key | `mizan_budget_state_v1_pre_v2_snapshot` |
+| v1 browser snapshot key | `flutter.mizan_budget_state_v1_pre_v2_snapshot` |
+| v2 → v3 recovery snapshot key | `mizan_budget_state_v1_pre_v3_snapshot` |
 | Money unit | Integer piastres; 100 piastres = EGP 1 |
 
-The primary payload is a JSON object containing `schemaVersion`, `categories`, and `transactions`.
+The primary payload is a JSON object containing `schemaVersion`, `categories`, `transactions`, and `settings`. The SharedPreferences key remains unchanged for compatibility.
 
-- Each category stores `id`, `name`, `iconCode`, `colorValue`, and `monthlyLimit`. In schema v2, `monthlyLimit` is an integer count of piastres.
-- Each transaction stores `id`, `title`, `categoryId`, `amount`, `type`, `date`, and `note`. In schema v2, `amount` is an integer count of piastres.
+- Each category stores `id`, `name`, `iconCode`, `colorValue`, and `monthlyLimit`. In schema v3, `monthlyLimit` is an integer count of piastres.
+- Each transaction stores `id`, `title`, `categoryId`, `amount`, `type`, `date`, and `note`. In schema v3, `amount` is an integer count of piastres.
 - The data source validates IDs, non-empty required values, integer/non-negative category limits, positive integer transaction amounts, valid dates and types, unique IDs, and valid category references before saving/loading v2 data.
 - The reserved income category ID is `income`; expense transactions must reference an existing category.
 
-### v1 migration
+### v1 and v2 migration
 
-A payload with no `schemaVersion` is treated as schema v1. Its transaction amounts and category limits are EGP numeric values (legacy doubles), converted to integer piastres by the migration.
+A payload with no `schemaVersion` is treated as schema v1. Its transaction amounts and category limits are EGP numeric values (legacy doubles), converted to integer piastres. The resulting v2 data is upgraded to v3 in the same load sequence.
 
-Before replacing the primary payload, the adapter stores the exact original JSON string at `mizan_budget_state_v1_pre_v2_snapshot`, but only if that snapshot key is still empty. Validation happens before the snapshot and primary write. If snapshot persistence fails, migration stops rather than replacing the original value.
+Before replacing the primary payload, the adapter stores the exact original JSON string in the pre-v2 recovery snapshot for v1 migration and in `mizan_budget_state_v1_pre_v3_snapshot` before the v2 → v3 migration. Existing snapshots are not overwritten. If snapshot persistence fails, migration stops rather than replacing the original value. During v2 → v3 only, the existence of the stored payload marks setup complete; this decision is not repeated for schema v3.
 
 The snapshot is a one-time pre-migration recovery point, not a continuously updated backup. It does not contain later edits.
 
@@ -76,7 +77,8 @@ Do not run a v1 application against a schema v2 payload: v1 code can interpret i
 Backup files are JSON and are separate from the local storage payload:
 
 - **Backup v1**: accepted for import. It may use the versioned envelope `{ "version": 1, "app": "mizan", "exportedAt": "...", "data": { "categories": [...], "transactions": [...] } }`, or the legacy flat shape with top-level `categories` and `transactions`. Monetary values are EGP numeric values and are converted to piastres during import.
-- **Backup v2**: current export format. It uses the versioned envelope with `version: 2`, `app: "mizan"`, `exportedAt`, and a `data` object. Category `monthlyLimit` and transaction `amount` are integer piastres.
+- **Backup v2**: legacy import format. It uses the versioned envelope with `version: 2`; category `monthlyLimit` and transaction `amount` are integer piastres.
+- **Backup v3**: current export format. It uses the versioned envelope with `version: 3` and includes `settings` alongside categories and transactions.
 - Unsupported versions, malformed records, duplicate IDs, invalid category references, invalid amounts, and incompatible app identifiers are rejected before restore.
 
 Restore replaces the complete current categories and transactions dataset. It is not a merge operation. The app stores a pre-restore snapshot before applying an import, rolls back automatically if the write fails, and exposes an Undo last restore action while the snapshot remains available.
@@ -91,7 +93,7 @@ Therefore, when viewing a historical month, Mizan compares that month's historic
 
 ### Single tab
 
-A repository read-modify-write calls `loadState()`, and the storage data source calls `SharedPreferences.reload()` before reading the stored JSON. Writes serialize and validate the full schema v2 state to the same key.
+A repository read-modify-write calls `loadState()`, and the storage data source calls `SharedPreferences.reload()` before reading the stored JSON. Writes serialize and validate the full schema v3 state to the same key.
 
 ### Multiple tabs
 
@@ -121,3 +123,22 @@ For rollback, follow the schema migration and rollback procedure above; never po
 ## CI verification
 
 The release workflow resolves dependencies, formats Dart source, checks that formatting is stable, runs `flutter analyze`, executes `flutter test`, and builds the web release with `--base-href /`. The workflow commits formatter and lockfile updates to same-repository pull-request branches before running the remaining checks.
+
+
+## Mandatory Quick Setup and settings
+
+Schema v3 adds a separate `settings` object while retaining the `mizan_budget_state_v1` storage key. Settings include `setupCompleted`, `setupStep`, `monthlyIncomeMinor`, `currency` (EGP), the applied plan, and a resumable `draft`.
+
+- A browser with no stored payload starts with empty categories and transactions and `setupCompleted: false`. Demo seed data is not created.
+- Existing-user auto-completion runs only during the v2 → v3 migration and is based on the presence of the stored payload, not the number of categories or transactions.
+- After migration, only `settings.setupCompleted` controls the app gate. Unknown setup steps normalize to `welcome`.
+- Draft progress is saved between wizard steps. The final write persists categories, category limits, plan settings, and `setupCompleted: true` in one serialized state write.
+- The loader and writer refuse to mutate payloads whose schema version is greater than the version understood by this release.
+- The wizard uses integer piastres. Bucket and category allocations use largest remainder; manual category amounts must sum exactly to their bucket amount. Recalculating existing limits is an explicit preview-and-confirm action.
+- Plan JSON is a separate versioned format from full backup JSON. Plan files contain no income or transaction data; optional bucket `type` preserves `spending` / `saving` classification across export and import.
+
+### Bucket classification and analytics
+
+Each plan bucket has a `type`: `spending` or `saving`. Needs, Wants, and Giving are spending buckets; Savings and Investments are saving buckets. The savings-rate metric uses actual expense transactions assigned to categories in saving-classified buckets divided by recorded income. It does not use planned limits as evidence of actual savings. Existing installations without a classified plan retain the legacy net-cash-flow savings-rate calculation until a plan is configured.
+
+A successful backup restore writes settings with setup completed. Backup v1 and v2 remain importable; newly exported full backups use v3 and include settings.

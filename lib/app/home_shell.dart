@@ -11,6 +11,10 @@ import '../features/budgets/presentation/pages/budgets_page.dart';
 import '../features/categories/presentation/providers/category_providers.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/data_protection/presentation/widgets/data_protection_banners.dart';
+import '../features/onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
+import '../features/budget_plan/data/services/budget_plan_file_service.dart';
+import '../features/shared/presentation/providers/storage_providers.dart';
+import '../features/onboarding/presentation/quick_setup_strings.dart';
 import '../features/transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../features/transactions/presentation/pages/transactions_page.dart';
 import '../features/transactions/presentation/providers/transaction_providers.dart';
@@ -347,9 +351,31 @@ class HomeShell extends ConsumerWidget {
             tooltip: 'Appearance and information',
             icon: Icon(
                 dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
-            onSelected: (value) {
-              if (value == 'about') {
+            onSelected: (value) async {
+              if (value == 'export_plan') {
+                try {
+                  await BudgetPlanFileService(
+                    ref.read(budgetStorageDataSourceProvider),
+                  ).downloadCurrentPlan();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text(QuickSetupStrings.backupExportStarted)),
+                    );
+                  }
+                } catch (error) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                          content:
+                              Text('${QuickSetupStrings.exportFailed} $error')),
+                    );
+                  }
+                }
+              } else if (value == 'about') {
                 AboutScreen.show(context);
+              } else if (value == 'budget_plan') {
+                BudgetPlanManagementDialog.show(context, ref);
               } else {
                 final mode = switch (value) {
                   'light' => ThemeMode.light,
@@ -364,6 +390,22 @@ class HomeShell extends ConsumerWidget {
               PopupMenuItem(value: 'light', child: Text('Light theme')),
               PopupMenuItem(value: 'dark', child: Text('Dark theme')),
               PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'budget_plan',
+                child: Row(children: [
+                  Icon(Icons.account_balance_wallet_outlined, size: 18),
+                  SizedBox(width: 10),
+                  Text(QuickSetupStrings.menuBudgetPlan),
+                ]),
+              ),
+              PopupMenuItem(
+                value: 'export_plan',
+                child: Row(children: [
+                  Icon(Icons.file_download_outlined, size: 18),
+                  SizedBox(width: 10),
+                  Text(QuickSetupStrings.exportBudgetPlan),
+                ]),
+              ),
               PopupMenuItem(
                 value: 'about',
                 child: Row(children: [

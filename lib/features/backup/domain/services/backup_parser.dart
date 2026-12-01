@@ -50,9 +50,10 @@ abstract final class BackupParser {
 
     if (map.containsKey('version') && map.containsKey('data')) {
       final version = map['version'];
-      if (version is! int || (version != 1 && version != currentVersion)) {
+      if (version is! int ||
+          (version != 1 && version != 2 && version != currentVersion)) {
         throw ValidationFailure(
-          'Unsupported backup version: $version. Supported versions are 1 and $currentVersion.',
+          'Unsupported backup version: $version. Supported versions are 1, 2 and $currentVersion.',
         );
       }
       sourceVersion = version;
@@ -146,6 +147,12 @@ abstract final class BackupParser {
       categories.add(BudgetCategory.fromJson(row));
     }
 
+    if (categories.isEmpty && enforceImportLimits) {
+      throw const ValidationFailure(
+        'A backup must contain at least one budget category to complete setup.',
+      );
+    }
+
     final transactions = <MoneyTransaction>[];
     final transactionIds = <String>{};
     for (var i = 0; i < rawTransactions.length; i++) {
@@ -222,12 +229,44 @@ abstract final class BackupParser {
       transactions.add(MoneyTransaction.fromJson(row));
     }
 
+    if (sourceVersion == 3 && data['settings'] is! Map) {
+      throw const ValidationFailure(
+          'Backup v3 must contain a settings object.');
+    }
+    final importedSettings = data['settings'] is Map
+        ? Map<String, dynamic>.from(data['settings'] as Map)
+        : <String, dynamic>{
+            'setupCompleted': true,
+            'setupStep': 'finish',
+            'monthlyIncomeMinor': 0,
+            'currency': 'EGP',
+            'plan': null,
+            'draft': null,
+          };
+    if (importedSettings['setupCompleted'] is! bool ||
+        importedSettings['monthlyIncomeMinor'] is! int ||
+        (importedSettings['monthlyIncomeMinor'] as int) < 0 ||
+        (importedSettings['setupStep'] is! String) ||
+        importedSettings['currency'] != 'EGP' ||
+        (importedSettings['plan'] != null &&
+            importedSettings['plan'] is! Map) ||
+        (importedSettings['draft'] != null &&
+            importedSettings['draft'] is! Map)) {
+      throw const ValidationFailure('Backup contains invalid setup settings.');
+    }
+    // Restoring a valid backup completes first-launch setup. Legacy backup
+    // formats have no settings and are treated as existing local datasets.
+    importedSettings['setupCompleted'] = true;
+    importedSettings['setupStep'] = 'finish';
+    importedSettings['currency'] = 'EGP';
+    importedSettings['draft'] = null;
     return BackupData(
       version: sourceVersion,
       app: app,
       exportedAt: exportedAt,
       categories: categories,
       transactions: transactions,
+      settings: importedSettings,
     );
   }
 
@@ -248,7 +287,7 @@ abstract final class BackupParser {
   }) {
     if (value is! int) {
       throw ValidationFailure(
-        '$field must be integer piastres in backup v2.',
+        '$field must be integer piastres in backup v2 or v3.',
       );
     }
     if (enforceMaximum &&
@@ -261,6 +300,14 @@ abstract final class BackupParser {
   static String serializeBackup({
     required List<BudgetCategory> categories,
     required List<MoneyTransaction> transactions,
+    Map<String, dynamic> settings = const {
+      'setupCompleted': true,
+      'setupStep': 'finish',
+      'monthlyIncomeMinor': 0,
+      'currency': 'EGP',
+      'plan': null,
+      'draft': null,
+    },
   }) {
     final backup = BackupData(
       version: currentVersion,
@@ -268,6 +315,7 @@ abstract final class BackupParser {
       exportedAt: DateTime.now(),
       categories: categories,
       transactions: transactions,
+      settings: settings,
     );
     return const JsonEncoder.withIndent('  ').convert(backup.toJson());
   }

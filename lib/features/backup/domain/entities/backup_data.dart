@@ -4,7 +4,7 @@ import '../../../transactions/domain/entities/money_transaction.dart';
 
 @immutable
 class BackupData {
-  static const int currentVersion = 2;
+  static const int currentVersion = 3;
 
   const BackupData({
     required this.version,
@@ -12,6 +12,7 @@ class BackupData {
     required this.exportedAt,
     required this.categories,
     required this.transactions,
+    this.settings = const {},
   });
 
   /// Source format version. Imported v1 backups retain version 1 in memory;
@@ -21,6 +22,7 @@ class BackupData {
   final DateTime exportedAt;
   final List<BudgetCategory> categories;
   final List<MoneyTransaction> transactions;
+  final Map<String, dynamic> settings;
 
   Map<String, dynamic> toJson() => {
         'version': currentVersion,
@@ -29,6 +31,7 @@ class BackupData {
         'data': {
           'categories': categories.map((c) => c.toJson()).toList(),
           'transactions': transactions.map((t) => t.toJson()).toList(),
+          'settings': settings,
         },
       };
 
@@ -40,9 +43,10 @@ class BackupData {
           version == other.version &&
           app == other.app &&
           listEquals(categories, other.categories) &&
-          listEquals(transactions, other.transactions);
+          listEquals(transactions, other.transactions) &&
+          mapEquals(settings, other.settings);
 
   @override
-  int get hashCode => Object.hash(
-      version, app, Object.hashAll(categories), Object.hashAll(transactions));
+  int get hashCode => Object.hash(version, app, Object.hashAll(categories),
+      Object.hashAll(transactions), settings);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../budgets/domain/calculations/budget_calculator.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../../onboarding/presentation/providers/quick_setup_providers.dart';
 import '../../domain/calculations/analytics_calculator.dart';
 
 final rankedCategoryExpensesProvider =
@@ -15,8 +16,34 @@ final rankedCategoryExpensesProvider =
 
 final savingsRateProvider = Provider<double>((ref) {
   final transactions = ref.watch(monthTransactionsProvider);
+  final income = BudgetCalculator.calculateTotalIncomeMinorUnits(transactions);
+  if (income <= 0) return 0;
+
+  final stored = ref.watch(quickSetupStateProvider).valueOrNull;
+  final plan = stored?.settings['plan'];
+  if (plan is Map && plan['buckets'] is List) {
+    final savingCategoryIds = <String>{};
+    for (final item in plan['buckets'] as List) {
+      if (item is Map &&
+          item['type'] == 'saving' &&
+          item['categoryIds'] is List) {
+        savingCategoryIds
+            .addAll((item['categoryIds'] as List).whereType<String>());
+      }
+    }
+    final savedMinor =
+        AnalyticsCalculator.calculateSavingContributionsMinorUnits(
+            transactions, savingCategoryIds);
+    return AnalyticsCalculator.calculateContributionSavingsRateMinorUnits(
+      income,
+      savedMinor,
+    );
+  }
+
+  // Existing installations without a plan retain the legacy net-cash-flow
+  // calculation until they create a classified budget plan.
   return AnalyticsCalculator.calculateSavingsRateMinorUnits(
-    BudgetCalculator.calculateTotalIncomeMinorUnits(transactions),
+    income,
     BudgetCalculator.calculateTotalExpensesMinorUnits(transactions),
   );
 });

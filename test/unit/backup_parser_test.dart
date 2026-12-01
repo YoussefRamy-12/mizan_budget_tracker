@@ -33,7 +33,7 @@ void main() {
       );
 
       final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
-      expect(decoded['version'], 2);
+      expect(decoded['version'], 3);
       expect(decoded['app'], 'mizan');
       expect(decoded.containsKey('exportedAt'), isTrue);
       expect(decoded.containsKey('data'), isTrue);
@@ -53,7 +53,7 @@ void main() {
       );
 
       final backup = BackupParser.parseAndValidate(jsonStr);
-      expect(backup.version, 2);
+      expect(backup.version, 3);
       expect(backup.app, 'mizan');
       expect(backup.categories.length, 1);
       expect(backup.transactions.length, 1);
@@ -184,7 +184,15 @@ void main() {
         'version': 1,
         'app': 'mizan',
         'data': {
-          'categories': [],
+          'categories': [
+            {
+              'id': 'food',
+              'name': 'Food',
+              'iconCode': 1,
+              'colorValue': 1,
+              'monthlyLimit': 10000,
+            }
+          ],
           'transactions': [
             {
               'id': 'tx_bad',
@@ -211,7 +219,15 @@ void main() {
         'version': 1,
         'app': 'mizan',
         'data': {
-          'categories': [],
+          'categories': [
+            {
+              'id': 'food',
+              'name': 'Food',
+              'iconCode': 1,
+              'colorValue': 1,
+              'monthlyLimit': 10000,
+            }
+          ],
           'transactions': [
             {
               'id': 'tx_bad',

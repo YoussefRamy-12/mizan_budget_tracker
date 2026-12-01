@@ -56,7 +56,7 @@ class AnalysisPage extends ConsumerWidget {
                 title: 'Savings rate',
                 value: '${savingsRate.round()}%',
                 color: savingsRate >= 20 ? AppColors.mint : AppColors.coral,
-                subtitle: 'Income minus expenses',
+                subtitle: 'Recorded saving contributions ÷ income',
               ),
               _buildAnalysisMetric(
                 context,
@@ -218,8 +218,8 @@ class AnalysisPage extends ConsumerWidget {
                 description: income <= 0
                     ? 'Add income to calculate your savings rate.'
                     : savingsRate >= 20
-                        ? 'You are keeping ${savingsRate.round()}% of recorded income after expenses.'
-                        : 'Your current savings rate is ${savingsRate.round()}%. Review your largest categories to find room to save.',
+                        ? 'You directed ${savingsRate.round()}% of recorded income to savings and investments.'
+                        : 'Your current savings rate is ${savingsRate.round()}%. Review your saving contributions and largest spending categories.',
                 color: AppColors.violet,
               ),
               if (ranked.isNotEmpty)

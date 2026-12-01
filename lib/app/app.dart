@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
-import 'home_shell.dart';
+import '../features/onboarding/presentation/pages/quick_setup_gate.dart';
 import 'theme_provider.dart';
 
 class BudgetGlassApp extends ConsumerWidget {
@@ -17,7 +17,7 @@ class BudgetGlassApp extends ConsumerWidget {
       themeMode: mode,
       theme: AppTheme.buildTheme(Brightness.light),
       darkTheme: AppTheme.buildTheme(Brightness.dark),
-      home: const HomeShell(),
+      home: const QuickSetupGate(),
     );
   }
 }

@@ -37,6 +37,7 @@ class BackupService {
       exportedAt: DateTime.now(),
       categories: state.categories,
       transactions: state.transactions,
+      settings: state.settings,
     );
   }
 
@@ -45,6 +46,7 @@ class BackupService {
     return BackupParser.serializeBackup(
       categories: state.categories,
       transactions: state.transactions,
+      settings: state.settings,
     );
   }
 
@@ -70,6 +72,7 @@ class BackupService {
     final snapshotJson = BackupParser.serializeBackup(
       categories: previousState.categories,
       transactions: previousState.transactions,
+      settings: previousState.settings,
     );
 
     try {
@@ -91,9 +94,17 @@ class BackupService {
       );
     }
 
+    final restoredSettings = <String, dynamic>{
+      ...backup.settings,
+      'setupCompleted': true,
+      'setupStep': 'finish',
+      'currency': 'EGP',
+      'draft': null,
+    };
     final newState = BudgetStoredState(
       categories: backup.categories,
       transactions: backup.transactions,
+      settings: restoredSettings,
     );
 
     try {
@@ -135,6 +146,7 @@ class BackupService {
     final previousState = BudgetStoredState(
       categories: snapshot.categories,
       transactions: snapshot.transactions,
+      settings: snapshot.settings,
     );
 
     // Keep the snapshot until the restored state is fully persisted.
