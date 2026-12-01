@@ -734,6 +734,12 @@ void writeSummary() {
         final widget =
             line.trim().replaceFirst(RegExp(r'^- '), '').split(':').first;
         layoutIssues[screen]!.add('Dashboard header child overflow: $widget');
+      } else if (line.trim().startsWith('Context:')) {
+        final context = line
+            .trim()
+            .replaceAll(RegExp(r'\d+(?:\.\d+)?'), '#')
+            .replaceAll(RegExp(r'\s+'), ' ');
+        layoutIssues[screen]!.add(context);
       } else if (line.startsWith('[FLAG]')) {
         final normalized = line
             .replaceAll(RegExp(r'\d+(?:\.\d+)?'), '#')
