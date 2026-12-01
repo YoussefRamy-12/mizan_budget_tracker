@@ -289,6 +289,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
         : 'Last backup: ${DateFormat('d MMM yyyy, HH:mm').format(protection.lastBackupAt!)}';
 
     return AlertDialog(
+      scrollable: true,
       title: const Row(
         children: [
           Icon(Icons.backup_outlined, color: AppColors.violet),
