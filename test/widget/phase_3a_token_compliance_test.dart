@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('redesigned screens use design tokens instead of the legacy palette', () {
+  test('redesigned screens use design tokens instead of the legacy palette',
+      () {
     const redesignedScreens = [
       'lib/app/home_shell.dart',
       'lib/features/data_protection/presentation/widgets/data_protection_banners.dart',
@@ -26,7 +27,8 @@ void main() {
 
     for (final path in redesignedScreens) {
       final source = File(path).readAsStringSync();
-      expect(source, isNot(contains('Colors.')), reason: '$path must not use raw Material palette colors.');
+      expect(source, isNot(contains('Colors.')),
+          reason: '$path must not use raw Material palette colors.');
       expect(RegExp(r'\bColor\s*\(').hasMatch(source), isFalse,
           reason: '$path must not embed raw color literals.');
       expect(

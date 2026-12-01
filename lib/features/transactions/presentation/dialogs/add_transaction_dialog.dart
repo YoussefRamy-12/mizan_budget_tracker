@@ -187,7 +187,8 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
           maxHeight: MediaQuery.sizeOf(context).height * .85,
         ),
         child: SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          padding:
+              EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,10 +198,16 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   padding: const EdgeInsets.all(10),
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.15),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .errorContainer
+                        .withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.error.withValues(alpha: 0.4),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .error
+                          .withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
@@ -339,35 +346,35 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   ),
                 ],
               ),
-            const SizedBox(height: 12),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                TextButton(
-                  onPressed: _isSaving ? null : () => Navigator.pop(context),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: _isSaving ? null : _submit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppDesignTokens.accentFill,
-                    foregroundColor: AppDesignTokens.accentForeground,
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: _isSaving ? null : () => Navigator.pop(context),
+                    child: const Text('Cancel'),
                   ),
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppDesignTokens.accentForeground,
-                          ),
-                        )
-                      : Text(_isEdit ? 'Save changes' : 'Save transaction'),
-                ),
-              ],
-            ),
+                  FilledButton(
+                    onPressed: _isSaving ? null : _submit,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppDesignTokens.accentFill,
+                      foregroundColor: AppDesignTokens.accentForeground,
+                    ),
+                    child: _isSaving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppDesignTokens.accentForeground,
+                            ),
+                          )
+                        : Text(_isEdit ? 'Save changes' : 'Save transaction'),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

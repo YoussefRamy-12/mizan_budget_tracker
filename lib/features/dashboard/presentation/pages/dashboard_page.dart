@@ -215,10 +215,15 @@ class DashboardPage extends ConsumerWidget {
                               children: [
                                 CircleAvatar(
                                   radius: 17,
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.primary.withValues(alpha: .17),
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withValues(alpha: .17),
                                   child: Icon(cat.icon,
-                                      size: 17, color: Theme.of(context).colorScheme.primary),
+                                      size: 17,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -242,8 +247,12 @@ class DashboardPage extends ConsumerWidget {
                                               .onSurface
                                               .withValues(alpha: .07),
                                           color: pct > .9
-                                              ? Theme.of(context).colorScheme.error
-                                              : Theme.of(context).colorScheme.primary,
+                                              ? Theme.of(context)
+                                                  .colorScheme
+                                                  .error
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
                                         ),
                                       ),
                                     ],
@@ -378,27 +387,42 @@ class DashboardPage extends ConsumerWidget {
               color: AppDesignTokens.accentFill.withValues(alpha: .18),
               borderRadius: BorderRadius.circular(15),
             ),
-            child: Icon(Icons.savings_outlined, color: scheme.primary, size: 25),
+            child:
+                Icon(Icons.savings_outlined, color: scheme.primary, size: 25),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Safe to spend today', style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+                Text('Safe to spend today',
+                    style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 if (hasAmount)
                   Text(
-                    CurrencyFormatters.formatMinorUnits(result.amountMinorUnits!),
+                    CurrencyFormatters.formatMinorUnits(
+                        result.amountMinorUnits!),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: scheme.onSurface, fontSize: 25, fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()]),
+                    style: TextStyle(
+                        color: scheme.onSurface,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()]),
                   )
                 else
-                  Text(result.label, style: TextStyle(color: scheme.onSurface, fontSize: 16, fontWeight: FontWeight.w700)),
+                  Text(result.label,
+                      style: TextStyle(
+                          color: scheme.onSurface,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700)),
                 if (result.remainingDays != null) ...[
                   const SizedBox(height: 3),
-                  Text('${result.remainingDays} days including today', style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+                  Text('${result.remainingDays} days including today',
+                      style: TextStyle(
+                          color: scheme.onSurfaceVariant, fontSize: 12)),
                 ],
               ],
             ),
@@ -407,6 +431,7 @@ class DashboardPage extends ConsumerWidget {
       ),
     );
   }
+
   Widget _buildWelcome(BuildContext context) {
     final isWideScreen = MediaQuery.of(context).size.width > 600;
 
@@ -485,7 +510,10 @@ class DashboardPage extends ConsumerWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [AppDesignTokens.accentFill, AppDesignTokens.darkAccentText],
+                  colors: [
+                    AppDesignTokens.accentFill,
+                    AppDesignTokens.darkAccentText
+                  ],
                 ),
                 boxShadow: [
                   BoxShadow(

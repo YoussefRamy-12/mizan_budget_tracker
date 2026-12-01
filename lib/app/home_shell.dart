@@ -71,8 +71,14 @@ class HomeShell extends ConsumerWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors:
-                      [dark ? AppDesignTokens.darkBackground : AppDesignTokens.lightBackground, dark ? AppDesignTokens.darkSurface : AppDesignTokens.lightSurface],
+                  colors: [
+                    dark
+                        ? AppDesignTokens.darkBackground
+                        : AppDesignTokens.lightBackground,
+                    dark
+                        ? AppDesignTokens.darkSurface
+                        : AppDesignTokens.lightSurface
+                  ],
                 ),
               ),
             ),
@@ -126,13 +132,15 @@ class HomeShell extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: wide ? FloatingActionButton.extended(
-        onPressed: () => AddTransactionDialog.show(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Add transaction'),
-        backgroundColor: AppDesignTokens.accentFill,
-        foregroundColor: AppDesignTokens.accentForeground,
-      ) : null,
+      floatingActionButton: wide
+          ? FloatingActionButton.extended(
+              onPressed: () => AddTransactionDialog.show(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Add transaction'),
+              backgroundColor: AppDesignTokens.accentFill,
+              foregroundColor: AppDesignTokens.accentForeground,
+            )
+          : null,
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
@@ -141,7 +149,8 @@ class HomeShell extends ConsumerWidget {
                 if (v == 2) {
                   AddTransactionDialog.show(context);
                 } else {
-                  ref.read(currentTabProvider.notifier).state = v > 2 ? v - 1 : v;
+                  ref.read(currentTabProvider.notifier).state =
+                      v > 2 ? v - 1 : v;
                 }
               },
               destinations: const [
@@ -184,7 +193,12 @@ class HomeShell extends ConsumerWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [dark ? AppDesignTokens.darkBackground : AppDesignTokens.lightBackground, dark ? AppDesignTokens.darkSurface : AppDesignTokens.lightSurface],
+            colors: [
+              dark
+                  ? AppDesignTokens.darkBackground
+                  : AppDesignTokens.lightBackground,
+              dark ? AppDesignTokens.darkSurface : AppDesignTokens.lightSurface
+            ],
           ),
         ),
         child: SafeArea(
@@ -200,7 +214,10 @@ class HomeShell extends ConsumerWidget {
                       width: 76,
                       height: 76,
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.14),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .errorContainer
+                            .withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: Icon(
@@ -320,7 +337,12 @@ class HomeShell extends ConsumerWidget {
           ],
           if (wide) ...[
             Text(
-              ['Overview', 'Transactions', 'Budgets', 'Budget Analysis'][currentTab],
+              [
+                'Overview',
+                'Transactions',
+                'Budgets',
+                'Budget Analysis'
+              ][currentTab],
               style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
             ),
             const Spacer(),
@@ -388,7 +410,8 @@ class HomeShell extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text('Your Mizan',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                    style:
+                        TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
                 ListTile(
                   leading: const Icon(Icons.backup_outlined),
@@ -412,7 +435,8 @@ class HomeShell extends ConsumerWidget {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text(QuickSetupStrings.backupExportStarted),
+                            content:
+                                Text(QuickSetupStrings.backupExportStarted),
                           ),
                         );
                       }
@@ -420,7 +444,8 @@ class HomeShell extends ConsumerWidget {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('${QuickSetupStrings.exportFailed} $error'),
+                            content: Text(
+                                '${QuickSetupStrings.exportFailed} $error'),
                           ),
                         );
                       }
@@ -497,12 +522,15 @@ class HomeShell extends ConsumerWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppDesignTokens.accentFill, AppDesignTokens.darkAccentText],
+                    colors: [
+                      AppDesignTokens.accentFill,
+                      AppDesignTokens.darkAccentText
+                    ],
                   ),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child:
-                    const Icon(Icons.auto_graph_rounded, color: AppDesignTokens.accentForeground),
+                child: const Icon(Icons.auto_graph_rounded,
+                    color: AppDesignTokens.accentForeground),
               ),
               const SizedBox(width: 11),
               const Column(
@@ -545,7 +573,9 @@ class HomeShell extends ConsumerWidget {
                     children: [
                       Icon(
                         icons[e.key],
-                        color: isSelected ? Theme.of(context).colorScheme.primary : null,
+                        color: isSelected
+                            ? Theme.of(context).colorScheme.primary
+                            : null,
                         size: 20,
                       ),
                       const SizedBox(width: 12),
