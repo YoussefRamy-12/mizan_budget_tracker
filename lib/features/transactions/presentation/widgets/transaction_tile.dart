@@ -39,7 +39,7 @@ class TransactionTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Are you sure you want to delete this transaction? This action cannot be undone.',
+              'Are you sure you want to delete this transaction? You can undo this for a few seconds after deleting.',
               style: TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 16),
