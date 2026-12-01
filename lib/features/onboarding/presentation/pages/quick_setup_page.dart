@@ -116,17 +116,19 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
       await ref
           .read(quickSetupControllerProvider)
           .saveDraft(_draftJson(nextStep));
-      if (mounted)
+      if (mounted) {
         setState(() {
           _step = nextStep;
           _saving = false;
         });
+      }
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _saving = false;
           _error = QuickSetupStrings.couldNotSaveStep;
         });
+      }
     }
   }
 
@@ -247,11 +249,12 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         if (Navigator.of(context).canPop()) Navigator.of(context).pop();
       }
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _saving = false;
           _error = QuickSetupStrings.saveFailed;
         });
+      }
     }
   }
 
@@ -332,11 +335,12 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
       }
       if (mounted) setState(() => _saving = false);
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _saving = false;
           _error = '${QuickSetupStrings.importInvalid} $error';
         });
+      }
     }
   }
 
