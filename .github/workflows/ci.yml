@@ -9,6 +9,7 @@ on:
     branches:
       - main
       - ui/phase-2-design-system
+      - tooling/ui-snapshot-audit
 
 permissions:
   contents: write
@@ -76,7 +77,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lib test pubspec.lock
           git commit -m "Apply Dart formatting and update dependency lockfile"
-          git push origin "HEAD:${{ github.head_ref }}"
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
 
       - name: Run repository verification script
         shell: pwsh
@@ -93,3 +94,34 @@ jobs:
           echo "### Pull request web build" >> "$GITHUB_STEP_SUMMARY"
           echo "- build/web: $bytes bytes ($(numfmt --to=iec-i --suffix=B "$bytes"))" >> "$GITHUB_STEP_SUMMARY"
           echo "- Delta from base: $delta bytes" >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare real snapshot font
+        shell: pwsh
+        run: ./scripts/ensure_snapshot_font.ps1
+
+      - name: Run tagged UI snapshot suite
+        shell: pwsh
+        run: |
+          flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload generated snapshot audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mizan-ui-snapshot-audit
+          path: |
+            docs/ui_snapshots/*.txt
+            docs/ui_snapshots/png/*.png
+          if-no-files-found: error
+
+      - name: Commit curated snapshot summary only
+        if: github.event_name == 'push' && github.ref_name == 'tooling/ui-snapshot-audit'
+        run: |
+          if git diff --quiet -- docs/ui_snapshots/SUMMARY.md; then
+            echo "Curated UI snapshot summary is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ui_snapshots/SUMMARY.md
+          git commit -m "Update deduplicated UI snapshot audit summary"
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
