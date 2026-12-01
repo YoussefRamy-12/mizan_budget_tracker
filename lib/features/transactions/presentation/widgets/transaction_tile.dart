@@ -134,10 +134,10 @@ class TransactionTile extends StatelessWidget {
         ? AppColors.mint
         : (category?.color ?? AppColors.violet);
 
-    final showMenu = canEdit || canDelete;
+    final showActions = canEdit || canDelete;
 
     return InkWell(
-      onTap: canEdit ? onEdit : null,
+      onTap: null,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -192,45 +192,22 @@ class TransactionTile extends StatelessWidget {
                     : Theme.of(context).colorScheme.onSurface,
               ),
             ),
-            if (showMenu)
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, size: 19),
-                onSelected: (v) {
-                  if (v == 'edit') {
-                    onEdit?.call();
-                  } else if (v == 'delete') {
-                    _showDeleteConfirmation(context, color);
-                  }
-                },
-                itemBuilder: (_) => [
-                  if (canEdit)
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit_outlined, size: 18),
-                          SizedBox(width: 8),
-                          Text('Edit transaction'),
-                        ],
-                      ),
-                    ),
-                  if (canDelete)
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete_outline,
-                              size: 18, color: AppColors.coral),
-                          SizedBox(width: 8),
-                          Text(
-                            'Delete transaction',
-                            style: TextStyle(color: AppColors.coral),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+            if (showActions) ...[
+              if (canEdit)
+                IconButton(
+                  tooltip: 'Edit transaction',
+                  constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined, size: 19),
+                ),
+              if (canDelete)
+                IconButton(
+                  tooltip: 'Delete transaction',
+                  constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                  onPressed: () => _showDeleteConfirmation(context, color),
+                  icon: const Icon(Icons.delete_outline, size: 19),
+                ),
+            ],
           ],
         ),
       ),
