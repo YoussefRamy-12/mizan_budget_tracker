@@ -723,7 +723,8 @@ void writeSummary() {
           contrastPairs[screen]!.add('$fg on $bg');
         }
       } else if (line.contains('[FLAG: child extends beyond header Row]')) {
-        final widget = line.trim().replaceFirst(RegExp(r'^- '), '').split(':').first;
+        final widget =
+            line.trim().replaceFirst(RegExp(r'^- '), '').split(':').first;
         layoutIssues[screen]!.add('Dashboard header child overflow: $widget');
       } else if (line.startsWith('[FLAG]')) {
         final normalized = line
