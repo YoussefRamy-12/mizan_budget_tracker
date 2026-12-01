@@ -531,7 +531,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             controller: _pasteCtrl,
                             maxLines: 4,
                             decoration: const InputDecoration(
-                              hintText: 'Paste {"version": 1, ...} here',
+                              hintText: 'Paste {"version": 2, ...} here',
                               contentPadding: EdgeInsets.all(10),
                             ),
                           ),
