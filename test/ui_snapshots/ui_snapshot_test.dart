@@ -489,9 +489,29 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       final headerRow = headerRows.first;
       final rowRect = t.getRect(headerRow);
       b.writeln('- Header Row: ${rowRect.width.toStringAsFixed(1)}×${rowRect.height.toStringAsFixed(1)}; right edge=${rowRect.right.toStringAsFixed(1)}');
-      final monthLabel = find.byWidgetPredicate(
-        (widget) => widget is Text &&
-            RegExp(r'^[A-Z][a-z]{2} \d{4}
+      final monthLabel = find.text(DateFormat('MMM yyyy').format(DateTime.now()));
+      final widgets = <String, Finder>{
+        'brand title Text (mizan)': find.text('mizan'),
+        'previous month IconButton': previousMonth,
+        'month selector Text': monthLabel,
+        'next month IconButton': find.byTooltip('Next month'),
+        'backup IconButton': find.byTooltip('Backup & Restore'),
+        'profile PopupMenuButton': find.byTooltip('Appearance and information'),
+      };
+      for (final entry in widgets.entries) {
+        if (entry.value.evaluate().isEmpty) continue;
+        final rect = t.getRect(entry.value.first);
+        final left = math.max(0.0, rowRect.left - rect.left);
+        final right = math.max(0.0, rect.right - rowRect.right);
+        b.writeln(
+          '- ${entry.key}: rect=(${rect.left.toStringAsFixed(1)}, ${rect.top.toStringAsFixed(1)}, ${rect.width.toStringAsFixed(1)}×${rect.height.toStringAsFixed(1)}); outside header row left=${left.toStringAsFixed(1)} right=${right.toStringAsFixed(1)}${left > 0 || right > 0 ? ' [FLAG: child extends beyond header Row]' : ''}',
+        );
+      }
+    } else {
+      b.writeln('[Header Row not found from Previous month control]');
+    }
+  }
+
   final homeShell = find.byType(HomeShell);
   final setupPage = find.byType(QuickSetupPage);
   final dialog = find.byType(Dialog);
