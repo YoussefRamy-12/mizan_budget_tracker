@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/formatting/currency_formatters.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../transactions/domain/entities/tx_type.dart';
 import '../../../transactions/domain/validation/transaction_validator.dart';
@@ -60,7 +61,7 @@ class _QuickAddDialogState extends ConsumerState<QuickAddDialog> {
       await ref.read(transactionListNotifierProvider.notifier).addTransaction(
             type: TxType.expense,
             categoryId: cat.id,
-            amount: value,
+            amountMinorUnits: value,
             title: _noteCtrl.text.trim().isEmpty ? cat.name : _noteCtrl.text.trim(),
             note: _noteCtrl.text.trim(),
           );
@@ -69,7 +70,7 @@ class _QuickAddDialogState extends ConsumerState<QuickAddDialog> {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Expense of EGP $value added for ${cat.name}'),
+            content: Text('Expense of ${CurrencyFormatters.formatMinorUnits(value)} added for ${cat.name}'),
             backgroundColor: AppColors.mint,
             behavior: SnackBarBehavior.floating,
           ),

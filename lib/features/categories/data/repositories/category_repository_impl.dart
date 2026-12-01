@@ -15,6 +15,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   @override
   Future<void> addCategory(BudgetCategory category) async {
+    // Always reload the backing store before reading and merging state.
     final state = await _storageDataSource.loadState();
     final updatedCategories = [...state.categories, category];
     await _storageDataSource.saveState(
@@ -24,6 +25,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   @override
   Future<void> updateCategory(BudgetCategory category) async {
+    // Always reload the backing store before reading and merging state.
     final state = await _storageDataSource.loadState();
     final updatedCategories = state.categories.map((c) {
       return c.id == category.id ? category : c;

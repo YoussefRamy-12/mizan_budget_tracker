@@ -4,6 +4,8 @@ import '../../../transactions/domain/entities/money_transaction.dart';
 
 @immutable
 class BackupData {
+  static const int currentVersion = 2;
+
   const BackupData({
     required this.version,
     required this.app,
@@ -12,6 +14,8 @@ class BackupData {
     required this.transactions,
   });
 
+  /// Source format version. Imported v1 backups retain version 1 in memory;
+  /// newly generated backups always use [currentVersion].
   final int version;
   final String app;
   final DateTime exportedAt;
@@ -19,27 +23,21 @@ class BackupData {
   final List<MoneyTransaction> transactions;
 
   Map<String, dynamic> toJson() => {
-        'version': version,
-        'app': app,
-        'exportedAt': exportedAt.toIso8601String(),
-        'data': {
-          'categories': categories.map((c) => c.toJson()).toList(),
-          'transactions': transactions.map((t) => t.toJson()).toList(),
-        },
-      };
+    'version': currentVersion,
+    'app': app,
+    'exportedAt': exportedAt.toIso8601String(),
+    'data': {
+      'categories': categories.map((c) => c.toJson()).toList(),
+      'transactions': transactions.map((t) => t.toJson()).toList(),
+    },
+  };
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is BackupData &&
-          runtimeType == other.runtimeType &&
-          version == other.version &&
-          app == other.app &&
-          listEquals(categories, other.categories) &&
-          listEquals(transactions, other.transactions);
+  bool operator ==(Object other) => identical(this, other) ||
+      other is BackupData && runtimeType == other.runtimeType &&
+      version == other.version && app == other.app &&
+      listEquals(categories, other.categories) && listEquals(transactions, other.transactions);
 
   @override
-  int get hashCode =>
-      Object.hash(version, app, Object.hashAll(categories), Object.hashAll(transactions));
+  int get hashCode => Object.hash(version, app, Object.hashAll(categories), Object.hashAll(transactions));
 }
-

@@ -12,6 +12,9 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
 class CategoryListNotifier extends AsyncNotifier<List<BudgetCategory>> {
   @override
   Future<List<BudgetCategory>> build() async {
+    ref.listen(storageChangesProvider, (previous, next) {
+      if (next.hasValue) ref.invalidateSelf();
+    });
     final repo = ref.watch(categoryRepositoryProvider);
     return repo.getCategories();
   }
@@ -34,13 +37,13 @@ class CategoryListNotifier extends AsyncNotifier<List<BudgetCategory>> {
     });
   }
 
-  Future<void> updateLimit(String categoryId, double newLimit) async {
+  Future<void> updateLimit(String categoryId, int newLimitMinorUnits) async {
     final currentCategories = state.valueOrNull ?? [];
     final existing = currentCategories.firstWhere(
       (c) => c.id == categoryId,
       orElse: () => throw ArgumentError('Category $categoryId not found'),
     );
-    await updateCategory(existing.copyWith(monthlyLimit: newLimit));
+    await updateCategory(existing.copyWith(monthlyLimitMinorUnits: newLimitMinorUnits));
   }
 }
 

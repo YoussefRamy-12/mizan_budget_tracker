@@ -8,7 +8,7 @@ import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart'
 
 void main() {
   group('BackupParser', () {
-    const testCategory = BudgetCategory(
+    final testCategory = BudgetCategory(
       id: 'cat_groceries',
       name: 'Groceries',
       iconCode: 12345,
@@ -33,7 +33,7 @@ void main() {
       );
 
       final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
-      expect(decoded['version'], 1);
+      expect(decoded['version'], 2);
       expect(decoded['app'], 'mizan');
       expect(decoded.containsKey('exportedAt'), isTrue);
       expect(decoded.containsKey('data'), isTrue);
@@ -52,7 +52,7 @@ void main() {
       );
 
       final backup = BackupParser.parseAndValidate(jsonStr);
-      expect(backup.version, 1);
+      expect(backup.version, 2);
       expect(backup.app, 'mizan');
       expect(backup.categories.length, 1);
       expect(backup.transactions.length, 1);
@@ -72,8 +72,8 @@ void main() {
 
     test('parseAndValidate supports legacy unversioned storage payload', () {
       final legacyPayload = jsonEncode({
-        'categories': [testCategory.toJson()],
-        'transactions': [testTx.toJson()],
+        'categories': [{'id': 'cat_groceries', 'name': 'Groceries', 'iconCode': 12345, 'colorValue': 4280000000, 'monthlyLimit': 2500.0}],
+        'transactions': [{'id': 'tx_coffee', 'title': 'Latte', 'categoryId': 'cat_groceries', 'amount': 75.5, 'type': 'expense', 'date': '2026-10-25T10:30:00.000', 'note': 'Morning coffee'}],
       });
 
       final backup = BackupParser.parseAndValidate(legacyPayload);
