@@ -200,12 +200,12 @@ class HomeShell extends ConsumerWidget {
                       width: 76,
                       height: 76,
                       decoration: BoxDecoration(
-                        color: AppDesignTokens.warningFill.withValues(alpha: 0.14),
+                        color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: const Icon(
                         Icons.cloud_off_rounded,
-                        color: AppDesignTokens.warningFill,
+                        color: Theme.of(context).colorScheme.error,
                         size: 38,
                       ),
                     ),
@@ -498,7 +498,7 @@ class HomeShell extends ConsumerWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppDesignTokens.accentFill, AppDesignTokens.accentFillLight],
+                    colors: [AppDesignTokens.accentFill, AppDesignTokens.darkAccentText],
                   ),
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -546,7 +546,7 @@ class HomeShell extends ConsumerWidget {
                     children: [
                       Icon(
                         icons[e.key],
-                        color: isSelected ? AppDesignTokens.accentFill : null,
+                        color: isSelected ? Theme.of(context).colorScheme.primary : null,
                         size: 20,
                       ),
                       const SizedBox(width: 12),
@@ -590,10 +590,10 @@ class HomeShell extends ConsumerWidget {
                       .withValues(alpha: 0.15),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.backup_outlined,
-                      size: 18, color: AppDesignTokens.accentFill),
+                      size: 18, color: Theme.of(context).colorScheme.primary),
                   SizedBox(width: 10),
                   Text('Backup & Restore',
                       style:
@@ -645,8 +645,8 @@ class _StartupFailureItem extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline_rounded,
-              color: AppDesignTokens.warningFill, size: 17),
+          Icon(Icons.error_outline_rounded,
+              color: Theme.of(context).colorScheme.error, size: 17),
           const SizedBox(width: 8),
           Flexible(child: Text(label, textAlign: TextAlign.center)),
         ],
