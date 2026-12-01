@@ -46,6 +46,7 @@ class BackupService {
     return BackupParser.serializeBackup(
       categories: state.categories,
       transactions: state.transactions,
+      settings: state.settings,
     );
   }
 
@@ -71,6 +72,7 @@ class BackupService {
     final snapshotJson = BackupParser.serializeBackup(
       categories: previousState.categories,
       transactions: previousState.transactions,
+      settings: previousState.settings,
     );
 
     try {
