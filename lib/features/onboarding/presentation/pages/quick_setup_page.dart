@@ -526,7 +526,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => setState(() {
-                _planName = 'Custom';
+                _planName = QuickSetupStrings.customPlanName;
                 _buckets = [
                   _SetupBucket(
                       id: 'needs',
@@ -705,7 +705,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             decoration: InputDecoration(
-                                labelText: '${category.name} limit (EGP)'),
+                                labelText: '${category.name} ${QuickSetupStrings.categoryLimit}'),
                             onChanged: (value) {
                               try {
                                 category.amountMinor =
