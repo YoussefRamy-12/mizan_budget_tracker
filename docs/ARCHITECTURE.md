@@ -48,12 +48,13 @@ The storage adapter is `SharedPreferencesBudgetDataSource` in `lib/features/shar
 | Payload version | `schemaVersion: 3` |
 | v1 recovery snapshot key | `mizan_budget_state_v1_pre_v2_snapshot` |
 | v1 browser snapshot key | `flutter.mizan_budget_state_v1_pre_v2_snapshot` |
+| v2 → v3 recovery snapshot key | `mizan_budget_state_v1_pre_v3_snapshot` |
 | Money unit | Integer piastres; 100 piastres = EGP 1 |
 
 The primary payload is a JSON object containing `schemaVersion`, `categories`, `transactions`, and `settings`. The SharedPreferences key remains unchanged for compatibility.
 
-- Each category stores `id`, `name`, `iconCode`, `colorValue`, and `monthlyLimit`. In schema v2, `monthlyLimit` is an integer count of piastres.
-- Each transaction stores `id`, `title`, `categoryId`, `amount`, `type`, `date`, and `note`. In schema v2, `amount` is an integer count of piastres.
+- Each category stores `id`, `name`, `iconCode`, `colorValue`, and `monthlyLimit`. In schema v3, `monthlyLimit` is an integer count of piastres.
+- Each transaction stores `id`, `title`, `categoryId`, `amount`, `type`, `date`, and `note`. In schema v3, `amount` is an integer count of piastres.
 - The data source validates IDs, non-empty required values, integer/non-negative category limits, positive integer transaction amounts, valid dates and types, unique IDs, and valid category references before saving/loading v2 data.
 - The reserved income category ID is `income`; expense transactions must reference an existing category.
 
@@ -92,7 +93,7 @@ Therefore, when viewing a historical month, Mizan compares that month's historic
 
 ### Single tab
 
-A repository read-modify-write calls `loadState()`, and the storage data source calls `SharedPreferences.reload()` before reading the stored JSON. Writes serialize and validate the full schema v2 state to the same key.
+A repository read-modify-write calls `loadState()`, and the storage data source calls `SharedPreferences.reload()` before reading the stored JSON. Writes serialize and validate the full schema v3 state to the same key.
 
 ### Multiple tabs
 
