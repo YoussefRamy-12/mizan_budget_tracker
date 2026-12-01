@@ -23,40 +23,78 @@ import 'package:budget_glass/features/transactions/presentation/dialogs/add_tran
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
 
 const categories = <BudgetCategory>[
-  BudgetCategory.minorUnits(id:'food',name:'Food',iconCode:0xe25a,colorValue:0xFFEF8B55,monthlyLimitMinorUnits:500000),
-  BudgetCategory.minorUnits(id:'transport',name:'Transport',iconCode:0xe1d7,colorValue:0xFF55A99C,monthlyLimitMinorUnits:150000),
-  BudgetCategory.minorUnits(id:'shopping',name:'Shopping',iconCode:0xe59c,colorValue:0xFF6C9EEB,monthlyLimitMinorUnits:200000),
+  BudgetCategory.minorUnits(
+      id: 'food',
+      name: 'Food',
+      iconCode: 0xe25a,
+      colorValue: 0xFFEF8B55,
+      monthlyLimitMinorUnits: 500000),
+  BudgetCategory.minorUnits(
+      id: 'transport',
+      name: 'Transport',
+      iconCode: 0xe1d7,
+      colorValue: 0xFF55A99C,
+      monthlyLimitMinorUnits: 150000),
+  BudgetCategory.minorUnits(
+      id: 'shopping',
+      name: 'Shopping',
+      iconCode: 0xe59c,
+      colorValue: 0xFF6C9EEB,
+      monthlyLimitMinorUnits: 200000),
 ];
 final transactions = <MoneyTransaction>[
-  MoneyTransaction.minorUnits(id:'tx-1',title:'Weekly groceries',categoryId:'food',amountMinorUnits:125000,type:TxType.expense,date:DateTime(2026,12,1),note:'Market'),
-  MoneyTransaction.minorUnits(id:'tx-2',title:'Monthly salary',categoryId:'income',amountMinorUnits:2500000,type:TxType.income,date:DateTime(2026,12,1)),
-  MoneyTransaction.minorUnits(id:'tx-3',title:'Metro card',categoryId:'transport',amountMinorUnits:35000,type:TxType.expense,date:DateTime(2026,12,2)),
+  MoneyTransaction.minorUnits(
+      id: 'tx-1',
+      title: 'Weekly groceries',
+      categoryId: 'food',
+      amountMinorUnits: 125000,
+      type: TxType.expense,
+      date: DateTime(2026, 12, 1),
+      note: 'Market'),
+  MoneyTransaction.minorUnits(
+      id: 'tx-2',
+      title: 'Monthly salary',
+      categoryId: 'income',
+      amountMinorUnits: 2500000,
+      type: TxType.income,
+      date: DateTime(2026, 12, 1)),
+  MoneyTransaction.minorUnits(
+      id: 'tx-3',
+      title: 'Metro card',
+      categoryId: 'transport',
+      amountMinorUnits: 35000,
+      type: TxType.expense,
+      date: DateTime(2026, 12, 2)),
 ];
 
 class FakeCategories extends CategoryListNotifier {
   FakeCategories(this.rows);
   final List<BudgetCategory> rows;
-  @override Future<List<BudgetCategory>> build() async => rows;
+  @override
+  Future<List<BudgetCategory>> build() async => rows;
 }
+
 class FakeTransactions extends TransactionListNotifier {
   FakeTransactions(this.rows);
   final List<MoneyTransaction> rows;
-  @override Future<List<MoneyTransaction>> build() async => rows;
+  @override
+  Future<List<MoneyTransaction>> build() async => rows;
 }
 
 class Viewport {
-  const Viewport(this.name,this.size,this.dark,{this.scale=1});
+  const Viewport(this.name, this.size, this.dark, {this.scale = 1});
   final String name;
   final Size size;
   final bool dark;
   final double scale;
 }
+
 const viewports = <Viewport>[
-  Viewport('phone_dark',Size(375,812),true),
-  Viewport('phone_light',Size(375,812),false),
-  Viewport('phone_200_text_dark',Size(375,812),true,scale:2),
-  Viewport('tablet_dark',Size(820,1180),true),
-  Viewport('desktop_dark',Size(1280,800),true),
+  Viewport('phone_dark', Size(375, 812), true),
+  Viewport('phone_light', Size(375, 812), false),
+  Viewport('phone_200_text_dark', Size(375, 812), true, scale: 2),
+  Viewport('tablet_dark', Size(820, 1180), true),
+  Viewport('desktop_dark', Size(1280, 800), true),
 ];
 late Viewport activeViewport;
 late SharedPreferences prefs;
@@ -64,173 +102,368 @@ late SharedPreferences prefs;
 @Tags(['ui-snapshot'])
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final scenarios = <String,Future<void> Function(WidgetTester)>{
-    for (var step=0; step<7; step++) 'setup_step_${step+1}': (t)=>pumpSetup(t,step),
-    'dashboard_empty': (t)=>pumpShell(t,true,0),
-    'dashboard_populated': (t)=>pumpShell(t,false,0),
+  final scenarios = <String, Future<void> Function(WidgetTester)>{
+    for (var step = 0; step < 7; step++)
+      'setup_step_${step + 1}': (t) => pumpSetup(t, step),
+    'dashboard_empty': (t) => pumpShell(t, true, 0),
+    'dashboard_populated': (t) => pumpShell(t, false, 0),
     'add_transaction_sheet': pumpAdd,
-    'transactions_empty': (t)=>pumpShell(t,true,1),
-    'transactions_populated': (t)=>pumpShell(t,false,1),
-    'budgets': (t)=>pumpShell(t,false,2),
-    'analytics_empty': (t)=>pumpShell(t,true,3),
-    'analytics_populated': (t)=>pumpShell(t,false,3),
+    'transactions_empty': (t) => pumpShell(t, true, 1),
+    'transactions_populated': (t) => pumpShell(t, false, 1),
+    'budgets': (t) => pumpShell(t, false, 2),
+    'analytics_empty': (t) => pumpShell(t, true, 3),
+    'analytics_populated': (t) => pumpShell(t, false, 3),
     'backup': pumpBackup,
     'about': pumpAbout,
     'profile_menu': pumpMenu,
   };
   for (final scenario in scenarios.entries) {
     for (final viewport in viewports) {
-      testWidgets('${scenario.key}__${viewport.name}',(tester) async {
-        activeViewport=viewport;
-        await configure(tester,viewport);
+      testWidgets('${scenario.key}__${viewport.name}', (tester) async {
+        activeViewport = viewport;
+        await configure(tester, viewport);
         final semanticsHandle = tester.ensureSemantics();
         addTearDown(semanticsHandle.dispose);
-        final errors=<FlutterErrorDetails>[];
-        final previous=FlutterError.onError;
-        FlutterError.onError=errors.add;
+        final errors = <FlutterErrorDetails>[];
+        final previous = FlutterError.onError;
+        FlutterError.onError = errors.add;
         try {
           await scenario.value(tester);
-          await tester.pumpAndSettle(const Duration(milliseconds:100));
-          final pendingException=tester.takeException();
-          if(pendingException!=null) errors.add(FlutterErrorDetails(exception:pendingException));
-          final report=buildReport(tester,viewport,scenario.key,errors);
-          Directory('docs/ui_snapshots').createSync(recursive:true);
-          File('docs/ui_snapshots/${scenario.key}__${viewport.name}.txt').writeAsStringSync(report);
+          await tester.pumpAndSettle(const Duration(milliseconds: 100));
+          final pendingException = tester.takeException();
+          if (pendingException != null)
+            errors.add(FlutterErrorDetails(exception: pendingException));
+          final report = buildReport(tester, viewport, scenario.key, errors);
+          Directory('docs/ui_snapshots').createSync(recursive: true);
+          File('docs/ui_snapshots/${scenario.key}__${viewport.name}.txt')
+              .writeAsStringSync(report);
           writeSummary();
-          await expectLater(find.byKey(const ValueKey('snapshot-capture')),
-            matchesGoldenFile('../../docs/ui_snapshots/png/${scenario.key}__${viewport.name}.png'));
-        } finally { FlutterError.onError=previous; }
+          await expectLater(
+              find.byKey(const ValueKey('snapshot-capture')),
+              matchesGoldenFile(
+                  '../../docs/ui_snapshots/png/${scenario.key}__${viewport.name}.png'));
+        } finally {
+          FlutterError.onError = previous;
+        }
       });
     }
   }
 }
 
-Future<void> configure(WidgetTester t,Viewport v) async {
+Future<void> configure(WidgetTester t, Viewport v) async {
   final pixelRatio = 375 / v.size.width;
-  t.view.devicePixelRatio=pixelRatio;
-  t.view.physicalSize=Size(v.size.width * pixelRatio, v.size.height * pixelRatio);
-  t.platformDispatcher.textScaleFactorTestValue=v.scale;
+  t.view.devicePixelRatio = pixelRatio;
+  t.view.physicalSize =
+      Size(v.size.width * pixelRatio, v.size.height * pixelRatio);
+  t.platformDispatcher.textScaleFactorTestValue = v.scale;
   addTearDown(t.view.resetPhysicalSize);
   addTearDown(t.view.resetDevicePixelRatio);
   addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
   SharedPreferences.setMockInitialValues({});
-  prefs=await SharedPreferences.getInstance();
+  prefs = await SharedPreferences.getInstance();
 }
-Widget capture(Widget child,Viewport v)=>RepaintBoundary(
-  key:const ValueKey('snapshot-capture'),
-  child:MediaQuery(data:MediaQueryData(size:v.size,textScaler:TextScaler.linear(v.scale)),
-    child:Theme(data:AppTheme.buildTheme(v.dark?Brightness.dark:Brightness.light),child:child)));
-ProviderScope scope({required bool empty,required Widget child})=>ProviderScope(
-  overrides:[
-    sharedPreferencesProvider.overrideWith((ref)=>prefs),
-    categoryListNotifierProvider.overrideWith(()=>FakeCategories(empty?const[]:categories)),
-    transactionListNotifierProvider.overrideWith(()=>FakeTransactions(empty?const[]:transactions)),
-    quickSetupStateProvider.overrideWith((ref)=>Future.value(BudgetStoredState(
-      categories:empty?const[]:categories,transactions:empty?const[]:transactions,
-      settings:const{'setupCompleted':true,'setupStep':'finish','monthlyIncomeMinor':2500000,'currency':'EGP','plan':null,'draft':null}))),
-  ],child:child);
 
-Future<void> pumpSetup(WidgetTester t,int step) async {
-  await t.pumpWidget(capture(ProviderScope(child:MaterialApp(
-    theme:AppTheme.buildTheme(activeViewport.dark?Brightness.dark:Brightness.light),
-    home:QuickSetupPage(settings:{'draft':{'step':step,'planName':'50 / 30 / 20','income':'25000',
-      'buckets':[
-        {'id':'needs','name':'Needs','percentage':50,'type':'spending','categories':[{'name':'Food','amountMinor':1250000}]},
-        {'id':'wants','name':'Wants','percentage':30,'type':'spending','categories':[{'name':'Shopping','amountMinor':750000}]},
-        {'id':'savings','name':'Savings','percentage':20,'type':'saving','categories':[{'name':'Savings','amountMinor':500000}]},
-      ]}}))),activeViewport));
+Widget capture(Widget child, Viewport v) => RepaintBoundary(
+    key: const ValueKey('snapshot-capture'),
+    child: MediaQuery(
+        data: MediaQueryData(
+            size: v.size, textScaler: TextScaler.linear(v.scale)),
+        child: Theme(
+            data: AppTheme.buildTheme(
+                v.dark ? Brightness.dark : Brightness.light),
+            child: child)));
+ProviderScope scope({required bool empty, required Widget child}) =>
+    ProviderScope(overrides: [
+      sharedPreferencesProvider.overrideWith((ref) => prefs),
+      categoryListNotifierProvider
+          .overrideWith(() => FakeCategories(empty ? const [] : categories)),
+      transactionListNotifierProvider.overrideWith(
+          () => FakeTransactions(empty ? const [] : transactions)),
+      quickSetupStateProvider.overrideWith((ref) => Future.value(
+              BudgetStoredState(
+                  categories: empty ? const [] : categories,
+                  transactions: empty ? const [] : transactions,
+                  settings: const {
+                'setupCompleted': true,
+                'setupStep': 'finish',
+                'monthlyIncomeMinor': 2500000,
+                'currency': 'EGP',
+                'plan': null,
+                'draft': null
+              }))),
+    ], child: child);
+
+Future<void> pumpSetup(WidgetTester t, int step) async {
+  await t.pumpWidget(capture(
+      ProviderScope(
+          child: MaterialApp(
+              theme: AppTheme.buildTheme(
+                  activeViewport.dark ? Brightness.dark : Brightness.light),
+              home: QuickSetupPage(settings: {
+                'draft': {
+                  'step': step,
+                  'planName': '50 / 30 / 20',
+                  'income': '25000',
+                  'buckets': [
+                    {
+                      'id': 'needs',
+                      'name': 'Needs',
+                      'percentage': 50,
+                      'type': 'spending',
+                      'categories': [
+                        {'name': 'Food', 'amountMinor': 1250000}
+                      ]
+                    },
+                    {
+                      'id': 'wants',
+                      'name': 'Wants',
+                      'percentage': 30,
+                      'type': 'spending',
+                      'categories': [
+                        {'name': 'Shopping', 'amountMinor': 750000}
+                      ]
+                    },
+                    {
+                      'id': 'savings',
+                      'name': 'Savings',
+                      'percentage': 20,
+                      'type': 'saving',
+                      'categories': [
+                        {'name': 'Savings', 'amountMinor': 500000}
+                      ]
+                    },
+                  ]
+                }
+              }))),
+      activeViewport));
 }
-Future<void> pumpShell(WidgetTester t,bool empty,int tab) async {
-  await t.pumpWidget(capture(scope(empty:empty,child:MaterialApp(
-    theme:AppTheme.buildTheme(activeViewport.dark?Brightness.dark:Brightness.light),home:const HomeShell())),activeViewport));
+
+Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
+  await t.pumpWidget(capture(
+      scope(
+          empty: empty,
+          child: MaterialApp(
+              theme: AppTheme.buildTheme(
+                  activeViewport.dark ? Brightness.dark : Brightness.light),
+              home: const HomeShell())),
+      activeViewport));
   await t.pumpAndSettle();
-  if(tab>0){final labels=['Home','Activity','Budgets','Analysis'];final f=find.text(labels[tab]);if(f.evaluate().isNotEmpty)await t.tap(f.last);await t.pumpAndSettle();}
-}
-Future<void> pumpAdd(WidgetTester t) async {
-  await t.pumpWidget(capture(scope(empty:false,child:MaterialApp(
-    theme:AppTheme.buildTheme(activeViewport.dark?Brightness.dark:Brightness.light),
-    home:Builder(builder:(c)=>Scaffold(body:FilledButton(onPressed:()=>AddTransactionDialog.show(c),child:const Text('Open add transaction')))))),activeViewport));
-  await t.tap(find.text('Open add transaction'));await t.pumpAndSettle();
-}
-Future<void> pumpBackup(WidgetTester t) async {
-  await t.pumpWidget(capture(scope(empty:false,child:MaterialApp(
-    theme:AppTheme.buildTheme(activeViewport.dark?Brightness.dark:Brightness.light),
-    home:Builder(builder:(c)=>Scaffold(body:FilledButton(onPressed:()=>BackupDialog.show(c),child:const Text('Open backup')))))),activeViewport));
-  await t.tap(find.text('Open backup'));await t.pumpAndSettle();
-}
-Future<void> pumpAbout(WidgetTester t) async {
-  await t.pumpWidget(capture(MaterialApp(
-    theme:AppTheme.buildTheme(activeViewport.dark?Brightness.dark:Brightness.light),
-    home:Builder(builder:(c)=>Scaffold(body:FilledButton(onPressed:()=>AboutScreen.show(c),child:const Text('Open about'))))),activeViewport));
-  await t.tap(find.text('Open about'));await t.pumpAndSettle();
-}
-Future<void> pumpMenu(WidgetTester t) async {
-  await pumpShell(t,false,0);
-  final menu=find.byTooltip('Appearance and information');
-  if(menu.evaluate().isNotEmpty){await t.tap(menu);await t.pumpAndSettle();}
+  if (tab > 0) {
+    final labels = ['Home', 'Activity', 'Budgets', 'Analysis'];
+    final f = find.text(labels[tab]);
+    if (f.evaluate().isNotEmpty) await t.tap(f.last);
+    await t.pumpAndSettle();
+  }
 }
 
-String buildReport(WidgetTester t,Viewport v,String scenario,List<FlutterErrorDetails> errors){
-  final b=StringBuffer()
+Future<void> pumpAdd(WidgetTester t) async {
+  await t.pumpWidget(capture(
+      scope(
+          empty: false,
+          child: MaterialApp(
+              theme: AppTheme.buildTheme(
+                  activeViewport.dark ? Brightness.dark : Brightness.light),
+              home: Builder(
+                  builder: (c) => Scaffold(
+                      body: FilledButton(
+                          onPressed: () => AddTransactionDialog.show(c),
+                          child: const Text('Open add transaction')))))),
+      activeViewport));
+  await t.tap(find.text('Open add transaction'));
+  await t.pumpAndSettle();
+}
+
+Future<void> pumpBackup(WidgetTester t) async {
+  await t.pumpWidget(capture(
+      scope(
+          empty: false,
+          child: MaterialApp(
+              theme: AppTheme.buildTheme(
+                  activeViewport.dark ? Brightness.dark : Brightness.light),
+              home: Builder(
+                  builder: (c) => Scaffold(
+                      body: FilledButton(
+                          onPressed: () => BackupDialog.show(c),
+                          child: const Text('Open backup')))))),
+      activeViewport));
+  await t.tap(find.text('Open backup'));
+  await t.pumpAndSettle();
+}
+
+Future<void> pumpAbout(WidgetTester t) async {
+  await t.pumpWidget(capture(
+      MaterialApp(
+          theme: AppTheme.buildTheme(
+              activeViewport.dark ? Brightness.dark : Brightness.light),
+          home: Builder(
+              builder: (c) => Scaffold(
+                  body: FilledButton(
+                      onPressed: () => AboutScreen.show(c),
+                      child: const Text('Open about'))))),
+      activeViewport));
+  await t.tap(find.text('Open about'));
+  await t.pumpAndSettle();
+}
+
+Future<void> pumpMenu(WidgetTester t) async {
+  await pumpShell(t, false, 0);
+  final menu = find.byTooltip('Appearance and information');
+  if (menu.evaluate().isNotEmpty) {
+    await t.tap(menu);
+    await t.pumpAndSettle();
+  }
+}
+
+String buildReport(WidgetTester t, Viewport v, String scenario,
+    List<FlutterErrorDetails> errors) {
+  final b = StringBuffer()
     ..writeln('MIZAN UI SNAPSHOT AUDIT')
     ..writeln('Scenario: $scenario')
     ..writeln('Configuration: ${v.name}')
-    ..writeln('Viewport: ${v.size.width.toInt()} × ${v.size.height.toInt()} logical px')
-    ..writeln('Brightness: ${v.dark?'dark':'light'}')
+    ..writeln(
+        'Viewport: ${v.size.width.toInt()} × ${v.size.height.toInt()} logical px')
+    ..writeln('Brightness: ${v.dark ? 'dark' : 'light'}')
     ..writeln('Text scale: ${v.scale}\n')
     ..writeln('VISIBLE TEXT (widget traversal order)');
-  for(final w in t.widgetList<Text>(find.byType(Text))){final s=w.data??w.textSpan?.toPlainText();if(s!=null&&s.trim().isNotEmpty)b.writeln('- $s');}
+  for (final w in t.widgetList<Text>(find.byType(Text))) {
+    final s = w.data ?? w.textSpan?.toPlainText();
+    if (s != null && s.trim().isNotEmpty) b.writeln('- $s');
+  }
   b.writeln('\nSEMANTICS TREE (label / role / actions)');
-  final root=t.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
-  if(root==null){b.writeln('[No semantics tree produced]');}else{
-    void walk(SemanticsNode n,int d){final x=n.getSemanticsData();final role=x.hasFlag(SemanticsFlag.isButton)?'button':x.hasFlag(SemanticsFlag.isTextField)?'text field':x.hasFlag(SemanticsFlag.isHeader)?'header':x.hasFlag(SemanticsFlag.isLink)?'link':'node';
-      b.writeln('${'  '*d}- ${x.label.isEmpty?'(no label)':x.label} | $role | ${x.hasAction(SemanticsAction.tap)?'tap ':''}${x.hasAction(SemanticsAction.longPress)?'longPress':''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}');
-      n.visitChildren((c){walk(c,d+1);return true;});}
-    walk(root,0);
+  final root = t.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
+  if (root == null) {
+    b.writeln('[No semantics tree produced]');
+  } else {
+    void walk(SemanticsNode n, int d) {
+      final x = n.getSemanticsData();
+      final role = x.hasFlag(SemanticsFlag.isButton)
+          ? 'button'
+          : x.hasFlag(SemanticsFlag.isTextField)
+              ? 'text field'
+              : x.hasFlag(SemanticsFlag.isHeader)
+                  ? 'header'
+                  : x.hasFlag(SemanticsFlag.isLink)
+                      ? 'link'
+                      : 'node';
+      b.writeln(
+          '${'  ' * d}- ${x.label.isEmpty ? '(no label)' : x.label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}');
+      n.visitChildren((c) {
+        walk(c, d + 1);
+        return true;
+      });
+    }
+
+    walk(root, 0);
   }
   b.writeln('\nINTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)');
-  final types=<Type>[ElevatedButton,FilledButton,OutlinedButton,TextButton,IconButton,FloatingActionButton,InkWell,TextField,Checkbox,Switch,Slider,DropdownButton,PopupMenuButton];
-  for(final type in types){for(final e in find.byWidgetPredicate((w)=>w.runtimeType==type).evaluate()){
-    final r=e.findRenderObject();if(r is RenderBox&&r.hasSize){final s=r.size;b.writeln('- ${e.widget.runtimeType}: ${s.width.toStringAsFixed(1)}×${s.height.toStringAsFixed(1)}${s.width<48||s.height<48?' [FLAG: below 48×48]':''}');}
-  }}
-  final theme=Theme.of(t.element(find.byKey(const ValueKey('snapshot-capture'))));final c=theme.colorScheme;
-  b.writeln('\nKEY COLORS AND CONTRAST');
-  contrast(b,'onSurface / surface',c.onSurface,c.surface);
-  contrast(b,'onSurfaceVariant / surface',c.onSurfaceVariant,c.surface);
-  contrast(b,'onPrimary / primary',c.onPrimary,c.primary);
-  contrast(b,'onSecondary / secondary',c.onSecondary,c.secondary);
-  b.writeln('\nLAYOUT OVERFLOW / CLIPPING EXCEPTIONS');
-  if(errors.isEmpty)b.writeln('None captured during pump.');else for(final e in errors)b.writeln('[FLAG] ${e.exception}');
-  b.writeln('\nWIDGET OUTLINE (top 6 levels; framework internals omitted)');
-  final rootElement=t.element(find.byKey(const ValueKey('snapshot-capture')));
-  void outline(Element e,int d){if(d>5)return;final name=e.widget.runtimeType.toString();if(name.startsWith('_')||name.contains('RenderObject'))return;b.writeln('${'  '*d}- $name');e.visitChildren((child)=>outline(child,d+1));}
-  outline(rootElement,0);
-  return b.toString();
-}
-void contrast(StringBuffer b,String label,Color fg,Color bg){final ratio=contrastRatio(fg,bg);b.writeln('- $label: fg=${hex(fg)} bg=${hex(bg)} ratio=${ratio.toStringAsFixed(2)}:1${ratio<4.5?' [FLAG: below WCAG AA 4.5:1]':''}');}
-double contrastRatio(Color a,Color b){final x=luminance(a),y=luminance(b);return(math.max(x,y)+.05)/(math.min(x,y)+.05);}
-double luminance(Color c){double f(int v){final x=v/255;return x<=.04045?x/12.92:math.pow((x+.055)/1.055,2.4).toDouble();}return .2126*f(c.red)+.7152*f(c.green)+.0722*f(c.blue);}
-String hex(Color c)=>'#${c.toARGB32().toRadixString(16).padLeft(8,'0').substring(2).toUpperCase()}';
-
-void writeSummary() {
-  final root=Directory('docs/ui_snapshots');
-  final reports=root.existsSync()?root.listSync().whereType<File>().where((f)=>f.path.endsWith('.txt')&&!f.path.endsWith('SUMMARY.md')).toList():<File>[];
-  final findings=<String>[];
-  for(final file in reports){
-    final lines=file.readAsLinesSync();
-    final scenario=file.uri.pathSegments.last;
-    for(final line in lines){
-      if(line.contains('[FLAG')) findings.add('- $scenario — $line');
+  final types = <Type>[
+    ElevatedButton,
+    FilledButton,
+    OutlinedButton,
+    TextButton,
+    IconButton,
+    FloatingActionButton,
+    InkWell,
+    TextField,
+    Checkbox,
+    Switch,
+    Slider,
+    DropdownButton,
+    PopupMenuButton
+  ];
+  for (final type in types) {
+    for (final e
+        in find.byWidgetPredicate((w) => w.runtimeType == type).evaluate()) {
+      final r = e.findRenderObject();
+      if (r is RenderBox && r.hasSize) {
+        final s = r.size;
+        b.writeln(
+            '- ${e.widget.runtimeType}: ${s.width.toStringAsFixed(1)}×${s.height.toStringAsFixed(1)}${s.width < 48 || s.height < 48 ? ' [FLAG: below 48×48]' : ''}');
+      }
     }
   }
-  final output=StringBuffer()
+  final theme =
+      Theme.of(t.element(find.byKey(const ValueKey('snapshot-capture'))));
+  final c = theme.colorScheme;
+  b.writeln('\nKEY COLORS AND CONTRAST');
+  contrast(b, 'onSurface / surface', c.onSurface, c.surface);
+  contrast(b, 'onSurfaceVariant / surface', c.onSurfaceVariant, c.surface);
+  contrast(b, 'onPrimary / primary', c.onPrimary, c.primary);
+  contrast(b, 'onSecondary / secondary', c.onSecondary, c.secondary);
+  b.writeln('\nLAYOUT OVERFLOW / CLIPPING EXCEPTIONS');
+  if (errors.isEmpty)
+    b.writeln('None captured during pump.');
+  else
+    for (final e in errors) b.writeln('[FLAG] ${e.exception}');
+  b.writeln('\nWIDGET OUTLINE (top 6 levels; framework internals omitted)');
+  final rootElement = t.element(find.byKey(const ValueKey('snapshot-capture')));
+  void outline(Element e, int d) {
+    if (d > 5) return;
+    final name = e.widget.runtimeType.toString();
+    if (name.startsWith('_') || name.contains('RenderObject')) return;
+    b.writeln('${'  ' * d}- $name');
+    e.visitChildren((child) => outline(child, d + 1));
+  }
+
+  outline(rootElement, 0);
+  return b.toString();
+}
+
+void contrast(StringBuffer b, String label, Color fg, Color bg) {
+  final ratio = contrastRatio(fg, bg);
+  b.writeln(
+      '- $label: fg=${hex(fg)} bg=${hex(bg)} ratio=${ratio.toStringAsFixed(2)}:1${ratio < 4.5 ? ' [FLAG: below WCAG AA 4.5:1]' : ''}');
+}
+
+double contrastRatio(Color a, Color b) {
+  final x = luminance(a), y = luminance(b);
+  return (math.max(x, y) + .05) / (math.min(x, y) + .05);
+}
+
+double luminance(Color c) {
+  double f(int v) {
+    final x = v / 255;
+    return x <= .04045
+        ? x / 12.92
+        : math.pow((x + .055) / 1.055, 2.4).toDouble();
+  }
+
+  return .2126 * f(c.red) + .7152 * f(c.green) + .0722 * f(c.blue);
+}
+
+String hex(Color c) =>
+    '#${c.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
+
+void writeSummary() {
+  final root = Directory('docs/ui_snapshots');
+  final reports = root.existsSync()
+      ? root
+          .listSync()
+          .whereType<File>()
+          .where(
+              (f) => f.path.endsWith('.txt') && !f.path.endsWith('SUMMARY.md'))
+          .toList()
+      : <File>[];
+  final findings = <String>[];
+  for (final file in reports) {
+    final lines = file.readAsLinesSync();
+    final scenario = file.uri.pathSegments.last;
+    for (final line in lines) {
+      if (line.contains('[FLAG')) findings.add('- $scenario — $line');
+    }
+  }
+  final output = StringBuffer()
     ..writeln('# UI snapshot audit summary')
     ..writeln()
     ..writeln('Generated from ${reports.length} scenario reports.')
     ..writeln()
     ..writeln('## Flagged problems')
     ..writeln();
-  if(findings.isEmpty){output.writeln('No flagged small targets, WCAG contrast failures, or captured layout exceptions were found in the generated reports.');}
-  else {for(final finding in findings) output.writeln(finding);}
+  if (findings.isEmpty) {
+    output.writeln(
+        'No flagged small targets, WCAG contrast failures, or captured layout exceptions were found in the generated reports.');
+  } else {
+    for (final finding in findings) output.writeln(finding);
+  }
   File('docs/ui_snapshots/SUMMARY.md').writeAsStringSync(output.toString());
 }
