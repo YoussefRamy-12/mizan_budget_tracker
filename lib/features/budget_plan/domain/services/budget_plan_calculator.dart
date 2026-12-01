@@ -42,8 +42,11 @@ class BudgetPlanCalculator {
 
   /// Applies manual category amounts; they must balance to the bucket exactly.
   static void validateCategoryAmounts(int bucketMinor, List<int> amounts) {
-    if (amounts.isEmpty || amounts.any((amount) => amount < 0) ||
-        amounts.fold<int>(0, (sum, amount) => sum + amount) != bucketMinor) {
+    if (amounts.isEmpty ||
+        amounts.any((amount) => amount < 0) ||
+        amounts.fold<BigInt>(BigInt.zero,
+                (sum, amount) => sum + BigInt.from(amount)) !=
+            BigInt.from(bucketMinor)) {
       throw ArgumentError('Category amounts must balance exactly to the bucket.');
     }
   }
