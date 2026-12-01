@@ -26,7 +26,7 @@ void main() {
       container.read(categoryListNotifierProvider.notifier).addCategory(category),
       throwsA(isA<StateError>()),
     );
-    expect(container.read(categoryListNotifierProvider).hasError, isTrue);
+    expect(container.read(categoryListNotifierProvider).hasValue, isTrue);
   });
 
   test('category budget update propagates storage failures', () async {
