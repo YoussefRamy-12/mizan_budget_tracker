@@ -300,7 +300,14 @@ abstract final class BackupParser {
   static String serializeBackup({
     required List<BudgetCategory> categories,
     required List<MoneyTransaction> transactions,
-    Map<String, dynamic> settings = const {},
+    Map<String, dynamic> settings = const {
+      'setupCompleted': true,
+      'setupStep': 'finish',
+      'monthlyIncomeMinor': 0,
+      'currency': 'EGP',
+      'plan': null,
+      'draft': null,
+    },
   }) {
     final backup = BackupData(
       version: currentVersion,
