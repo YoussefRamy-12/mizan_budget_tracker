@@ -14,6 +14,7 @@ import '../features/data_protection/presentation/widgets/data_protection_banners
 import '../features/onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
 import '../features/budget_plan/data/services/budget_plan_file_service.dart';
 import '../features/shared/presentation/providers/storage_providers.dart';
+import '../features/onboarding/presentation/quick_setup_strings.dart';
 import '../features/transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../features/transactions/presentation/pages/transactions_page.dart';
 import '../features/transactions/presentation/providers/transaction_providers.dart';
@@ -359,13 +360,13 @@ class HomeShell extends ConsumerWidget {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                          content: Text('Budget plan export started')),
+                          content: Text(QuickSetupStrings.backupExportStarted)),
                     );
                   }
                 } catch (error) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Could not export plan: $error')),
+                      SnackBar(content: Text('${QuickSetupStrings.exportFailed} $error')),
                     );
                   }
                 }
@@ -392,7 +393,7 @@ class HomeShell extends ConsumerWidget {
                 child: Row(children: [
                   Icon(Icons.account_balance_wallet_outlined, size: 18),
                   SizedBox(width: 10),
-                  Text('Budget plan'),
+                  Text(QuickSetupStrings.menuBudgetPlan),
                 ]),
               ),
               PopupMenuItem(
@@ -400,7 +401,7 @@ class HomeShell extends ConsumerWidget {
                 child: Row(children: [
                   Icon(Icons.file_download_outlined, size: 18),
                   SizedBox(width: 10),
-                  Text('Export budget plan'),
+                  Text(QuickSetupStrings.exportBudgetPlan),
                 ]),
               ),
               PopupMenuItem(
