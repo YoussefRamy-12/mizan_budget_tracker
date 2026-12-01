@@ -1,4 +1,6 @@
-# Mizan Architecture Audit — Initial Source Review
+# Historical Mizan Architecture Audit — Superseded
+
+> **Historical document:** This audit describes the original single-file ZIP reviewed before the MVVM/Clean Architecture refactor. It does not describe the current repository. For the current source tree, storage contract, backup formats, and runtime behavior, see [ARCHITECTURE.md](ARCHITECTURE.md). The findings below are retained only as historical context.
 
 ## Scope and limitations
 
