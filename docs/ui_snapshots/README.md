@@ -7,12 +7,10 @@ This suite is intentionally separate from the normal fast test run. It is toolin
 From the repository root on Windows with Flutter stable and PowerShell 7 installed:
 
 ```powershell
-flutter pub get
-flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
-./scripts/make_contact_sheet.ps1
-
-After the first baseline is created, omit `--update-goldens` to verify snapshots without changing them.
+./scripts/generate_ui_snapshots.ps1
 ```
+
+By default the script regenerates the golden baselines. After the first baseline is created, run `./scripts/generate_ui_snapshots.ps1 -Verify` to verify snapshots without changing them.
 
 The test writes one text audit per scenario to this directory and golden PNGs to `png/`. Run the same test with `--update-goldens` when intentionally accepting visual baseline changes:
 
