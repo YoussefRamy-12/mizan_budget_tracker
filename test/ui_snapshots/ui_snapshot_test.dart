@@ -742,7 +742,9 @@ void writeSummary() {
             .trim()
             .replaceAll(RegExp(r'\d+(?:\.\d+)?'), '#')
             .replaceAll(RegExp(r'\s+'), ' ');
-        layoutIssues[screen]!.add(context);
+        if (context != 'Context: during layout') {
+          layoutIssues[screen]!.add(context);
+        }
       } else if (line.startsWith('[FLAG]')) {
         final normalized = line
             .replaceAll(RegExp(r'\d+(?:\.\d+)?'), '#')
