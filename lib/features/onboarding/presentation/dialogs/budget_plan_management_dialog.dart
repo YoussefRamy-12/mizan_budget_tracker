@@ -23,6 +23,7 @@ abstract final class BudgetPlanManagementDialog {
         final categoryRows = ids.map((id) {
           final category = categoriesById[id];
           return {
+            if (category != null) 'id': category.id,
             'name': category?.name ??
                 bucket['name'] ??
                 QuickSetupStrings.categoryFallback,
