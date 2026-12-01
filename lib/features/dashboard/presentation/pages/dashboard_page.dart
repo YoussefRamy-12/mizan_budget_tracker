@@ -74,7 +74,9 @@ class DashboardPage extends ConsumerWidget {
                     : 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: c.maxWidth > 850 ? 1.55 : 1.35,
+            childAspectRatio: MediaQuery.textScalerOf(ctx).scale(1) >= 1.5
+                ? .95
+                : (c.maxWidth > 850 ? 1.55 : 1.35),
             children: [
               _buildMetricCard(
                 context,
@@ -133,7 +135,8 @@ class DashboardPage extends ConsumerWidget {
                     : 3,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 1.05,
+            childAspectRatio:
+                MediaQuery.textScalerOf(ctx).scale(1) >= 1.5 ? .82 : 1.05,
             children: categories
                 .take(14)
                 .map((cat) => QuickAddTile(category: cat, dark: dark))
