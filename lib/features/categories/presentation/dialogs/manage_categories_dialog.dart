@@ -104,20 +104,29 @@ class ManageCategoriesDialog extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () {
+            onPressed: () async {
               final int? limit = _parseLimit(limitCtrl.text);
-              if (nameCtrl.text.trim().isNotEmpty) {
-                final updated = category.copyWith(
-                  name: nameCtrl.text.trim(),
-                  monthlyLimitMinorUnits: (limit != null && limit >= 0)
-                      ? limit
-                      : category.monthlyLimitMinorUnits,
+              if (nameCtrl.text.trim().isEmpty || limit == null || limit < 0) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Enter a valid category name and non-negative budget.')),
                 );
-                ref
-                    .read(categoryListNotifierProvider.notifier)
-                    .updateCategory(updated);
+                return;
               }
-              Navigator.pop(d);
+              final updated = category.copyWith(
+                name: nameCtrl.text.trim(),
+                monthlyLimitMinorUnits: limit,
+              );
+              try {
+                await ref.read(categoryListNotifierProvider.notifier)
+                    .updateCategory(updated);
+                if (d.mounted) Navigator.pop(d);
+              } catch (error) {
+                if (d.mounted) {
+                  ScaffoldMessenger.of(d).showSnackBar(
+                    SnackBar(content: Text('Could not save category: $error')),
+                  );
+                }
+              }
             },
             child: const Text('Save'),
           ),
@@ -147,21 +156,32 @@ class ManageCategoriesDialog extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () {
-              if (nameCtrl.text.trim().isNotEmpty) {
-                const palette = AppColors.categoryPalette;
-                final newCategory = BudgetCategory(
-                  id: DateTime.now().microsecondsSinceEpoch.toString(),
-                  name: nameCtrl.text.trim(),
-                  iconCode: Icons.category.codePoint,
-                  colorValue: palette[existingCount % palette.length],
-                  monthlyLimit: 0,
+            onPressed: () async {
+              if (nameCtrl.text.trim().isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Enter a category name.')),
                 );
-                ref
-                    .read(categoryListNotifierProvider.notifier)
-                    .addCategory(newCategory);
+                return;
               }
-              Navigator.pop(d);
+              const palette = AppColors.categoryPalette;
+              final newCategory = BudgetCategory(
+                id: DateTime.now().microsecondsSinceEpoch.toString(),
+                name: nameCtrl.text.trim(),
+                iconCode: Icons.category.codePoint,
+                colorValue: palette[existingCount % palette.length],
+                monthlyLimit: 0,
+              );
+              try {
+                await ref.read(categoryListNotifierProvider.notifier)
+                    .addCategory(newCategory);
+                if (d.mounted) Navigator.pop(d);
+              } catch (error) {
+                if (d.mounted) {
+                  ScaffoldMessenger.of(d).showSnackBar(
+                    SnackBar(content: Text('Could not save category: $error')),
+                  );
+                }
+              }
             },
             child: const Text('Add'),
           ),
