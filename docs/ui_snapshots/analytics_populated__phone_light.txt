@@ -162,8 +162,27 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - HomeShell
-  - ScrollNotificationObserver
-    - NotificationListener<ScrollMetricsNotification>
-      - NotificationListener<ScrollNotification>
-        - AnimatedPhysicalModel
-          - PhysicalModel
+  - AnimatedDefaultTextStyle
+    - CustomMultiChildLayout
+      - LayoutId
+        - KeyedSubtree
+          - GlowingOrb
+          - GlowingOrb
+          - ExcludeSemantics
+          - RichText
+          - IconButton
+          - RichText
+          - IconButton
+          - IconButton
+          - PopupMenuButton<String>
+          - DataProtectionBanners
+          - KeyedSubtree
+      - LayoutId
+        - AnimatedDefaultTextStyle
+          - MergeSemantics
+          - MergeSemantics
+          - MergeSemantics
+          - MergeSemantics
+      - LayoutId
+        - ScaleTransition
+          - FadeTransition

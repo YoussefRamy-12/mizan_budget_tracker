@@ -42,9 +42,16 @@ LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 None captured during pump.
 
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
-- ScrollNotificationObserver
-  - NotificationListener<ScrollMetricsNotification>
-    - NotificationListener<ScrollNotification>
-      - AnimatedPhysicalModel
-        - PhysicalModel
-          - NotificationListener<LayoutChangedNotification>
+- AnimatedDefaultTextStyle
+  - CustomMultiChildLayout
+    - LayoutId
+      - KeyedSubtree
+        - StretchingOverscrollIndicator
+          - StretchEffect
+    - LayoutId
+      - FlexibleSpaceBarSettings
+        - AppBar
+          - AnnotatedRegion<SystemUiOverlayStyle>
+    - LayoutId
+      - ScaleTransition
+        - RotationTransition

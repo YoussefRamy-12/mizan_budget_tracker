@@ -80,9 +80,17 @@ None captured during pump.
 WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - Dialog
   - PhysicalShape
-    - NotificationListener<LayoutChangedNotification>
-      - AnimatedDefaultTextStyle
-        - Scrollable
-          - StretchingOverscrollIndicator
-        - OverflowBar
-          - TextButton
+    - AnimatedDefaultTextStyle
+      - StretchingOverscrollIndicator
+        - StretchEffect
+          - ExcludeSemantics
+          - RichText
+          - ExcludeSemantics
+          - RichText
+          - RichText
+          - RichText
+          - TabBar
+          - TabBarView
+      - OverflowBar
+        - TextButton
+          - PhysicalShape
