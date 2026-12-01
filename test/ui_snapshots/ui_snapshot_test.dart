@@ -336,34 +336,17 @@ Future<void> pumpAbout(WidgetTester t) async {
 
 Future<void> pumpMenu(WidgetTester t) async {
   await t.pumpWidget(capture(
-    MaterialApp(
-      theme: snapshotTheme(activeViewport),
-      home: Scaffold(
-        body: Center(
-          child: PopupMenuButton<String>(
-            tooltip: 'Appearance and information',
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'system', child: Text('System theme')),
-              PopupMenuItem(value: 'light', child: Text('Light theme')),
-              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'budget_plan',
-                child: Text('Manage budget plan'),
-              ),
-              PopupMenuItem(
-                value: 'export_plan',
-                child: Text('Export budget plan'),
-              ),
-              PopupMenuItem(value: 'about', child: Text('About Mizan')),
-            ],
-          ),
-        ),
+    scope(
+      empty: false,
+      child: MaterialApp(
+        theme: snapshotTheme(activeViewport),
+        home: const HomeShell(),
       ),
     ),
     activeViewport,
   ));
-  await t.tap(find.byTooltip('Appearance and information'));
+  await t.pumpAndSettle();
+  await t.tap(find.byTooltip('Profile and menu'));
   await t.pumpAndSettle();
 }
 
@@ -506,8 +489,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
         'previous month IconButton': previousMonth,
         'month selector Text': monthLabel,
         'next month IconButton': find.byTooltip('Next month'),
-        'backup IconButton': find.byTooltip('Backup & Restore'),
-        'profile PopupMenuButton': find.byTooltip('Appearance and information'),
+        'profile/menu IconButton': find.byTooltip('Profile and menu'),
       };
       for (final entry in widgets.entries) {
         if (entry.value.evaluate().isEmpty) continue;
