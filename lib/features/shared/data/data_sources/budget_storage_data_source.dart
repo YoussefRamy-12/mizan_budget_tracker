@@ -162,6 +162,13 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     };
     if (!steps.contains(settings['setupStep'])) {
       settings['setupStep'] = 'welcome';
+      if (settings['draft'] is Map) {
+        settings['draft'] = {
+          ...Map<String, dynamic>.from(settings['draft'] as Map),
+          'step': 0,
+          'stepName': 'welcome',
+        };
+      }
     }
     return settings;
   }
