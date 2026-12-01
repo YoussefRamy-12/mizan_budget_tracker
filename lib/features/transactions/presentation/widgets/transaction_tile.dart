@@ -47,8 +47,8 @@ class TransactionTile extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.black.withValues(alpha: 0.04),
+                    ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.05)
+                    : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: Theme.of(context)
@@ -114,7 +114,7 @@ class TransactionTile extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppDesignTokens.warningFill,
-              foregroundColor: Colors.white,
+              foregroundColor: AppDesignTokens.warningForeground,
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
