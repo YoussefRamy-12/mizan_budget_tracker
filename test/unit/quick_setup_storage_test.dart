@@ -10,6 +10,7 @@ import 'package:budget_glass/features/onboarding/presentation/providers/quick_se
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
+import 'package:budget_glass/features/budget_plan/domain/services/budget_plan_recalculator.dart';
 
 void main() {
   setUp(() {
@@ -205,4 +206,50 @@ void main() {
     expect(refreshed.transactions, hasLength(1));
     expect(refreshed.settings['setupCompleted'], isFalse);
   });
+  test('limit recalculation previews changes and applies only when requested',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    final source = SharedPreferencesBudgetDataSource(prefs);
+    final initial = await source.loadState();
+    final food = BudgetCategory.minorUnits(
+      id: 'food',
+      name: 'Food',
+      iconCode: 1,
+      colorValue: 1,
+      monthlyLimitMinorUnits: 5000,
+    );
+    await source.saveState(initial.copyWith(
+      categories: [food],
+      settings: {
+        ...initial.settings,
+        'setupCompleted': true,
+        'setupStep': 'finish',
+        'monthlyIncomeMinor': 100000,
+        'plan': {
+          'name': 'Simple',
+          'buckets': [
+            {
+              'id': 'needs',
+              'name': 'Needs',
+              'percentage': 100,
+              'type': 'spending',
+              'categoryIds': ['food'],
+            },
+          ],
+        },
+      },
+    ));
+
+    final service = BudgetPlanRecalculator(source);
+    final preview = await service.preview();
+    expect(preview.single.oldLimitMinor, 5000);
+    expect(preview.single.newLimitMinor, 100000);
+    expect((await source.loadState()).categories.single.monthlyLimitMinorUnits,
+        5000);
+
+    await service.apply();
+    expect((await source.loadState()).categories.single.monthlyLimitMinorUnits,
+        100000);
+  });
+
 }
