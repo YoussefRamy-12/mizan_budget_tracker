@@ -184,7 +184,7 @@ class HomeShell extends ConsumerWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: dark ? AppColors.darkGradient : AppColors.lightGradient,
+            colors: [dark ? AppDesignTokens.darkBackground : AppDesignTokens.lightBackground, dark ? AppDesignTokens.darkSurface : AppDesignTokens.lightSurface],
           ),
         ),
         child: SafeArea(
