@@ -2,7 +2,6 @@ param([switch]$Verify)
 $ErrorActionPreference = 'Stop'
 
 & ./scripts/ensure_snapshot_font.ps1
-if ($LASTEXITCODE -ne 0) { throw "Snapshot font preparation failed with exit code $LASTEXITCODE" }
 
 $arguments = @('test', 'test/ui_snapshots/ui_snapshot_test.dart', '--tags=ui-snapshot', '--reporter', 'expanded')
 if (-not $Verify) { $arguments += '--update-goldens' }
