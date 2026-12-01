@@ -173,3 +173,8 @@ Use a disposable browser profile for every first-launch and migration case.
 - [ ] From Budget plan, choose Recalculate limits from plan. Confirm old and proposed amounts are previewed, Cancel makes no changes, and Confirm applies the proposed limits in one save.
 - [ ] Confirm backup v1 and v2 files still import; newly exported full backups use v3 and include settings.
 - [ ] Record the Analytics savings rate before and after recording a transaction against a saving-classified category. Confirm planned limits alone do not increase the savings rate.
+
+
+## CI release gate
+
+- [ ] Confirm the pull-request workflow runs `scripts/verify.ps1` on the PR head branch and records the actual formatter, analyzer, test, and web-build outcomes.
