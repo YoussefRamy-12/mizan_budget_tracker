@@ -31,6 +31,8 @@ class TransactionsPage extends ConsumerWidget {
           title: 'Your activity',
           subtitle: '${filtered.length} transactions',
           trailing: IconButton(
+            tooltip: 'Add transaction',
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             onPressed: () => AddTransactionDialog.show(context),
             icon: const Icon(Icons.add_circle_outline),
           ),
@@ -39,20 +41,18 @@ class TransactionsPage extends ConsumerWidget {
         GlassCard(
           dark: dark,
           padding: const EdgeInsets.all(5),
-          child: Row(
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceEvenly,
             children: ['All', 'Expenses', 'Income'].map((f) {
               final isSelected = currentFilter == f;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(3),
-                  child: AppChip(
-                    label: f,
-                    selected: isSelected,
-                    onSelected: (_) {
-                      ref.read(transactionFilterProvider.notifier).state = f;
-                    },
-                  ),
-                ),
+              return AppChip(
+                label: f,
+                selected: isSelected,
+                onSelected: (_) {
+                  ref.read(transactionFilterProvider.notifier).state = f;
+                },
               );
             }).toList(),
           ),
