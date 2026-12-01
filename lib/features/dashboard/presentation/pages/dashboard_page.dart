@@ -242,7 +242,7 @@ class DashboardPage extends ConsumerWidget {
                                               .onSurface
                                               .withValues(alpha: .07),
                                           color: pct > .9
-                                              ? AppDesignTokens.warningFill
+                                              ? Theme.of(context).colorScheme.error
                                               : Theme.of(context).colorScheme.primary,
                                         ),
                                       ),
