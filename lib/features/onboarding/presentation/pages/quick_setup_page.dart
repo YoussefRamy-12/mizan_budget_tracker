@@ -670,6 +670,13 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
         );
       case 5:
         final amounts = _bucketAmounts();
+        final totalAllocated = _buckets
+            .expand((bucket) => bucket.categories)
+            .fold<BigInt>(
+              BigInt.zero,
+              (sum, category) => sum + BigInt.from(category.amountMinor),
+            );
+        final remaining = BigInt.from(_incomeMinor) - totalAllocated;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
