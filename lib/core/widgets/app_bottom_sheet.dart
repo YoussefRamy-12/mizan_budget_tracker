@@ -24,6 +24,7 @@ class AppBottomSheet extends StatelessWidget {
     bool isScrollControlled = true,
     bool useRootNavigator = false,
   }) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return showModalBottomSheet<T>(
       context: context,
       useRootNavigator: useRootNavigator,
@@ -32,6 +33,13 @@ class AppBottomSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       elevation: 0,
       showDragHandle: false,
+      sheetAnimationStyle: reduceMotion
+          ? AnimationStyle.noAnimation
+          : const AnimationStyle(
+              duration: AppDesignTokens.durationSheet,
+              reverseDuration: AppDesignTokens.durationSheet,
+              curve: AppDesignTokens.curveSheet,
+            ),
       builder: builder,
     );
   }

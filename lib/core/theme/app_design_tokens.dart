@@ -49,4 +49,5 @@ abstract final class AppDesignTokens {
 
   static const curveStandard = Curves.easeOutCubic;
   static const curveEntry = Curves.easeOutQuart;
+  static const curveSheet = Curves.easeOutBack;
 }
