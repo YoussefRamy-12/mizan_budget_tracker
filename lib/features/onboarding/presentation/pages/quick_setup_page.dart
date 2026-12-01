@@ -290,6 +290,7 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
                 );
               }).toList(),
             )),
+            ),
           ),
           actions: [
             TextButton(
