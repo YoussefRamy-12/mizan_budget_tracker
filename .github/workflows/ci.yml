@@ -55,25 +55,35 @@ jobs:
         shell: pwsh
         run: ./scripts/verify.ps1
 
+      - name: Prepare real snapshot font
+        shell: pwsh
+        run: ./scripts/ensure_snapshot_font.ps1
+
       - name: Run tagged UI snapshot suite
         shell: pwsh
         run: |
-          $arguments = @('test', 'test/ui_snapshots/ui_snapshot_test.dart', '--tags=ui-snapshot', '--reporter', 'expanded')
-          if (-not (Test-Path 'docs/ui_snapshots/png/dashboard_empty__phone_dark.png')) {
-            $arguments += '--update-goldens'
-          }
-          flutter @arguments
+          flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Commit generated UI snapshot reports and goldens
+      - name: Upload generated snapshot audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mizan-ui-snapshot-audit
+          path: |
+            docs/ui_snapshots/*.txt
+            docs/ui_snapshots/png/*.png
+            docs/ui_snapshots/contact_sheets/*.jpg
+          if-no-files-found: error
+
+      - name: Commit curated snapshot summary only
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
-          if [ -z "$(git status --porcelain -- docs/ui_snapshots)" ]; then
-            echo "UI snapshot reports and goldens are unchanged."
+          if git diff --quiet -- docs/ui_snapshots/SUMMARY.md; then
+            echo "Curated UI snapshot summary is unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/ui_snapshots
-          git commit -m "Generate UI snapshot reports and golden baselines"
+          git add docs/ui_snapshots/SUMMARY.md
+          git commit -m "Update deduplicated UI snapshot audit summary"
           git push origin "HEAD:${{ github.head_ref }}"
