@@ -68,6 +68,6 @@ See [Architecture](docs/ARCHITECTURE.md), [storage migration and rollback](docs/
 
 - `lib/app/`: app composition and responsive navigation shell
 - `lib/core/`: shared errors, constants, theme, formatting, and money primitives
-- `lib/features/`: feature-oriented presentation, domain, and data layers (about, dashboard, transactions, categories, budgets, analytics, backup)
+- `lib/features/`: feature-oriented presentation, domain, and data layers (about, data protection, dashboard, transactions, categories, budgets, analytics, backup)
 - `test/`: unit and widget regression tests
 - `docs/`: architecture, migration, and manual verification notes
