@@ -216,31 +216,45 @@ class HomeShell extends ConsumerWidget {
             icon: const Icon(Icons.backup_outlined),
           ),
           const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'About Mizan',
-            onPressed: () => AboutScreen.show(context),
-            icon: const Icon(Icons.info_outline_rounded),
-          ),
-          const SizedBox(width: 4),
-          PopupMenuButton<ThemeMode>(
-            tooltip: 'Appearance',
+          PopupMenuButton<String>(
+            tooltip: 'Appearance and information',
             icon: Icon(
                 dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
-            onSelected: (mode) {
-              ref.read(themeModeProvider.notifier).state = mode;
+            onSelected: (value) {
+              if (value == 'about') {
+                AboutScreen.show(context);
+              } else {
+                final mode = switch (value) {
+                  'light' => ThemeMode.light,
+                  'dark' => ThemeMode.dark,
+                  _ => ThemeMode.system,
+                };
+                ref.read(themeModeProvider.notifier).state = mode;
+              }
             },
             itemBuilder: (_) => const [
               PopupMenuItem(
-                value: ThemeMode.system,
+                value: 'system',
                 child: Text('System theme'),
               ),
               PopupMenuItem(
-                value: ThemeMode.light,
+                value: 'light',
                 child: Text('Light theme'),
               ),
               PopupMenuItem(
-                value: ThemeMode.dark,
+                value: 'dark',
                 child: Text('Dark theme'),
+              ),
+              PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'about',
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded, size: 18),
+                    SizedBox(width: 10),
+                    Text('About Mizan'),
+                  ],
+                ),
               ),
             ],
           ),
