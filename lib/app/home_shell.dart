@@ -328,7 +328,6 @@ class HomeShell extends ConsumerWidget {
             const Spacer(),
           IconButton(
             tooltip: 'Previous month',
-            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             onPressed: () {
               ref.read(selectedMonthProvider.notifier).state =
                   DateTime(month.year, month.month - 1);
