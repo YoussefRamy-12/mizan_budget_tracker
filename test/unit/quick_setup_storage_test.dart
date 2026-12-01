@@ -73,10 +73,12 @@ void main() {
     await source.saveState(state.copyWith(settings: {
       ...state.settings,
       'setupStep': 'future-step',
+      'draft': {'step': 5, 'stepName': 'unknown'},
     }));
 
     final refreshed = await source.loadState();
     expect(refreshed.settings['setupStep'], 'welcome');
+    expect((refreshed.settings['draft'] as Map)['step'], 0);
     expect(refreshed.settings['setupCompleted'], isFalse);
   });
 
