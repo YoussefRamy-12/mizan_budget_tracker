@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/widgets/amount_keypad.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../domain/entities/money_transaction.dart';
@@ -139,7 +140,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   ? 'Transaction updated successfully'
                   : 'Transaction saved successfully',
             ),
-            backgroundColor: AppColors.mint,
+            backgroundColor: AppDesignTokens.darkAccentText,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -188,22 +189,22 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   padding: const EdgeInsets.all(10),
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.coral.withValues(alpha: 0.15),
+                    color: AppDesignTokens.warningFill.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: AppColors.coral.withValues(alpha: 0.4),
+                      color: AppDesignTokens.warningFill.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.error_outline,
-                          color: AppColors.coral, size: 20),
+                          color: AppDesignTokens.warningFill, size: 20),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage!,
                           style: const TextStyle(
-                            color: AppColors.coral,
+                            color: AppDesignTokens.warningFill,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -237,22 +238,26 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                       },
               ),
               const SizedBox(height: 14),
-              TextField(
+              AmountKeypad(
                 controller: _amountCtrl,
-                enabled: !_isSaving,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) {
+                label: 'Amount *',
+                onAmountChanged: (_) {
                   if (_amountError != null) {
                     setState(() => _amountError = null);
                   }
                 },
-                decoration: InputDecoration(
-                  labelText: 'Amount *',
-                  prefixText: 'EGP ',
-                  errorText: _amountError,
-                ),
               ),
+              if (_amountError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    _amountError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 12),
               TextField(
                 controller: _titleCtrl,
@@ -321,6 +326,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                             );
                             if (picked != null) setState(() => _date = picked);
                           },
+                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                     child: const Text('Change date'),
                   ),
                 ],
@@ -337,8 +343,8 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
         FilledButton(
           onPressed: _isSaving ? null : _submit,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.violet,
-            foregroundColor: Colors.white,
+            backgroundColor: AppDesignTokens.accentFill,
+            foregroundColor: AppDesignTokens.accentForeground,
           ),
           child: _isSaving
               ? const SizedBox(
