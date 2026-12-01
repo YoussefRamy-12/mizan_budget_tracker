@@ -182,7 +182,10 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
     return AppBottomSheet(
       title: dialogTitle,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
+        constraints: BoxConstraints(
+          maxWidth: 480,
+          maxHeight: MediaQuery.sizeOf(context).height * .85,
+        ),
         child: SingleChildScrollView(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: Column(
