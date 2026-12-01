@@ -45,4 +45,23 @@ void main() {
     expect(_contrast(AppDesignTokens.accentForeground, AppDesignTokens.accentFill), greaterThanOrEqualTo(4.5));
     expect(_contrast(AppDesignTokens.warningForeground, AppDesignTokens.warningFill), greaterThanOrEqualTo(4.5));
   });
+
+  test('interactive outlines meet 3:1 non-text contrast on all surfaces', () {
+    const darkBackgrounds = [
+      AppDesignTokens.darkBackground,
+      AppDesignTokens.darkSurface,
+      AppDesignTokens.darkElevated,
+    ];
+    const lightBackgrounds = [
+      AppDesignTokens.lightBackground,
+      AppDesignTokens.lightSurface,
+      AppDesignTokens.lightElevated,
+    ];
+    for (final background in darkBackgrounds) {
+      expect(_contrast(AppDesignTokens.darkOutline, background), greaterThanOrEqualTo(3));
+    }
+    for (final background in lightBackgrounds) {
+      expect(_contrast(AppDesignTokens.lightOutline, background), greaterThanOrEqualTo(3));
+    }
+  });
 }

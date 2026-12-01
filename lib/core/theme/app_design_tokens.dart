@@ -6,7 +6,7 @@ abstract final class AppDesignTokens {
   static const darkElevated = Color(0xFF1B2430);
   static const darkText = Color(0xFFF4F7F0);
   static const darkMuted = Color(0xFFAAB5C2);
-  static const darkOutline = Color(0xFF526071);
+  static const darkOutline = Color(0xFF7C8B9C);
   static const lightBackground = Color(0xFFF4F6F2);
   static const lightSurface = Color(0xFFFFFFFF);
   static const lightElevated = Color(0xFFEEF2EA);
