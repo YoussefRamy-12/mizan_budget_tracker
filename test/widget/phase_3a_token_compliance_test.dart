@@ -6,6 +6,7 @@ void main() {
   test('redesigned screens use design tokens instead of the legacy palette', () {
     const redesignedScreens = [
       'lib/app/home_shell.dart',
+      'lib/features/data_protection/presentation/widgets/data_protection_banners.dart',
       'lib/features/dashboard/presentation/pages/dashboard_page.dart',
       'lib/features/transactions/presentation/pages/transactions_page.dart',
       'lib/features/transactions/presentation/dialogs/add_transaction_dialog.dart',
