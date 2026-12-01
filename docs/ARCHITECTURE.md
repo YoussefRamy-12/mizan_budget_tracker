@@ -117,3 +117,7 @@ A repository read-modify-write calls `loadState()`, and the storage data source 
 6. After deployment, smoke-test local persistence, month navigation, theme switching, backup export, and backup restore on the deployed origin.
 
 For rollback, follow the schema migration and rollback procedure above; never point a v1 release directly at a v2 dataset.
+
+## CI verification
+
+The release workflow resolves dependencies, formats Dart source, checks that formatting is stable, runs `flutter analyze`, executes `flutter test`, and builds the web release with `--base-href /`. The workflow commits formatter and lockfile updates to same-repository pull-request branches before running the remaining checks.
