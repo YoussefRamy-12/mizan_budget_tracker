@@ -8,7 +8,11 @@ coverage/
 .flutter-plugins
 .flutter-plugins-dependencies
 
-# Firebase local state and debug logs
+# Firebase local state and project selection
+.firebaserc
+.firebase/
+
+# Firebase debug logs
 .firebase/
 firebase-debug.log
 firestore-debug.log
