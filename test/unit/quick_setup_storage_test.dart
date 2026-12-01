@@ -251,7 +251,8 @@ void main() {
     expect((await source.loadState()).categories.single.monthlyLimitMinorUnits,
         100000);
   });
-  test('editing a plan maps to existing category IDs instead of duplicating them',
+  test(
+      'editing a plan maps to existing category IDs instead of duplicating them',
       () async {
     final prefs = await SharedPreferences.getInstance();
     final source = SharedPreferencesBudgetDataSource(prefs);
@@ -295,5 +296,4 @@ void main() {
       ['food'],
     );
   });
-
 }
