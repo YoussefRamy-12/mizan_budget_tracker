@@ -97,8 +97,8 @@ class TransactionTile extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: transaction.type == TxType.income
-                          ? AppDesignTokens.darkAccentText
-                          : AppDesignTokens.warningFill,
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ],
@@ -188,7 +188,7 @@ class TransactionTile extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 fontSize: compact ? 12 : 13,
                 color: transaction.type == TxType.income
-                    ? AppDesignTokens.darkAccentText
+                    ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).colorScheme.onSurface,
               ),
             ),
