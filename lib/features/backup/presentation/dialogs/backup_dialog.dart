@@ -118,7 +118,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
           .recordSuccessfulBackupExport();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Backup JSON copied to clipboard'),
             backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
@@ -248,7 +248,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       await ref.read(backupServiceProvider).undoLastRestore();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Previous data restored successfully.'),
           backgroundColor: Theme.of(context).colorScheme.primary,
           behavior: SnackBarBehavior.floating,
