@@ -170,5 +170,6 @@ Use a disposable browser profile for every first-launch and migration case.
 - [ ] Confirm an existing schema v3 payload with setupCompleted=false always shows the wizard, even if categories or transactions are present.
 - [ ] Confirm an unknown setupStep falls back to welcome.
 - [ ] Confirm a schema version higher than 3 is rejected without changing the stored payload.
+- [ ] From Budget plan, choose Recalculate limits from plan. Confirm old and proposed amounts are previewed, Cancel makes no changes, and Confirm applies the proposed limits in one save.
 - [ ] Confirm backup v1 and v2 files still import; newly exported full backups use v3 and include settings.
 - [ ] Record the Analytics savings rate before and after recording a transaction against a saving-classified category. Confirm planned limits alone do not increase the savings rate.
