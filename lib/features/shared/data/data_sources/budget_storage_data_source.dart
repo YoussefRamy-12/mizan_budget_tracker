@@ -315,8 +315,10 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     final plan = value['plan'];
     if (plan is Map) {
       final buckets = plan['buckets'];
-      if (plan['name'] is! String || buckets is! List ||
-          buckets.isEmpty || buckets.length > 12) {
+      if (plan['name'] is! String ||
+          (plan['name'] as String).trim().isEmpty ||
+          (plan['name'] as String).length > 40 ||
+          buckets is! List || buckets.isEmpty || buckets.length > 12) {
         throw const FormatException('Invalid budget plan in schema v3.');
       }
       final categoryIds = (map['categories'] as List)
@@ -324,6 +326,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           .toSet();
       final referencedIds = <String>{};
       var percentageTotal = 0;
+      var categoryCount = 0;
       for (final item in buckets) {
         if (item is! Map) {
           throw const FormatException('Invalid budget plan bucket.');
@@ -332,8 +335,10 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         final ids = bucket['categoryIds'];
         final percentage = bucket['percentage'];
         if (bucket['id'] is! String ||
+            (bucket['id'] as String).trim().isEmpty ||
             bucket['name'] is! String ||
             (bucket['name'] as String).trim().isEmpty ||
+            (bucket['name'] as String).length > 40 ||
             percentage is! int ||
             percentage < 1 ||
             percentage > 100 ||
@@ -344,9 +349,10 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           throw const FormatException('Invalid budget plan bucket.');
         }
         percentageTotal += percentage;
+        categoryCount += ids.length;
         referencedIds.addAll(ids.cast<String>());
       }
-      if (percentageTotal != 100 ||
+      if (percentageTotal != 100 || categoryCount > 30 ||
           referencedIds.length != (buckets as List).fold<int>(
             0,
             (sum, item) => sum +
