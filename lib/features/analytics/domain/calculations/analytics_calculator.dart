@@ -6,8 +6,9 @@ abstract final class AnalyticsCalculator {
       List<MoneyTransaction> transactions) {
     final groups = <String, int>{};
     for (final t in transactions) {
-      if (t.type == TxType.expense)
+      if (t.type == TxType.expense) {
         groups[t.categoryId] = (groups[t.categoryId] ?? 0) + t.amountMinorUnits;
+      }
     }
     return groups;
   }
