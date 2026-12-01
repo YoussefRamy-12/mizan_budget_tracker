@@ -26,7 +26,7 @@ void main() {
     for (final path in redesignedScreens) {
       final source = File(path).readAsStringSync();
       expect(source, isNot(contains('Colors.')), reason: '$path must not use raw Material palette colors.');
-      expect(RegExp(r'\\bColor\\s*\\(').hasMatch(source), isFalse,
+      expect(RegExp(r'\bColor\s*\(').hasMatch(source), isFalse,
           reason: '$path must not embed raw color literals.');
       expect(
         source,
