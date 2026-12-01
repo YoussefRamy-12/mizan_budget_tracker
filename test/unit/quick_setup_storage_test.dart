@@ -149,4 +149,39 @@ void main() {
     );
   });
 
+  test('schema v3 with saved records and setupCompleted false still requires setup',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    final source = SharedPreferencesBudgetDataSource(prefs);
+    final initial = await source.loadState();
+    final category = BudgetCategory.minorUnits(
+      id: 'food',
+      name: 'Food',
+      iconCode: 1,
+      colorValue: 1,
+      monthlyLimitMinorUnits: 10000,
+    );
+    final transaction = MoneyTransaction.minorUnits(
+      id: 'tx-existing',
+      title: 'Lunch',
+      categoryId: 'food',
+      amountMinorUnits: 500,
+      type: TxType.expense,
+      date: DateTime(2026, 12, 1),
+    );
+    await source.saveState(initial.copyWith(
+      categories: [category],
+      transactions: [transaction],
+      settings: {
+        ...initial.settings,
+        'setupCompleted': false,
+      },
+    ));
+
+    final refreshed = await source.loadState();
+    expect(refreshed.categories, hasLength(1));
+    expect(refreshed.transactions, hasLength(1));
+    expect(refreshed.settings['setupCompleted'], isFalse);
+  });
+
 }
