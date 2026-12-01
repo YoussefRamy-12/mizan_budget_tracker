@@ -254,6 +254,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           (row['name'] as String).trim().isEmpty ||
           row['monthlyLimit'] is! int ||
           (row['monthlyLimit'] as int) < 0 ||
+          (row['monthlyLimit'] as int) > MoneyUnits.maximumSafeMinorUnits ||
           (row['iconCode'] != null && row['iconCode'] is! num) ||
           (row['colorValue'] != null && row['colorValue'] is! num)) {
         throw const FormatException('Invalid category data in schema v2');
@@ -272,6 +273,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           (row['id'] as String).trim().isEmpty ||
           row['amount'] is! int ||
           (row['amount'] as int) <= 0 ||
+          (row['amount'] as int) > MoneyUnits.maximumSafeMinorUnits ||
           (row['type'] != 'income' && row['type'] != 'expense') ||
           row['date'] is! String ||
           DateTime.tryParse(row['date'] as String) == null ||
@@ -306,6 +308,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         value['setupStep'] is! String ||
         value['monthlyIncomeMinor'] is! int ||
         (value['monthlyIncomeMinor'] as int) < 0 ||
+        (value['monthlyIncomeMinor'] as int) > MoneyUnits.maximumSafeMinorUnits ||
         value['currency'] != 'EGP' ||
         (value['plan'] != null && value['plan'] is! Map) ||
         (value['draft'] != null && value['draft'] is! Map)) {
