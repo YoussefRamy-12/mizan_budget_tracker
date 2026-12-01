@@ -1,0 +1,47 @@
+# UI snapshot and accessibility audit
+
+This suite is intentionally separate from the normal fast test run. It is tooling only: it does not change application behavior, persistence, domain logic, or existing tests.
+
+## Regenerate
+
+From the repository root on Windows with Flutter stable and PowerShell 7 installed:
+
+```powershell
+flutter pub get
+flutter test test/ui_snapshots/ui_snapshot_test.dart --reporter expanded
+./scripts/make_contact_sheet.ps1
+```
+
+The test writes one text audit per scenario to this directory and golden PNGs to `png/`. Run the same test with `--update-goldens` when intentionally accepting visual baseline changes:
+
+```powershell
+flutter test test/ui_snapshots/ui_snapshot_test.dart --update-goldens --reporter expanded
+```
+
+The contact-sheet script groups PNGs by the final `_dark` / `_light` filename token and creates JPEGs at approximately 1600 px wide with quality 80.
+
+## Coverage matrix
+
+The required viewports are:
+
+| Configuration | Logical size | Brightness | Text scale |
+|---|---:|---|---:|
+| phone_dark | 375 × 812 | Dark | 1.0 |
+| phone_light | 375 × 812 | Light | 1.0 |
+| phone_200_text_dark | 375 × 812 | Dark | 2.0 |
+| tablet_dark | 820 × 1180 | Dark | 1.0 |
+| desktop_dark | 1280 × 800 | Dark | 1.0 |
+
+Required scenarios: all seven setup wizard steps; empty and populated dashboard; add-transaction dialog; empty and populated transactions; budgets; empty and populated analytics; backup/restore dialog; about dialog; profile/appearance menu.
+
+## Audit report format
+
+Each generated `.txt` report records visible text in widget traversal order, the semantics tree, interactive render-box dimensions (with a 48 × 48 minimum-target flag), theme key colors and WCAG contrast calculations, captured Flutter layout exceptions, and a six-level widget outline.
+
+Contrast values in this tooling report are computed from the theme's declared foreground/background pairs. They are a useful baseline, not a pixel-by-pixel compositing analysis of translucent glass surfaces. The 4.5:1 normal-text and 3:1 large-text thresholds are reported separately.
+
+## Notes
+
+- Golden PNGs are intended to be 375 logical pixels wide for phone captures. Other viewport captures retain their configured logical width so the tablet and desktop layouts remain inspectable.
+- Reports describe the actual rendered widget tree; they should not be hand-edited to claim a clean audit.
+- The repository verification script and CI remain authoritative for standard formatting, analysis, unit/widget tests, and web build checks.
