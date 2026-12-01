@@ -474,6 +474,20 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   const frameworkWrappers = <String>{
     'MediaQuery',
     'Theme',
+    'ScrollNotificationObserver',
+    'AnimatedPhysicalModel',
+    'PhysicalModel',
+    'Viewport',
+    'SliverPadding',
+    'SliverFillRemaining',
+    'CustomScrollView',
+    'Scrollable',
+    'ScrollView',
+    'RawGestureDetector',
+    'MouseRegion',
+    'RepaintBoundary',
+    'ClipRect',
+    'ClipPath',
     'DefaultSelectionStyle',
     'ProviderScope',
     'UncontrolledProviderScope',
@@ -570,6 +584,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     if (d > 5) return;
     final name = e.widget.runtimeType.toString();
     final isFrameworkInternal = name.startsWith('_') ||
+        name.startsWith('NotificationListener<') ||
         name.contains('RenderObject') ||
         frameworkWrappers.contains(name);
     if (!isFrameworkInternal) {
