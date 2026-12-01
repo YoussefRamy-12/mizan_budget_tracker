@@ -271,7 +271,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               const SizedBox(height: 6),
                               Text('• Categories: ${categories.length}'),
                               Text('• Transactions: ${transactions.length}'),
-                              const Text('• Format: Mizan Backup v1 (JSON)'),
+                              const Text('• Format: Mizan Backup v2 (JSON)'),
                             ],
                           ),
                         ),
@@ -338,7 +338,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             controller: _pasteCtrl,
                             maxLines: 4,
                             decoration: const InputDecoration(
-                              hintText: 'Paste {"version": 1, ...} here',
+                              hintText: 'Paste {"version": 2, ...} here',
                               contentPadding: EdgeInsets.all(10),
                             ),
                           ),
