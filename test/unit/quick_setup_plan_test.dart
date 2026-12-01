@@ -107,4 +107,42 @@ void main() {
     expect(parsed.settings['monthlyIncomeMinor'], 123456);
     expect(parsed.settings['currency'], 'EGP');
   });
+  test('legacy backup v1 and v2 remain importable', () {
+    final categoryV2 = {
+      'id': 'food',
+      'name': 'Food',
+      'iconCode': 1,
+      'colorValue': 1,
+      'monthlyLimit': 1250,
+    };
+    final v2 = BackupParser.parseAndValidate(jsonEncode({
+      'version': 2,
+      'app': 'mizan',
+      'data': {'categories': [categoryV2], 'transactions': []},
+    }));
+    expect(v2.version, 2);
+    expect(v2.categories.single.monthlyLimitMinorUnits, 1250);
+    expect(v2.settings['setupCompleted'], isTrue);
+
+    final v1 = BackupParser.parseAndValidate(jsonEncode({
+      'version': 1,
+      'app': 'mizan',
+      'data': {
+        'categories': [
+          {
+            'id': 'food',
+            'name': 'Food',
+            'iconCode': 1,
+            'colorValue': 1,
+            'monthlyLimit': 12.50,
+          },
+        ],
+        'transactions': [],
+      },
+    }));
+    expect(v1.version, 1);
+    expect(v1.categories.single.monthlyLimitMinorUnits, 1250);
+    expect(v1.settings['setupCompleted'], isTrue);
+  });
+
 }
