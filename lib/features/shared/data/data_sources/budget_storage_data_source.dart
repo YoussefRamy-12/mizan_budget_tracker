@@ -69,7 +69,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           'draft': null,
         },
       );
-      await saveState(fresh);
+      // Keep an empty browser genuinely uninitialized until the user saves a
+      // wizard step. This lets the wizard render even when initial storage is
+      // unavailable; the attempted step save can then show an inline error.
       return fresh;
     }
 
