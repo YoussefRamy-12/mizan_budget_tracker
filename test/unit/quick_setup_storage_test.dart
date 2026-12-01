@@ -107,21 +107,21 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final source = SharedPreferencesBudgetDataSource(prefs);
     final empty = await source.loadState();
-    final food = const BudgetCategory.minorUnits(
+    const food = BudgetCategory.minorUnits(
       id: 'food',
       name: 'Food',
       iconCode: 1,
       colorValue: 1,
       monthlyLimitMinorUnits: 50000,
     );
-    final unused = const BudgetCategory.minorUnits(
+    const unused = BudgetCategory.minorUnits(
       id: 'unused',
       name: 'Unused',
       iconCode: 1,
       colorValue: 1,
       monthlyLimitMinorUnits: 25000,
     );
-    final transaction = const MoneyTransaction.minorUnits(
+    final transaction = MoneyTransaction.minorUnits(
       id: 'expense-1',
       title: 'Groceries',
       categoryId: 'food',
@@ -177,7 +177,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final source = SharedPreferencesBudgetDataSource(prefs);
     final initial = await source.loadState();
-    final category = const BudgetCategory.minorUnits(
+    const category = BudgetCategory.minorUnits(
       id: 'food',
       name: 'Food',
       iconCode: 1,
@@ -211,7 +211,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final source = SharedPreferencesBudgetDataSource(prefs);
     final initial = await source.loadState();
-    final food = BudgetCategory.minorUnits(
+    const food = BudgetCategory.minorUnits(
       id: 'food',
       name: 'Food',
       iconCode: 1,
