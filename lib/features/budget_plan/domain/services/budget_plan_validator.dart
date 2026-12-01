@@ -67,8 +67,9 @@ class BudgetPlanValidator {
     return {
       'planVersion': 1,
       'name': map['name'],
-      'buckets': buckets.map((item) {
-        final bucket = Map<String, dynamic>.from(item as Map);
+      'buckets': buckets.asMap().entries.map((entry) {
+        final bucket = Map<String, dynamic>.from(entry.value as Map);
+        final id = bucket['id'] ?? 'bucket_${entry.key}';
         return {
           'id': id,
           'name': bucket['name'],
