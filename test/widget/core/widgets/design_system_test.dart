@@ -117,6 +117,15 @@ void main() {
     expect(parsed, isNull);
   });
 
+  testWidgets('physical keypad buttons enforce the two-decimal limit',
+      (tester) async {
+    final controller = TextEditingController(text: '12.34');
+    await tester.pumpWidget(app(AmountKeypad(controller: controller)));
+    await tester.tap(find.text('5'));
+    await tester.pump();
+    expect(controller.text, '12.34');
+  });
+
   testWidgets('keypad decimal button does not add a second separator',
       (tester) async {
     final controller = TextEditingController(text: '12.5');

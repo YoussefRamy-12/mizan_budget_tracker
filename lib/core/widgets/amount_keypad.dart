@@ -117,6 +117,12 @@ class _AmountKeypadState extends State<AmountKeypad> {
       controller.text = current.isEmpty ? '0.' : '$current.';
       return;
     }
+
+    // Programmatic controller edits do not run TextInputFormatters, so enforce
+    // the same two-decimal limit for the on-screen keypad explicitly.
+    if (current.contains('.') && current.split('.').last.length >= 2) {
+      return;
+    }
     controller.text = '$current$key';
   }
 
