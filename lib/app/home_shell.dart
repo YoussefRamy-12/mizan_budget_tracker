@@ -5,6 +5,7 @@ import '../core/constants/app_colors.dart';
 import '../core/widgets/glass_card.dart';
 import '../core/widgets/orb_background.dart';
 import '../features/analytics/presentation/pages/analysis_page.dart';
+import '../features/about/presentation/pages/about_screen.dart';
 import '../features/backup/presentation/dialogs/backup_dialog.dart';
 import '../features/budgets/presentation/pages/budgets_page.dart';
 import '../features/categories/presentation/providers/category_providers.dart';
@@ -213,6 +214,12 @@ class HomeShell extends ConsumerWidget {
             tooltip: 'Backup & Restore',
             onPressed: () => BackupDialog.show(context),
             icon: const Icon(Icons.backup_outlined),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: 'About Mizan',
+            onPressed: () => AboutScreen.show(context),
+            icon: const Icon(Icons.info_outline_rounded),
           ),
           const SizedBox(width: 4),
           PopupMenuButton<ThemeMode>(
