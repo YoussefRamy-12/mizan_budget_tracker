@@ -50,32 +50,34 @@ Food | button | tap  | 247.0×50.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - FilledButton: 330.0×48.0
-- FilledButton: 247.0×48.0
-- TextButton: 123.5×56.0
-- TextButton: 123.5×56.0
-- TextButton: 179.1×48.0
-- TextButton: 108.6×48.0
 - InkWell: 330.0×40.0 [FLAG: below 48×48]
+- TextButton: 123.5×56.0
 - InkWell: 123.5×56.0
+- TextButton: 123.5×56.0
 - InkWell: 123.5×56.0
+- TextField: 247.0×50.0
+- TextField: 247.0×50.0
+- DropdownButton<BudgetCategory>: 247.0×50.0
+- TextField: 247.0×50.0
+- TextButton: 179.1×48.0
 - InkWell: 179.1×40.0 [FLAG: below 48×48]
+- TextButton: 108.6×48.0
 - InkWell: 108.6×40.0 [FLAG: below 48×48]
+- FilledButton: 247.0×48.0
 - InkWell: 247.0×40.0 [FLAG: below 48×48]
-- TextField: 247.0×50.0
-- TextField: 247.0×50.0
-- TextField: 247.0×50.0
 
 KEY COLORS AND CONTRAST
 - onSurface / surface: fg=#1C1B20 bg=#F8F9FF ratio=16.29:1
 - onSurfaceVariant / surface: fg=#47464F bg=#F8F9FF ratio=8.86:1
 - onPrimary / primary: fg=#FFFFFF bg=#5E5791 ratio=6.47:1
 - onSecondary / secondary: fg=#FFFFFF bg=#5F5C71 ratio=6.45:1
-Text widget foregrounds against the theme surface:
-- fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- fg=#1C1B20 bg=#F8F9FF ratio=16.29:1 threshold=3.0:1
-- fg=#474459 bg=#F8F9FF ratio=8.93:1 threshold=4.5:1
-- fg=#47464F bg=#F8F9FF ratio=8.86:1 threshold=4.5:1
-- fg=#5E5791 bg=#F8F9FF ratio=6.15:1 threshold=4.5:1
+Text widget foregrounds against their nearest Material background:
+- fg=#FFFFFF bg=#5E5791 ratio=6.47:1 threshold=4.5:1
+- fg=#1C1B20 bg=#EBE6EF ratio=13.93:1 threshold=4.5:1
+- fg=#474459 bg=#E5DFF9 ratio=7.26:1 threshold=4.5:1
+- fg=#47464F bg=#EBE6EF ratio=7.58:1 threshold=4.5:1
+- fg=#5E5791 bg=#EBE6EF ratio=5.26:1 threshold=4.5:1
+- fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
 
 LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 [FLAG] A RenderFlex overflowed by 173 pixels on the right.
@@ -84,3 +86,6 @@ WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
   - MediaQuery
     - Theme
+      - CupertinoTheme
+        - InheritedCupertinoTheme
+          - IconTheme

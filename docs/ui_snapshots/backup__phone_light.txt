@@ -58,14 +58,14 @@ Tab 2 of 2 | node | tap  | 123.5×48.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
 - FilledButton: 203.1×48.0
-- FilledButton: 44.1×340.0 [FLAG: below 48×48]
-- OutlinedButton: 192.9×48.0
-- TextButton: 94.5×48.0
 - InkWell: 203.1×40.0 [FLAG: below 48×48]
 - InkWell: 123.5×48.0
 - InkWell: 123.5×48.0
+- FilledButton: 44.1×340.0 [FLAG: below 48×48]
 - InkWell: 44.1×340.0 [FLAG: below 48×48]
+- OutlinedButton: 192.9×48.0
 - InkWell: 192.9×40.0 [FLAG: below 48×48]
+- TextButton: 94.5×48.0
 - InkWell: 94.5×40.0 [FLAG: below 48×48]
 
 KEY COLORS AND CONTRAST
@@ -73,12 +73,13 @@ KEY COLORS AND CONTRAST
 - onSurfaceVariant / surface: fg=#47464F bg=#F8F9FF ratio=8.86:1
 - onPrimary / primary: fg=#FFFFFF bg=#5E5791 ratio=6.47:1
 - onSecondary / secondary: fg=#FFFFFF bg=#5F5C71 ratio=6.45:1
-Text widget foregrounds against the theme surface:
-- fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- fg=#1C1B20 bg=#F8F9FF ratio=16.29:1 threshold=3.0:1
-- fg=#47464F bg=#F8F9FF ratio=8.86:1 threshold=4.5:1
-- fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- fg=#5E5791 bg=#F8F9FF ratio=6.15:1 threshold=4.5:1
+Text widget foregrounds against their nearest Material background:
+- fg=#FFFFFF bg=#5E5791 ratio=6.47:1 threshold=4.5:1
+- fg=#1C1B20 bg=#EBE6EF ratio=13.93:1 threshold=4.5:1
+- fg=#47464F bg=#EBE6EF ratio=7.58:1 threshold=4.5:1
+- fg=#7967F8 bg=#EBE6EF ratio=3.35:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#5E5791 bg=#EBE6EF ratio=5.26:1 threshold=4.5:1
 
 LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 [FLAG] A RenderFlex overflowed by 291 pixels on the right.
@@ -89,3 +90,6 @@ WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
   - MediaQuery
     - Theme
+      - CupertinoTheme
+        - InheritedCupertinoTheme
+          - IconTheme

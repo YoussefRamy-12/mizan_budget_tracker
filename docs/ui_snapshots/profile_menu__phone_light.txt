@@ -28,6 +28,7 @@ SEMANTICS TREE (label / role / actions)
           - About Mizan | button | tap  | 280.0×48.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- PopupMenuButton<String>: 48.0×48.0
 - IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 280.0×48.0
@@ -42,8 +43,8 @@ KEY COLORS AND CONTRAST
 - onSurfaceVariant / surface: fg=#47464F bg=#F8F9FF ratio=8.86:1
 - onPrimary / primary: fg=#FFFFFF bg=#5E5791 ratio=6.47:1
 - onSecondary / secondary: fg=#FFFFFF bg=#5F5C71 ratio=6.45:1
-Text widget foregrounds against the theme surface:
-- fg=#1C1B20 bg=#F8F9FF ratio=16.29:1 threshold=4.5:1
+Text widget foregrounds against their nearest Material background:
+- fg=#1C1B20 bg=#F1ECF4 ratio=14.71:1 threshold=4.5:1
 
 LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 None captured during pump.
@@ -52,3 +53,6 @@ WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
   - MediaQuery
     - Theme
+      - CupertinoTheme
+        - InheritedCupertinoTheme
+          - IconTheme

@@ -35,9 +35,9 @@ KEY COLORS AND CONTRAST
 - onSurfaceVariant / surface: fg=#47464F bg=#F8F9FF ratio=8.86:1
 - onPrimary / primary: fg=#FFFFFF bg=#5E5791 ratio=6.47:1
 - onSecondary / secondary: fg=#FFFFFF bg=#5F5C71 ratio=6.45:1
-Text widget foregrounds against the theme surface:
-- fg=#1C1B20 bg=#F8F9FF ratio=16.29:1 threshold=3.0:1
-- fg=#172033 bg=#F8F9FF ratio=15.48:1 threshold=4.5:1
+Text widget foregrounds against their nearest Material background:
+- fg=#1C1B20 bg=#F7F2FA ratio=15.51:1 threshold=4.5:1
+- fg=#172033 bg=#F1F2FA ratio=14.58:1 threshold=4.5:1
 
 LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 None captured during pump.
@@ -46,3 +46,6 @@ WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
   - MediaQuery
     - Theme
+      - CupertinoTheme
+        - InheritedCupertinoTheme
+          - IconTheme

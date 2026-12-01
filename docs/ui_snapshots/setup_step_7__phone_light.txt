@@ -32,9 +32,9 @@ Buckets: 3 | node |  | 335.0×408.0
           - Finish setup | button | tap  | 217.2×48.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
-- FilledButton: 217.2×48.0
 - OutlinedButton: 104.4×48.0
 - InkWell: 104.4×40.0 [FLAG: below 48×48]
+- FilledButton: 217.2×48.0
 - InkWell: 217.2×40.0 [FLAG: below 48×48]
 
 KEY COLORS AND CONTRAST
@@ -42,10 +42,11 @@ KEY COLORS AND CONTRAST
 - onSurfaceVariant / surface: fg=#47464F bg=#F8F9FF ratio=8.86:1
 - onPrimary / primary: fg=#FFFFFF bg=#5E5791 ratio=6.47:1
 - onSecondary / secondary: fg=#FFFFFF bg=#5F5C71 ratio=6.45:1
-Text widget foregrounds against the theme surface:
-- fg=#1C1B20 bg=#F8F9FF ratio=16.29:1 threshold=3.0:1
-- fg=#5E5791 bg=#F8F9FF ratio=6.15:1 threshold=4.5:1
-- fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+Text widget foregrounds against their nearest Material background:
+- fg=#1C1B20 bg=#F1F2FA ratio=15.34:1 threshold=4.5:1
+- fg=#1C1B20 bg=#F8F9FF ratio=16.29:1 threshold=4.5:1
+- fg=#5E5791 bg=#F1F2FA ratio=5.79:1 threshold=4.5:1
+- fg=#FFFFFF bg=#5E5791 ratio=6.47:1 threshold=4.5:1
 
 LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 None captured during pump.
@@ -54,3 +55,6 @@ WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
   - MediaQuery
     - Theme
+      - CupertinoTheme
+        - InheritedCupertinoTheme
+          - IconTheme

@@ -73,29 +73,30 @@ SEMANTICS TREE (label / role / actions)
           - Add transaction | button | tap  | 279.5×56.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
-- FilledButton: 273.6×40.0 [FLAG: below 48×48]
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- IconButton: 40.0×40.0 [FLAG: below 48×48]
-- IconButton: 48.0×48.0
-- FloatingActionButton: 279.5×56.0
 - InkWell: 198.0×46.0 [FLAG: below 48×48]
 - InkWell: 198.0×46.0 [FLAG: below 48×48]
 - InkWell: 198.0×46.0 [FLAG: below 48×48]
 - InkWell: 198.0×46.0 [FLAG: below 48×48]
 - InkWell: 198.0×40.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- PopupMenuButton<String>: 48.0×48.0
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- FilledButton: 273.6×40.0 [FLAG: below 48×48]
 - InkWell: 273.6×32.0 [FLAG: below 48×48]
+- IconButton: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 321.3×36.0 [FLAG: below 48×48]
 - InkWell: 321.3×36.0 [FLAG: below 48×48]
 - InkWell: 321.3×36.0 [FLAG: below 48×48]
+- FloatingActionButton: 279.5×56.0
 - InkWell: 279.5×56.0
 
 KEY COLORS AND CONTRAST
@@ -103,12 +104,13 @@ KEY COLORS AND CONTRAST
 - onSurfaceVariant / surface: fg=#C9C5D0 bg=#171A2B ratio=10.16:1
 - onPrimary / primary: fg=#2F295F bg=#C7BFFF ratio=7.69:1
 - onSecondary / secondary: fg=#302E41 bg=#C8C3DC ratio=7.72:1
-Text widget foregrounds against the theme surface:
-- fg=#E5E1E9 bg=#171A2B ratio=13.35:1 threshold=3.0:1
-- fg=#7967F8 bg=#171A2B ratio=4.19:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- fg=#C9C5D0 bg=#171A2B ratio=10.16:1 threshold=4.5:1
-- fg=#E5DFF9 bg=#171A2B ratio=13.33:1 threshold=4.5:1
-- fg=#FFFFFF bg=#171A2B ratio=17.23:1 threshold=4.5:1
+Text widget foregrounds against their nearest Material background:
+- fg=#E5E1E9 bg=#101322 ratio=14.30:1 threshold=4.5:1
+- fg=#7967F8 bg=#101322 ratio=4.49:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#C9C5D0 bg=#101322 ratio=10.88:1 threshold=4.5:1
+- fg=#7967F8 bg=#474459 ratio=2.28:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#E5DFF9 bg=#101322 ratio=14.28:1 threshold=4.5:1
+- fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
 
 LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 [FLAG] A RenderFlex overflowed by 20 pixels on the right.
@@ -119,3 +121,6 @@ WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
   - MediaQuery
     - Theme
+      - CupertinoTheme
+        - InheritedCupertinoTheme
+          - IconTheme

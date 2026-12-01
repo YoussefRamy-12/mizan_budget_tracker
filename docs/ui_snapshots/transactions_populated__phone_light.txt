@@ -91,39 +91,44 @@ Tab 4 of 4 | button | tap  | 93.8×80.0
           - Add transaction | button | tap  | 279.5×56.0
 
 INTERACTIVE ELEMENT SIZES (logical px; minimum 48×48)
+- IconButton: 48.0×48.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
+- PopupMenuButton<String>: 48.0×48.0
+- IconButton: 48.0×48.0
+- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - FilledButton: 235.0×40.0 [FLAG: below 48×48]
-- FilledButton: 203.1×40.0 [FLAG: below 48×48]
-- TextButton: 235.0×56.0
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- IconButton: 40.0×40.0 [FLAG: below 48×48]
-- IconButton: 40.0×40.0 [FLAG: below 48×48]
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- IconButton: 48.0×48.0
-- FloatingActionButton: 279.5×56.0
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
-- InkWell: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 235.0×40.0 [FLAG: below 48×48]
+- IconButton: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- FilledButton: 203.1×40.0 [FLAG: below 48×48]
 - InkWell: 203.1×32.0 [FLAG: below 48×48]
+- TextButton: 235.0×56.0
 - InkWell: 235.0×56.0
+- IconButton: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 34.0×32.0 [FLAG: below 48×48]
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 103.0×36.0 [FLAG: below 48×48]
 - InkWell: 103.0×36.0 [FLAG: below 48×48]
 - InkWell: 103.0×36.0 [FLAG: below 48×48]
 - InkWell: 321.0×97.0
+- PopupMenuButton<String>: 48.0×48.0
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 321.0×97.0
+- PopupMenuButton<String>: 48.0×48.0
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
 - InkWell: 321.0×113.0
+- PopupMenuButton<String>: 48.0×48.0
+- IconButton: 48.0×48.0
 - InkWell: 40.0×40.0 [FLAG: below 48×48]
+- NavigationBar: 375.0×80.0
+- FloatingActionButton: 279.5×56.0
 - InkWell: 279.5×56.0
 
 KEY COLORS AND CONTRAST
@@ -131,15 +136,17 @@ KEY COLORS AND CONTRAST
 - onSurfaceVariant / surface: fg=#47464F bg=#F8F9FF ratio=8.86:1
 - onPrimary / primary: fg=#FFFFFF bg=#5E5791 ratio=6.47:1
 - onSecondary / secondary: fg=#FFFFFF bg=#5F5C71 ratio=6.45:1
-Text widget foregrounds against the theme surface:
-- fg=#1C1B20 bg=#F8F9FF ratio=16.29:1 threshold=3.0:1
-- fg=#47464F bg=#F8F9FF ratio=8.86:1 threshold=4.5:1
-- fg=#7967F8 bg=#F8F9FF ratio=3.91:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- fg=#FF7C85 bg=#F8F9FF ratio=2.36:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- fg=#5E5791 bg=#F8F9FF ratio=6.15:1 threshold=4.5:1
-- fg=#474459 bg=#F8F9FF ratio=8.93:1 threshold=4.5:1
-- fg=#45C7A5 bg=#F8F9FF ratio=2.01:1 threshold=4.5:1 [FLAG: below WCAG AA]
-- fg=#FFFFFF bg=#F8F9FF ratio=1.05:1 threshold=4.5:1 [FLAG: below WCAG AA]
+Text widget foregrounds against their nearest Material background:
+- fg=#1C1B20 bg=#F1F2FA ratio=15.34:1 threshold=4.5:1
+- fg=#47464F bg=#F1F2FA ratio=8.34:1 threshold=4.5:1
+- fg=#7967F8 bg=#E5DFF9 ratio=3.18:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#FF7C85 bg=#E5DFF9 ratio=1.92:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#5E5791 bg=#F1F2FA ratio=5.79:1 threshold=4.5:1
+- fg=#474459 bg=#F1F2FA ratio=8.41:1 threshold=4.5:1
+- fg=#45C7A5 bg=#F1F2FA ratio=1.89:1 threshold=4.5:1 [FLAG: below WCAG AA]
+- fg=#47464F bg=#F1ECF4 ratio=8.00:1 threshold=4.5:1
+- fg=#1C1B20 bg=#F1ECF4 ratio=14.71:1 threshold=4.5:1
+- fg=#FFFFFF bg=#7967F8 ratio=4.11:1 threshold=4.5:1 [FLAG: below WCAG AA]
 
 LAYOUT OVERFLOW / CLIPPING EXCEPTIONS
 [FLAG] A RenderFlex overflowed by 134 pixels on the right.
@@ -156,3 +163,6 @@ WIDGET OUTLINE (top 6 levels; framework internals omitted)
 - RepaintBoundary
   - MediaQuery
     - Theme
+      - CupertinoTheme
+        - InheritedCupertinoTheme
+          - IconTheme
