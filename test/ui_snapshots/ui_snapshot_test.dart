@@ -699,6 +699,7 @@ void writeSummary() {
       : <File>[];
 
   final tapTargets = <String, Set<String>>{};
+  final decorativeGlyphs = <String, Set<String>>{};
   final contrastPairs = <String, Set<String>>{};
   final layoutIssues = <String, Set<String>>{};
 
@@ -714,6 +715,7 @@ void writeSummary() {
     final scenario = name.split('__').first;
     final screen = screenName(scenario);
     tapTargets.putIfAbsent(screen, () => <String>{});
+    decorativeGlyphs.putIfAbsent(screen, () => <String>{});
     contrastPairs.putIfAbsent(screen, () => <String>{});
     layoutIssues.putIfAbsent(screen, () => <String>{});
 
@@ -723,6 +725,8 @@ void writeSummary() {
         final label = parts.isNotEmpty ? parts[0] : 'unlabelled control';
         final role = parts.length > 1 ? parts[1] : 'control';
         tapTargets[screen]!.add('$label ($role)');
+      } else if (line.trim().startsWith('- Icon glyph codePoint=')) {
+        decorativeGlyphs[screen]!.add(line.trim().split(':').first);
       } else if (line.contains('[FLAG: below WCAG AA]')) {
         final fg = RegExp(r'fg=(#[0-9A-Fa-f]+)').firstMatch(line)?.group(1);
         final bg = RegExp(r'bg=(#[0-9A-Fa-f]+)').firstMatch(line)?.group(1);
@@ -751,6 +755,7 @@ void writeSummary() {
 
   final screens = <String>{
     ...tapTargets.keys,
+    ...decorativeGlyphs.keys,
     ...contrastPairs.keys,
     ...layoutIssues.keys,
   }.toList()
@@ -766,12 +771,12 @@ void writeSummary() {
     ..writeln('## Unique findings by screen')
     ..writeln()
     ..writeln(
-        '| Screen | Small actionable controls | WCAG AA color pairs | Layout signatures |')
-    ..writeln('|---|---:|---:|---:|');
+        '| Screen | Small actionable controls | Decorative glyphs (not controls) | WCAG AA color pairs | Layout signatures |')
+    ..writeln('|---|---:|---:|---:|---:|');
 
   for (final screen in screens) {
     output.writeln(
-      '| $screen | ${tapTargets[screen]?.length ?? 0} | ${contrastPairs[screen]?.length ?? 0} | ${layoutIssues[screen]?.length ?? 0} |',
+      '| $screen | ${tapTargets[screen]?.length ?? 0} | ${decorativeGlyphs[screen]?.length ?? 0} | ${contrastPairs[screen]?.length ?? 0} | ${layoutIssues[screen]?.length ?? 0} |',
     );
   }
 
