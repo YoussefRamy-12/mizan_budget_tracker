@@ -58,7 +58,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     await _prefs.reload();
     final raw = _prefs.getString(storageKey);
     if (raw == null) {
-      final fresh = BudgetStoredState(
+      const fresh = BudgetStoredState(
         categories: const [],
         transactions: const [],
         settings: const {
@@ -361,7 +361,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       if (percentageTotal != 100 ||
           categoryCount > 30 ||
           referencedIds.length !=
-              (buckets as List).fold<int>(
+              buckets.fold<int>(
                 0,
                 (sum, item) =>
                     sum + ((item as Map)['categoryIds'] as List).length,
