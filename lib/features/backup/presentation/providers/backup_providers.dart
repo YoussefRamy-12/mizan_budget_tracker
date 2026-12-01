@@ -146,6 +146,7 @@ class BackupService {
     final previousState = BudgetStoredState(
       categories: snapshot.categories,
       transactions: snapshot.transactions,
+      settings: snapshot.settings,
     );
 
     // Keep the snapshot until the restored state is fully persisted.
