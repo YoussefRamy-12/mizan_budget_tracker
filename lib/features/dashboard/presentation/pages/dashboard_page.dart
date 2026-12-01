@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_design_tokens.dart';
@@ -450,7 +449,7 @@ class DashboardPage extends ConsumerWidget {
                     fontSize: 10,
                     letterSpacing: 1.8,
                     fontWeight: FontWeight.w800,
-                    color: AppDesignTokens.accentFill,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 8),
