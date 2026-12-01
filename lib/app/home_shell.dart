@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
+import '../core/theme/app_design_tokens.dart';
 import '../core/widgets/glass_card.dart';
 import '../core/widgets/orb_background.dart';
 import '../features/about/presentation/pages/about_screen.dart';
@@ -125,19 +126,23 @@ class HomeShell extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: wide ? FloatingActionButton.extended(
         onPressed: () => AddTransactionDialog.show(context),
         icon: const Icon(Icons.add),
         label: const Text('Add transaction'),
         backgroundColor: AppColors.violet,
-        foregroundColor: Colors.white,
-      ),
+        foregroundColor: AppDesignTokens.accentForeground,
+      ) : null,
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
-              selectedIndex: currentTab,
+              selectedIndex: currentTab > 1 ? currentTab + 1 : currentTab,
               onDestinationSelected: (v) {
-                ref.read(currentTabProvider.notifier).state = v;
+                if (v == 2) {
+                  AddTransactionDialog.show(context);
+                } else {
+                  ref.read(currentTabProvider.notifier).state = v > 2 ? v - 1 : v;
+                }
               },
               destinations: const [
                 NavigationDestination(
@@ -147,6 +152,10 @@ class HomeShell extends ConsumerWidget {
                 NavigationDestination(
                   icon: Icon(Icons.receipt_long_rounded),
                   label: 'Activity',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.add_circle_rounded),
+                  label: 'Add',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.account_balance_wallet_outlined),
@@ -281,6 +290,7 @@ class HomeShell extends ConsumerWidget {
     int currentTab,
   ) {
     final month = ref.watch(selectedMonthProvider);
+    final scheme = Theme.of(context).colorScheme;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -296,44 +306,48 @@ class HomeShell extends ConsumerWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: AppColors.violet,
+                color: AppDesignTokens.accentFill,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.auto_graph_rounded, color: Colors.white),
+              child: Icon(Icons.auto_graph_rounded,
+                  color: AppDesignTokens.accentForeground),
             ),
             const SizedBox(width: 10),
             const Text(
               'mizan',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
             ),
-            const Spacer(),
           ],
           if (wide) ...[
             Text(
-              [
-                'Overview',
-                'Transactions',
-                'Budgets',
-                'Budget Analysis'
-              ][currentTab],
+              ['Overview', 'Transactions', 'Budgets', 'Budget Analysis'][currentTab],
               style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
             ),
             const Spacer(),
-          ],
+          ] else
+            const Spacer(),
           IconButton(
             tooltip: 'Previous month',
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             onPressed: () {
               ref.read(selectedMonthProvider.notifier).state =
                   DateTime(month.year, month.month - 1);
             },
             icon: const Icon(Icons.chevron_left),
           ),
-          Text(
-            DateFormat('MMM yyyy').format(month),
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          Flexible(
+            fit: FlexFit.loose,
+            child: Text(
+              DateFormat('MMM yyyy').format(month),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           IconButton(
             tooltip: 'Next month',
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             onPressed: () {
               ref.read(selectedMonthProvider.notifier).state =
                   DateTime(month.year, month.month + 1);
@@ -342,82 +356,118 @@ class HomeShell extends ConsumerWidget {
           ),
           const SizedBox(width: 4),
           IconButton(
-            tooltip: 'Backup & Restore',
-            onPressed: () => BackupDialog.show(context),
-            icon: const Icon(Icons.backup_outlined),
-          ),
-          const SizedBox(width: 4),
-          PopupMenuButton<String>(
-            tooltip: 'Appearance and information',
+            tooltip: 'Profile and menu',
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+            onPressed: () => _showProfileMenu(context, ref, dark),
             icon: Icon(
-                dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
-            onSelected: (value) async {
-              if (value == 'export_plan') {
-                try {
-                  await BudgetPlanFileService(
-                    ref.read(budgetStorageDataSourceProvider),
-                  ).downloadCurrentPlan();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(QuickSetupStrings.backupExportStarted)),
-                    );
-                  }
-                } catch (error) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                          content:
-                              Text('${QuickSetupStrings.exportFailed} $error')),
-                    );
-                  }
-                }
-              } else if (value == 'about') {
-                AboutScreen.show(context);
-              } else if (value == 'budget_plan') {
-                BudgetPlanManagementDialog.show(context, ref);
-              } else {
-                final mode = switch (value) {
-                  'light' => ThemeMode.light,
-                  'dark' => ThemeMode.dark,
-                  _ => ThemeMode.system,
-                };
-                ref.read(themeModeProvider.notifier).state = mode;
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'system', child: Text('System theme')),
-              PopupMenuItem(value: 'light', child: Text('Light theme')),
-              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'budget_plan',
-                child: Row(children: [
-                  Icon(Icons.account_balance_wallet_outlined, size: 18),
-                  SizedBox(width: 10),
-                  Text(QuickSetupStrings.menuBudgetPlan),
-                ]),
-              ),
-              PopupMenuItem(
-                value: 'export_plan',
-                child: Row(children: [
-                  Icon(Icons.file_download_outlined, size: 18),
-                  SizedBox(width: 10),
-                  Text(QuickSetupStrings.exportBudgetPlan),
-                ]),
-              ),
-              PopupMenuItem(
-                value: 'about',
-                child: Row(children: [
-                  Icon(Icons.info_outline_rounded, size: 18),
-                  SizedBox(width: 10),
-                  Text('About Mizan'),
-                ]),
-              ),
-            ],
+              dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+              color: scheme.onSurface,
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  void _showProfileMenu(BuildContext context, WidgetRef ref, bool dark) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        void closeThen(VoidCallback action) {
+          Navigator.of(sheetContext).pop();
+          action();
+        }
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Your Mizan',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: const Icon(Icons.backup_outlined),
+                  title: const Text('Backup & Restore'),
+                  onTap: () => closeThen(() => BackupDialog.show(context)),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.account_balance_wallet_outlined),
+                  title: const Text(QuickSetupStrings.menuBudgetPlan),
+                  onTap: () => closeThen(
+                      () => BudgetPlanManagementDialog.show(context, ref)),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.file_download_outlined),
+                  title: const Text(QuickSetupStrings.exportBudgetPlan),
+                  onTap: () => closeThen(() async {
+                    try {
+                      await BudgetPlanFileService(
+                        ref.read(budgetStorageDataSourceProvider),
+                      ).downloadCurrentPlan();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(QuickSetupStrings.backupExportStarted),
+                          ),
+                        );
+                      }
+                    } catch (error) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('${QuickSetupStrings.exportFailed} $error'),
+                          ),
+                        );
+                      }
+                    }
+                  }),
+                ),
+                const Divider(),
+                const ListTile(
+                  title: Text('Appearance'),
+                  dense: true,
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final option in const [
+                      ('system', 'System', Icons.settings_suggest_outlined),
+                      ('light', 'Light', Icons.light_mode_outlined),
+                      ('dark', 'Dark', Icons.dark_mode_outlined),
+                    ])
+                      ChoiceChip(
+                        label: Text(option.$2),
+                        avatar: Icon(option.$3, size: 18),
+                        selected: (option.$1 == 'dark' && dark),
+                        onSelected: (_) => closeThen(() {
+                          final mode = switch (option.$1) {
+                            'light' => ThemeMode.light,
+                            'dark' => ThemeMode.dark,
+                            _ => ThemeMode.system,
+                          };
+                          ref.read(themeModeProvider.notifier).state = mode;
+                        }),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  leading: const Icon(Icons.info_outline_rounded),
+                  title: const Text('About Mizan'),
+                  onTap: () => closeThen(() => AboutScreen.show(context)),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
