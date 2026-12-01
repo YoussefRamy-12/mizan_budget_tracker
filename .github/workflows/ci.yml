@@ -40,7 +40,7 @@ jobs:
         run: dart format --set-exit-if-changed --output=none lib test
 
       - name: Commit formatting changes
-        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_name == 'tooling/ui-snapshot-audit')
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           if git diff --quiet -- lib test pubspec.lock; then
             echo "No formatting changes."
@@ -76,7 +76,7 @@ jobs:
           if-no-files-found: error
 
       - name: Commit curated snapshot summary only
-        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_name == 'tooling/ui-snapshot-audit')
+        if: github.event_name == 'push' && github.ref_name == 'tooling/ui-snapshot-audit'
         run: |
           if git diff --quiet -- docs/ui_snapshots/SUMMARY.md; then
             echo "Curated UI snapshot summary is unchanged."
