@@ -168,8 +168,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     }
     final transactionIds = <String>{};
     for (final item in transactions) {
-      if (item is! Map)
+      if (item is! Map) {
         throw const FormatException('Corrupted transaction entry');
+      }
       final row = Map<String, dynamic>.from(item);
       if (row['id'] is! String ||
           (row['id'] as String).trim().isEmpty ||
