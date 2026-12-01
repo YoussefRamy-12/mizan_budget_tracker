@@ -51,9 +51,8 @@ class _CountUpTextState extends State<CountUpText> {
             begin: begin.toDouble(),
             end: widget.value.toDouble(),
           ),
-          duration: reduceMotion
-              ? Duration.zero
-              : AppDesignTokens.durationCountUp,
+          duration:
+              reduceMotion ? Duration.zero : AppDesignTokens.durationCountUp,
           curve: AppDesignTokens.curveStandard,
           builder: (context, value, _) => Text(
             widget.format(value),

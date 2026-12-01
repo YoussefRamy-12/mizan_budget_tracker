@@ -25,9 +25,7 @@ class AppChip extends StatelessWidget {
       onSelected: onSelected,
       showCheckmark: false,
       labelStyle: TextStyle(
-        color: selected
-            ? AppDesignTokens.accentForeground
-            : scheme.onSurface,
+        color: selected ? AppDesignTokens.accentForeground : scheme.onSurface,
         fontWeight: FontWeight.w600,
       ),
       selectedColor: AppDesignTokens.accentFill,

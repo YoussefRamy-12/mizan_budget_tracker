@@ -21,12 +21,10 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = dark
-        ? AppDesignTokens.darkSurface
-        : AppDesignTokens.lightSurface;
-    final outline = dark
-        ? AppDesignTokens.darkOutline
-        : AppDesignTokens.lightOutline;
+    final background =
+        dark ? AppDesignTokens.darkSurface : AppDesignTokens.lightSurface;
+    final outline =
+        dark ? AppDesignTokens.darkOutline : AppDesignTokens.lightOutline;
 
     return Container(
       padding: padding,

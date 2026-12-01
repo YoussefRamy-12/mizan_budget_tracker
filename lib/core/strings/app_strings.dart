@@ -4,8 +4,7 @@ abstract final class AppStrings {
   static const loadingContent = 'Loading content';
 
   static const safeToSpendToday = 'Safe to spend today';
-  static const spendingBudgetFullyUsed =
-      'Your spending budget is fully used';
+  static const spendingBudgetFullyUsed = 'Your spending budget is fully used';
   static const spendingBudgetExceeded =
       'You have gone over this spending budget';
   static const setSpendingBudget =

@@ -31,9 +31,8 @@ class ProgressRing extends StatelessWidget {
       child: ExcludeSemantics(
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(begin: reduceMotion ? target : 0, end: target),
-          duration: reduceMotion
-              ? Duration.zero
-              : AppDesignTokens.durationProgress,
+          duration:
+              reduceMotion ? Duration.zero : AppDesignTokens.durationProgress,
           curve: AppDesignTokens.curveStandard,
           builder: (context, progress, _) => SizedBox(
             width: size,

@@ -40,9 +40,7 @@ abstract final class AppTheme {
           dark ? AppDesignTokens.darkMuted : AppDesignTokens.lightMuted,
       outline:
           dark ? AppDesignTokens.darkOutline : AppDesignTokens.lightOutline,
-      outlineVariant: dark
-          ? const Color(0xFF34404D)
-          : const Color(0xFFB7C0B5),
+      outlineVariant: dark ? const Color(0xFF34404D) : const Color(0xFFB7C0B5),
       surfaceContainerHighest:
           dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightElevated,
       surfaceContainerHigh:
@@ -70,9 +68,8 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: dark
-            ? AppDesignTokens.darkElevated
-            : AppDesignTokens.lightElevated,
+        fillColor:
+            dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightElevated,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDesignTokens.radiusMedium),
           borderSide: BorderSide.none,
