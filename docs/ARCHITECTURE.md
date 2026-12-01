@@ -21,11 +21,13 @@ lib/
     theme/
     widgets/
   features/
+    about/
     analytics/
     backup/
     budgets/
     categories/
     dashboard/
+    data_protection/
     shared/
     transactions/
 ```
