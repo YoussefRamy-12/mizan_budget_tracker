@@ -60,25 +60,20 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    test(
-        'seeds initial default categories and demo transactions on first launch',
+    test('fresh browser storage is empty and does not seed demo data',
         () async {
       final prefs = await SharedPreferences.getInstance();
       final dataSource = SharedPreferencesBudgetDataSource(prefs);
 
       final state = await dataSource.loadState();
 
-      expect(state.categories.length, 7);
-      expect(state.categories.first.id, 'food');
-      expect(state.transactions.length, 4);
-
-      // Verify it was written to storage with the expected key
-      final storedRaw = prefs.getString('mizan_budget_state_v1');
-      expect(storedRaw, isNotNull);
-      final decoded = jsonDecode(storedRaw!) as Map<String, dynamic>;
-      expect(decoded['schemaVersion'], 2);
-      expect(decoded.containsKey('categories'), isTrue);
-      expect(decoded.containsKey('transactions'), isTrue);
+      expect(state.categories, isEmpty);
+      expect(state.transactions, isEmpty);
+      expect(state.settings['setupCompleted'], isFalse);
+      expect(
+        prefs.getString(SharedPreferencesBudgetDataSource.storageKey),
+        isNull,
+      );
     });
 
     test('preserves existing saved data without overwriting with defaults',
