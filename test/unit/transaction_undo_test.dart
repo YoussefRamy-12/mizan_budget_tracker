@@ -64,8 +64,7 @@ ProviderContainer createContainer(
 
 void main() {
   test('undo restores the exact original transaction', () async {
-    final repository =
-        InMemoryTransactionRepository([originalTransaction]);
+    final repository = InMemoryTransactionRepository([originalTransaction]);
     final container = createContainer(repository);
     addTearDown(container.dispose);
 
@@ -87,8 +86,7 @@ void main() {
   });
 
   test('undo after another write preserves both transactions', () async {
-    final repository =
-        InMemoryTransactionRepository([originalTransaction]);
+    final repository = InMemoryTransactionRepository([originalTransaction]);
     final container = createContainer(repository);
     addTearDown(container.dispose);
 
@@ -114,11 +112,12 @@ void main() {
 
   test('another tab observes delete and re-add through storage changes',
       () async {
-    final repository =
-        InMemoryTransactionRepository([originalTransaction]);
+    final repository = InMemoryTransactionRepository([originalTransaction]);
     final changes = StreamController<int>.broadcast();
-    final firstTab = createContainer(repository, storageChanges: changes.stream);
-    final secondTab = createContainer(repository, storageChanges: changes.stream);
+    final firstTab =
+        createContainer(repository, storageChanges: changes.stream);
+    final secondTab =
+        createContainer(repository, storageChanges: changes.stream);
     final secondTabSubscription = secondTab.listen(
       transactionListNotifierProvider,
       (previous, next) {},

@@ -166,7 +166,8 @@ void main() {
       () async {
     await seedTransactions();
     final initial = await repository.getTransactions();
-    final original = initial.firstWhere((transaction) => transaction.id == 'demo1');
+    final original =
+        initial.firstWhere((transaction) => transaction.id == 'demo1');
 
     await repository.deleteTransaction(original.id);
 
