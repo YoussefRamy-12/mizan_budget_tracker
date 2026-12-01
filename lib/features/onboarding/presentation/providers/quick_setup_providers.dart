@@ -45,6 +45,9 @@ class QuickSetupController {
     final categories = <BudgetCategory>[];
     final persistedBuckets = <Map<String, dynamic>>[];
     final now = DateTime.now().microsecondsSinceEpoch;
+    final existingCategoriesById = {
+      for (final category in state.categories) category.id: category,
+    };
 
     for (var bucketIndex = 0; bucketIndex < buckets.length; bucketIndex++) {
       final bucket = Map<String, dynamic>.from(buckets[bucketIndex]);
@@ -58,8 +61,7 @@ class QuickSetupController {
         final requestedId = row['id'] as String?;
         final existing = requestedId == null
             ? null
-            : state.categories.where((category) => category.id == requestedId)
-                .firstOrNull;
+            : existingCategoriesById[requestedId];
         final id = existing?.id ??
             'setup_${now}_${bucketIndex}_${categoryIndex}';
         final amount = row['amountMinor'] as int;
