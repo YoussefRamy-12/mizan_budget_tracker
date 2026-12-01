@@ -25,3 +25,11 @@ ui-debug.log
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Generated UI snapshot artifacts (keep the README and curated summary tracked)
+docs/ui_snapshots/*.txt
+!docs/ui_snapshots/README.md
+!docs/ui_snapshots/SUMMARY.md
+docs/ui_snapshots/png/
+docs/ui_snapshots/contact_sheets/
+test/ui_snapshots/fonts/*.ttf
