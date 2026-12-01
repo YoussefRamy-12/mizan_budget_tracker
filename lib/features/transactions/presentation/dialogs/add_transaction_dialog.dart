@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/amount_keypad.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../domain/entities/money_transaction.dart';
@@ -25,9 +26,12 @@ class AddTransactionDialog extends ConsumerStatefulWidget {
     TxType initialType = TxType.expense,
     MoneyTransaction? transactionToEdit,
   }) {
-    return showDialog<void>(
+    return showModalBottomSheet<void>(
       context: context,
-      barrierDismissible: false,
+      isScrollControlled: true,
+      isDismissible: false,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (ctx) => AddTransactionDialog(
         initialType: initialType,
         transactionToEdit: transactionToEdit,
@@ -175,11 +179,12 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
         ? 'Edit transaction'
         : (_type == TxType.income ? 'Add income' : 'Add expense');
 
-    return AlertDialog(
-      title: Text(dialogTitle),
-      content: SizedBox(
-        width: 420,
+    return AppBottomSheet(
+      title: dialogTitle,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -335,29 +340,38 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _isSaving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: _isSaving ? null : _submit,
-          style: FilledButton.styleFrom(
-            backgroundColor: AppDesignTokens.accentFill,
-            foregroundColor: AppDesignTokens.accentForeground,
-          ),
-          child: _isSaving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                TextButton(
+                  onPressed: _isSaving ? null : () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: _isSaving ? null : _submit,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppDesignTokens.accentFill,
+                    foregroundColor: AppDesignTokens.accentForeground,
                   ),
-                )
-              : Text(_isEdit ? 'Save changes' : 'Save transaction'),
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppDesignTokens.accentForeground,
+                          ),
+                        )
+                      : Text(_isEdit ? 'Save changes' : 'Save transaction'),
+                ),
+              ],
+            ),
+          ),
         ),
-      ],
+      ),
     );
   }
 }
