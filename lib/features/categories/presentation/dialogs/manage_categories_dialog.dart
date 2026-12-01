@@ -2,10 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/formatting/currency_formatters.dart';
+import '../../../../core/money/money_units.dart';
 import '../../domain/entities/budget_category.dart';
 import '../providers/category_providers.dart';
 
 class ManageCategoriesDialog extends ConsumerWidget {
+  int? _parseLimit(String input) {
+    try {
+      return MoneyUnits.parseEgp(input);
+    } catch (_) {
+      return null;
+    }
+  }
+
   const ManageCategoriesDialog({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -72,7 +81,7 @@ class ManageCategoriesDialog extends ConsumerWidget {
   ) async {
     final nameCtrl = TextEditingController(text: category.name);
     final limitCtrl = TextEditingController(
-      text: category.monthlyLimit.toStringAsFixed(0),
+      text: category.monthlyLimit.toStringAsFixed(2),
     );
 
     await showDialog<void>(
@@ -100,20 +109,32 @@ class ManageCategoriesDialog extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () {
-              final limit = double.tryParse(limitCtrl.text);
-              if (nameCtrl.text.trim().isNotEmpty) {
-                final updated = category.copyWith(
-                  name: nameCtrl.text.trim(),
-                  monthlyLimit: (limit != null && limit >= 0)
-                      ? limit
-                      : category.monthlyLimit,
+            onPressed: () async {
+              final int? limit = _parseLimit(limitCtrl.text);
+              if (nameCtrl.text.trim().isEmpty || limit == null || limit < 0) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content: Text(
+                          'Enter a valid category name and non-negative budget.')),
                 );
-                ref
+                return;
+              }
+              final updated = category.copyWith(
+                name: nameCtrl.text.trim(),
+                monthlyLimitMinorUnits: limit,
+              );
+              try {
+                await ref
                     .read(categoryListNotifierProvider.notifier)
                     .updateCategory(updated);
+                if (d.mounted) Navigator.pop(d);
+              } catch (error) {
+                if (d.mounted) {
+                  ScaffoldMessenger.of(d).showSnackBar(
+                    SnackBar(content: Text('Could not save category: $error')),
+                  );
+                }
               }
-              Navigator.pop(d);
             },
             child: const Text('Save'),
           ),
@@ -143,21 +164,33 @@ class ManageCategoriesDialog extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () {
-              if (nameCtrl.text.trim().isNotEmpty) {
-                const palette = AppColors.categoryPalette;
-                final newCategory = BudgetCategory(
-                  id: DateTime.now().microsecondsSinceEpoch.toString(),
-                  name: nameCtrl.text.trim(),
-                  iconCode: Icons.category.codePoint,
-                  colorValue: palette[existingCount % palette.length],
-                  monthlyLimit: 0,
+            onPressed: () async {
+              if (nameCtrl.text.trim().isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Enter a category name.')),
                 );
-                ref
+                return;
+              }
+              const palette = AppColors.categoryPalette;
+              final newCategory = BudgetCategory(
+                id: DateTime.now().microsecondsSinceEpoch.toString(),
+                name: nameCtrl.text.trim(),
+                iconCode: Icons.category.codePoint,
+                colorValue: palette[existingCount % palette.length],
+                monthlyLimit: 0,
+              );
+              try {
+                await ref
                     .read(categoryListNotifierProvider.notifier)
                     .addCategory(newCategory);
+                if (d.mounted) Navigator.pop(d);
+              } catch (error) {
+                if (d.mounted) {
+                  ScaffoldMessenger.of(d).showSnackBar(
+                    SnackBar(content: Text('Could not save category: $error')),
+                  );
+                }
               }
-              Navigator.pop(d);
             },
             child: const Text('Add'),
           ),

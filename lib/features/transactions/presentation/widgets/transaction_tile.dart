@@ -28,7 +28,8 @@ class TransactionTile extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
-  Future<void> _showDeleteConfirmation(BuildContext context, Color color) async {
+  Future<void> _showDeleteConfirmation(
+      BuildContext context, Color color) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -50,7 +51,10 @@ class TransactionTile extends StatelessWidget {
                     : Colors.black.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .outline
+                      .withValues(alpha: 0.2),
                 ),
               ),
               child: Row(
@@ -81,7 +85,8 @@ class TransactionTile extends StatelessWidget {
                           DateFormat('d MMM yyyy').format(transaction.date),
                           style: TextStyle(
                             fontSize: 11,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],

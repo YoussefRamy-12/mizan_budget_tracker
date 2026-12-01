@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/money/money_units.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
@@ -23,13 +24,21 @@ class EditBudgetDialog extends ConsumerStatefulWidget {
 }
 
 class _EditBudgetDialogState extends ConsumerState<EditBudgetDialog> {
+  int? _parseLimit(String input) {
+    try {
+      return MoneyUnits.parseEgp(input);
+    } catch (_) {
+      return null;
+    }
+  }
+
   late final TextEditingController _ctrl;
 
   @override
   void initState() {
     super.initState();
     _ctrl = TextEditingController(
-      text: widget.category.monthlyLimit.toStringAsFixed(0),
+      text: widget.category.monthlyLimit.toStringAsFixed(2),
     );
   }
 
@@ -57,14 +66,27 @@ class _EditBudgetDialogState extends ConsumerState<EditBudgetDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () {
-            final value = double.tryParse(_ctrl.text);
-            if (value != null && value >= 0) {
-              ref
+          onPressed: () async {
+            final int? value = _parseLimit(_ctrl.text);
+            if (value == null || value < 0) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text('Enter a valid non-negative budget.')),
+              );
+              return;
+            }
+            try {
+              await ref
                   .read(categoryListNotifierProvider.notifier)
                   .updateLimit(widget.category.id, value);
+              if (context.mounted) Navigator.pop(context);
+            } catch (error) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Could not save budget: $error')),
+                );
+              }
             }
-            Navigator.pop(context);
           },
           child: const Text('Save'),
         ),

@@ -12,35 +12,47 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
 class CategoryListNotifier extends AsyncNotifier<List<BudgetCategory>> {
   @override
   Future<List<BudgetCategory>> build() async {
+    ref.listen(storageChangesProvider, (previous, next) {
+      if (next.hasValue) ref.invalidateSelf();
+    });
     final repo = ref.watch(categoryRepositoryProvider);
     return repo.getCategories();
   }
 
   Future<void> addCategory(BudgetCategory category) async {
     final repo = ref.read(categoryRepositoryProvider);
+    final previousState = state;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
+    try {
       await repo.addCategory(category);
-      return repo.getCategories();
-    });
+      state = AsyncData(await repo.getCategories());
+    } catch (error, stackTrace) {
+      state = previousState;
+      Error.throwWithStackTrace(error, stackTrace);
+    }
   }
 
   Future<void> updateCategory(BudgetCategory category) async {
     final repo = ref.read(categoryRepositoryProvider);
+    final previousState = state;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
+    try {
       await repo.updateCategory(category);
-      return repo.getCategories();
-    });
+      state = AsyncData(await repo.getCategories());
+    } catch (error, stackTrace) {
+      state = previousState;
+      Error.throwWithStackTrace(error, stackTrace);
+    }
   }
 
-  Future<void> updateLimit(String categoryId, double newLimit) async {
+  Future<void> updateLimit(String categoryId, int newLimitMinorUnits) async {
     final currentCategories = state.valueOrNull ?? [];
     final existing = currentCategories.firstWhere(
       (c) => c.id == categoryId,
       orElse: () => throw ArgumentError('Category $categoryId not found'),
     );
-    await updateCategory(existing.copyWith(monthlyLimit: newLimit));
+    await updateCategory(
+        existing.copyWith(monthlyLimitMinorUnits: newLimitMinorUnits));
   }
 }
 

@@ -1,39 +1,52 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../budgets/presentation/providers/budget_providers.dart';
+import '../../../budgets/domain/calculations/budget_calculator.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../domain/calculations/analytics_calculator.dart';
 
 final rankedCategoryExpensesProvider =
     Provider<List<MapEntry<String, double>>>((ref) {
   final transactions = ref.watch(monthTransactionsProvider);
-  final grouped = AnalyticsCalculator.calculateExpensesByCategory(transactions);
-  return AnalyticsCalculator.rankCategoryExpenses(grouped);
+  final groups =
+      AnalyticsCalculator.calculateExpensesByCategoryMinorUnits(transactions);
+  return AnalyticsCalculator.rankCategoryExpensesMinorUnits(groups)
+      .map((entry) => MapEntry(entry.key, entry.value / 100))
+      .toList();
 });
 
 final savingsRateProvider = Provider<double>((ref) {
-  final income = ref.watch(monthIncomeProvider);
-  final expenses = ref.watch(monthExpensesProvider);
-  return AnalyticsCalculator.calculateSavingsRate(income, expenses);
+  final transactions = ref.watch(monthTransactionsProvider);
+  return AnalyticsCalculator.calculateSavingsRateMinorUnits(
+    BudgetCalculator.calculateTotalIncomeMinorUnits(transactions),
+    BudgetCalculator.calculateTotalExpensesMinorUnits(transactions),
+  );
 });
 
 final dailyAverageExpenseProvider = Provider<double>((ref) {
   final month = ref.watch(selectedMonthProvider);
-  final expenses = ref.watch(monthExpensesProvider);
+  final transactions = ref.watch(monthTransactionsProvider);
   final elapsed = AnalyticsCalculator.elapsedDays(month);
-  return AnalyticsCalculator.calculateDailyAverage(expenses, elapsed);
+  final minor = AnalyticsCalculator.calculateDailyAverageMinorUnits(
+      BudgetCalculator.calculateTotalExpensesMinorUnits(transactions), elapsed);
+  return minor / 100;
 });
 
 final projectedMonthlySpendProvider = Provider<double>((ref) {
   final month = ref.watch(selectedMonthProvider);
-  final expenses = ref.watch(monthExpensesProvider);
+  final transactions = ref.watch(monthTransactionsProvider);
   final elapsed = AnalyticsCalculator.elapsedDays(month);
-  final totalDays = AnalyticsCalculator.daysInMonth(month);
-  return AnalyticsCalculator.calculateProjectedSpend(
-      expenses, elapsed, totalDays);
+  final days = AnalyticsCalculator.daysInMonth(month);
+  final minor = AnalyticsCalculator.calculateProjectedSpendMinorUnits(
+      BudgetCalculator.calculateTotalExpensesMinorUnits(transactions),
+      elapsed,
+      days);
+  return minor / 100;
 });
 
 final netCashFlowProvider = Provider<double>((ref) {
-  final income = ref.watch(monthIncomeProvider);
-  final expenses = ref.watch(monthExpensesProvider);
-  return AnalyticsCalculator.calculateNetCashFlow(income, expenses);
+  final transactions = ref.watch(monthTransactionsProvider);
+  return AnalyticsCalculator.calculateNetCashFlowMinorUnits(
+        BudgetCalculator.calculateTotalIncomeMinorUnits(transactions),
+        BudgetCalculator.calculateTotalExpensesMinorUnits(transactions),
+      ) /
+      100;
 });

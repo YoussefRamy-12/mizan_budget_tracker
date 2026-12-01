@@ -8,4 +8,3 @@ Future<void> downloadFileImpl({
 Future<String?> pickFileImpl() async {
   throw UnsupportedError('File picker is only supported on web');
 }
-

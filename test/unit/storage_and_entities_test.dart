@@ -18,7 +18,7 @@ void main() {
     });
 
     test('BudgetCategory serializes and deserializes correctly', () {
-      const category = BudgetCategory(
+      final category = BudgetCategory(
         id: 'food',
         name: 'Food & Drinks',
         iconCode: 58742,
@@ -76,6 +76,7 @@ void main() {
       final storedRaw = prefs.getString('mizan_budget_state_v1');
       expect(storedRaw, isNotNull);
       final decoded = jsonDecode(storedRaw!) as Map<String, dynamic>;
+      expect(decoded['schemaVersion'], 2);
       expect(decoded.containsKey('categories'), isTrue);
       expect(decoded.containsKey('transactions'), isTrue);
     });
@@ -124,7 +125,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final dataSource = SharedPreferencesBudgetDataSource(prefs);
 
-      const newCat = BudgetCategory(
+      final newCat = BudgetCategory(
         id: 'investments',
         name: 'Investments',
         iconCode: 200,
@@ -132,9 +133,9 @@ void main() {
         monthlyLimit: 5000,
       );
 
-      const updatedState = BudgetStoredState(
+      final updatedState = BudgetStoredState(
         categories: [newCat],
-        transactions: [],
+        transactions: const [],
       );
 
       await dataSource.saveState(updatedState);

@@ -1,0 +1,39 @@
+$ErrorActionPreference = 'Stop'
+
+$steps = @(
+    @{ Name = 'flutter pub get'; File = 'flutter'; Args = @('pub', 'get') },
+    @{ Name = 'dart format --set-exit-if-changed --output=none lib test'; File = 'dart'; Args = @('format', '--set-exit-if-changed', '--output=none', 'lib', 'test') },
+    @{ Name = 'flutter analyze'; File = 'flutter'; Args = @('analyze') },
+    @{ Name = 'flutter test'; File = 'flutter'; Args = @('test') },
+    @{ Name = 'flutter build web --release --base-href /'; File = 'flutter'; Args = @('build', 'web', '--release', '--base-href', '/') }
+)
+
+$results = @()
+foreach ($step in $steps) {
+    Write-Host ""
+    Write-Host "RUN  $($step.Name)" -ForegroundColor Cyan
+    try {
+        $arguments = $step.Args
+        & $step.File @arguments
+        if ($LASTEXITCODE -ne 0) {
+            throw "Command exited with code $LASTEXITCODE"
+        }
+        $results += "[PASS] $($step.Name)"
+        Write-Host "[PASS] $($step.Name)" -ForegroundColor Green
+    }
+    catch {
+        $results += "[FAIL] $($step.Name): $($_.Exception.Message)"
+        Write-Host "[FAIL] $($step.Name): $($_.Exception.Message)" -ForegroundColor Red
+        break
+    }
+}
+
+Write-Host ""
+Write-Host "========== VERIFY SUMMARY ==========" -ForegroundColor Cyan
+$results | ForEach-Object { Write-Host $_ }
+if ($results.Count -lt $steps.Count) {
+    Write-Host "[FAIL] Verification stopped at the first failing step." -ForegroundColor Red
+    exit 1
+}
+Write-Host "[PASS] All verification steps completed." -ForegroundColor Green
+exit 0

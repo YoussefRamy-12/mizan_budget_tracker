@@ -5,57 +5,49 @@ import '../../domain/entities/money_transaction.dart';
 import '../../domain/entities/tx_type.dart';
 import '../../domain/repositories/transaction_repository.dart';
 
-final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
-  final storage = ref.watch(budgetStorageDataSourceProvider);
-  return TransactionRepositoryImpl(storage);
-});
-
+final transactionRepositoryProvider = Provider<TransactionRepository>((ref) =>
+    TransactionRepositoryImpl(ref.watch(budgetStorageDataSourceProvider)));
 final selectedMonthProvider = StateProvider<DateTime>((ref) {
   final now = DateTime.now();
   return DateTime(now.year, now.month);
 });
-
 final transactionFilterProvider = StateProvider<String>((ref) => 'All');
 
 class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
   @override
   Future<List<MoneyTransaction>> build() async {
-    final repo = ref.watch(transactionRepositoryProvider);
-    return repo.getTransactions();
+    ref.listen(storageChangesProvider, (previous, next) {
+      if (next.hasValue) ref.invalidateSelf();
+    });
+    return ref.watch(transactionRepositoryProvider).getTransactions();
   }
 
-  Future<bool> addTransaction({
-    required TxType type,
-    required String? categoryId,
-    required double amount,
-    required String title,
-    String note = '',
-    DateTime? date,
-  }) async {
+  Future<bool> addTransaction(
+      {required TxType type,
+      required String? categoryId,
+      required int amountMinorUnits,
+      required String title,
+      String note = '',
+      DateTime? date}) async {
     final repo = ref.read(transactionRepositoryProvider);
     final resolvedTitle = title.trim().isEmpty
         ? (type == TxType.income ? 'Income' : 'Expense')
         : title.trim();
-
-    final tx = MoneyTransaction(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      title: resolvedTitle,
-      categoryId: type == TxType.income ? 'income' : (categoryId ?? 'other'),
-      amount: amount,
-      type: type,
-      date: date ?? DateTime.now(),
-      note: note.trim(),
-    );
-
+    final tx = MoneyTransaction.minorUnits(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        title: resolvedTitle,
+        categoryId: type == TxType.income ? 'income' : (categoryId ?? 'other'),
+        amountMinorUnits: amountMinorUnits,
+        type: type,
+        date: date ?? DateTime.now(),
+        note: note.trim());
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       await repo.addTransaction(tx);
       return repo.getTransactions();
     });
     state = result;
-    if (result.hasError) {
-      throw result.error!;
-    }
+    if (result.hasError) throw result.error!;
     return true;
   }
 
@@ -67,9 +59,7 @@ class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
       return repo.getTransactions();
     });
     state = result;
-    if (result.hasError) {
-      throw result.error!;
-    }
+    if (result.hasError) throw result.error!;
     return true;
   }
 
@@ -81,39 +71,31 @@ class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
       return repo.getTransactions();
     });
     state = result;
-    if (result.hasError) {
-      throw result.error!;
-    }
+    if (result.hasError) throw result.error!;
     return true;
   }
 }
 
 final transactionListNotifierProvider =
     AsyncNotifierProvider<TransactionListNotifier, List<MoneyTransaction>>(
-  TransactionListNotifier.new,
-);
-
+        TransactionListNotifier.new);
 final monthTransactionsProvider = Provider<List<MoneyTransaction>>((ref) {
-  final transactionsAsync = ref.watch(transactionListNotifierProvider);
-  final transactions = transactionsAsync.valueOrNull ?? [];
+  final transactions =
+      ref.watch(transactionListNotifierProvider).valueOrNull ?? [];
   final month = ref.watch(selectedMonthProvider);
-
-  return transactions.where((t) {
-    return t.date.year == month.year && t.date.month == month.month;
-  }).toList();
+  return transactions
+      .where((t) => t.date.year == month.year && t.date.month == month.month)
+      .toList();
 });
-
 final filteredTransactionsProvider = Provider<List<MoneyTransaction>>((ref) {
-  final transactionsAsync = ref.watch(transactionListNotifierProvider);
-  final transactions = transactionsAsync.valueOrNull ?? [];
+  final transactions =
+      ref.watch(transactionListNotifierProvider).valueOrNull ?? [];
   final filter = ref.watch(transactionFilterProvider);
-
   final filtered = transactions.where((t) {
     if (filter == 'Income') return t.type == TxType.income;
     if (filter == 'Expenses') return t.type == TxType.expense;
     return true;
-  }).toList();
-
-  filtered.sort((a, b) => b.date.compareTo(a.date));
+  }).toList()
+    ..sort((a, b) => b.date.compareTo(a.date));
   return filtered;
 });
