@@ -31,6 +31,7 @@ class BudgetPlanFileService {
         'id': bucket['id'],
         'name': bucket['name'],
         'percent': bucket['percentage'],
+        'type': bucket['type'],
         if (names.isNotEmpty) 'suggestedCategoryNames': names,
       });
     }
