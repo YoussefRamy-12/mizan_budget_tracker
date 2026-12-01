@@ -25,17 +25,6 @@ class QuickSetupController {
 
   Future<void> saveDraft(Map<String, dynamic> draft) async {
     final state = await _storage.loadState();
-    final referencedCategoryIds = state.transactions
-        .where((transaction) => transaction.categoryId != 'income')
-        .map((transaction) => transaction.categoryId)
-        .toSet();
-    final retainedLegacy = replaceExisting
-        ? state.categories
-            .where((category) => referencedCategoryIds.contains(category.id))
-            .map((category) => category.copyWith(monthlyLimitMinorUnits: 0))
-            .toList()
-        : state.categories;
-    final committedCategories = [...retainedLegacy, ...categories];
     final settings = <String, dynamic>{
       ...state.settings,
       'setupCompleted': false,
@@ -56,6 +45,7 @@ class QuickSetupController {
     final categories = <BudgetCategory>[];
     final persistedBuckets = <Map<String, dynamic>>[];
     final now = DateTime.now().microsecondsSinceEpoch;
+
     for (var bucketIndex = 0; bucketIndex < buckets.length; bucketIndex++) {
       final bucket = Map<String, dynamic>.from(buckets[bucketIndex]);
       final rawCategories = bucket['categories'] as List;
@@ -85,6 +75,19 @@ class QuickSetupController {
         'categoryIds': bucketCategories.map((row) => row['id']).toList(),
       });
     }
+
+    final referencedCategoryIds = state.transactions
+        .where((transaction) => transaction.categoryId != 'income')
+        .map((transaction) => transaction.categoryId)
+        .toSet();
+    final retainedLegacy = replaceExisting
+        ? state.categories
+            .where((category) => referencedCategoryIds.contains(category.id))
+            .map((category) => category.copyWith(monthlyLimitMinorUnits: 0))
+            .toList()
+        : state.categories;
+    final committedCategories = [...retainedLegacy, ...categories];
+
     final settings = <String, dynamic>{
       ...state.settings,
       'setupCompleted': true,
@@ -94,7 +97,8 @@ class QuickSetupController {
       'plan': {'name': planName, 'buckets': persistedBuckets},
       'draft': null,
     };
-    // One JSON write commits categories, their limits, the plan and completion.
+
+    // One JSON write commits categories, limits, plan settings and completion.
     await _storage.saveState(
       state.copyWith(categories: committedCategories, settings: settings),
     );
