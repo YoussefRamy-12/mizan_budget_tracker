@@ -319,14 +319,14 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
               id: bucket['id'] as String,
               name: bucket['name'] as String,
               percentage: bucket['percent'] as int,
-              type:
-                  bucket['name'].toString().toLowerCase().contains('saving') ||
+              type: bucket['type'] as String? ??
+                  (bucket['name'].toString().toLowerCase().contains('saving') ||
                           bucket['name']
                               .toString()
                               .toLowerCase()
                               .contains('investment')
                       ? 'saving'
-                      : 'spending',
+                      : 'spending'),
               categories:
                   names.map((name) => _SetupCategory(name: name)).toList(),
             );
