@@ -8,7 +8,7 @@ From the repository root on Windows with Flutter stable and PowerShell 7 install
 
 ```powershell
 flutter pub get
-flutter test test/ui_snapshots/ui_snapshot_test.dart --update-goldens --reporter expanded
+flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
 ./scripts/make_contact_sheet.ps1
 
 After the first baseline is created, omit `--update-goldens` to verify snapshots without changing them.
@@ -17,7 +17,7 @@ After the first baseline is created, omit `--update-goldens` to verify snapshots
 The test writes one text audit per scenario to this directory and golden PNGs to `png/`. Run the same test with `--update-goldens` when intentionally accepting visual baseline changes:
 
 ```powershell
-flutter test test/ui_snapshots/ui_snapshot_test.dart --update-goldens --reporter expanded
+flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
 ```
 
 The contact-sheet script groups PNGs by the final `_dark` / `_light` filename token and creates JPEGs at approximately 1600 px wide with quality 80.

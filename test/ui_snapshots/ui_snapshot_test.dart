@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:test/test.dart' show Tags;
-
-@Tags(['ui-snapshot'])
+import 'package:test_api/scaffolding.dart' show Tags;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:budget_glass/app/home_shell.dart';
@@ -63,6 +61,7 @@ const viewports = <Viewport>[
 late Viewport activeViewport;
 late SharedPreferences prefs;
 
+@Tags(['ui-snapshot'])
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final scenarios = <String,Future<void> Function(WidgetTester)>{
@@ -92,14 +91,15 @@ void main() {
         try {
           await scenario.value(tester);
           await tester.pumpAndSettle(const Duration(milliseconds:100));
+          final pendingException=tester.takeException();
+          if(pendingException!=null) errors.add(FlutterErrorDetails(exception:pendingException));
           final report=buildReport(tester,viewport,scenario.key,errors);
           Directory('docs/ui_snapshots').createSync(recursive:true);
           File('docs/ui_snapshots/${scenario.key}__${viewport.name}.txt').writeAsStringSync(report);
+          writeSummary();
           await expectLater(find.byKey(const ValueKey('snapshot-capture')),
             matchesGoldenFile('../../docs/ui_snapshots/png/${scenario.key}__${viewport.name}.png'));
         } finally { FlutterError.onError=previous; }
-        final exception=tester.takeException();
-        if(exception!=null) errors.add(FlutterErrorDetails(exception:exception));
       });
     }
   }
@@ -138,7 +138,7 @@ Future<void> pumpSetup(WidgetTester t,int step) async {
         {'id':'needs','name':'Needs','percentage':50,'type':'spending','categories':[{'name':'Food','amountMinor':1250000}]},
         {'id':'wants','name':'Wants','percentage':30,'type':'spending','categories':[{'name':'Shopping','amountMinor':750000}]},
         {'id':'savings','name':'Savings','percentage':20,'type':'saving','categories':[{'name':'Savings','amountMinor':500000}]},
-      ]}})),activeViewport));
+      ]}}))),activeViewport));
 }
 Future<void> pumpShell(WidgetTester t,bool empty,int tab) async {
   await t.pumpWidget(capture(scope(empty:empty,child:MaterialApp(
@@ -211,3 +211,26 @@ void contrast(StringBuffer b,String label,Color fg,Color bg){final ratio=contras
 double contrastRatio(Color a,Color b){final x=luminance(a),y=luminance(b);return(math.max(x,y)+.05)/(math.min(x,y)+.05);}
 double luminance(Color c){double f(int v){final x=v/255;return x<=.04045?x/12.92:math.pow((x+.055)/1.055,2.4).toDouble();}return .2126*f(c.red)+.7152*f(c.green)+.0722*f(c.blue);}
 String hex(Color c)=>'#${c.toARGB32().toRadixString(16).padLeft(8,'0').substring(2).toUpperCase()}';
+
+void writeSummary() {
+  final root=Directory('docs/ui_snapshots');
+  final reports=root.existsSync()?root.listSync().whereType<File>().where((f)=>f.path.endsWith('.txt')&&!f.path.endsWith('SUMMARY.md')).toList():<File>[];
+  final findings=<String>[];
+  for(final file in reports){
+    final lines=file.readAsLinesSync();
+    final scenario=file.uri.pathSegments.last;
+    for(final line in lines){
+      if(line.contains('[FLAG')) findings.add('- $scenario — $line');
+    }
+  }
+  final output=StringBuffer()
+    ..writeln('# UI snapshot audit summary')
+    ..writeln()
+    ..writeln('Generated from ${reports.length} scenario reports.')
+    ..writeln()
+    ..writeln('## Flagged problems')
+    ..writeln();
+  if(findings.isEmpty){output.writeln('No flagged small targets, WCAG contrast failures, or captured layout exceptions were found in the generated reports.');}
+  else {for(final finding in findings) output.writeln(finding);}
+  File('docs/ui_snapshots/SUMMARY.md').writeAsStringSync(output.toString());
+}
