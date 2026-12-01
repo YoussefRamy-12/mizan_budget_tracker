@@ -32,8 +32,8 @@ class _QuickSetupPageState extends ConsumerState<QuickSetupPage> {
   bool _saving = false;
 
   static const _stepNames = [
-    'Welcome', 'Currency', QuickSetupStrings.incomeTitle, 'Choose plan',
-    'Customize', 'Review', 'Finish',
+    'welcome', 'currency', 'income', 'choosePlan',
+    'customize', 'review', 'finish',
   ];
 
   @override
