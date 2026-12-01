@@ -412,7 +412,8 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   contrast(b, 'onSurfaceVariant / surface', c.onSurfaceVariant, c.surface);
   contrast(b, 'onPrimary / primary', c.onPrimary, c.primary);
   contrast(b, 'onSecondary / secondary', c.onSecondary, c.secondary);
-  b.writeln('Text widget foregrounds against their nearest Material background:');
+  b.writeln(
+      'Text widget foregrounds against their nearest Material background:');
   final textThresholds = <String, double>{};
   final textColors = <String, Color>{};
   final textBackgrounds = <String, Color>{};
@@ -469,7 +470,8 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     if (!isFrameworkInternal) {
       b.writeln('${'  ' * d}- $name');
     }
-    e.visitChildren((child) => outline(child, d + (isFrameworkInternal ? 0 : 1)));
+    e.visitChildren(
+        (child) => outline(child, d + (isFrameworkInternal ? 0 : 1)));
   }
 
   outline(rootElement, 0);
