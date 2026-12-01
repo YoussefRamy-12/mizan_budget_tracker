@@ -3,6 +3,7 @@ library;
 
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,6 +101,26 @@ const viewports = <Viewport>[
 late Viewport activeViewport;
 late SharedPreferences prefs;
 
+const snapshotFontFamily = 'IBM Plex Sans';
+var snapshotFontLoaded = false;
+
+Future<void> loadSnapshotFont() async {
+  if (snapshotFontLoaded) return;
+  final fontFile = File('test/ui_snapshots/fonts/IBMPlexSans-Regular.ttf');
+  if (!fontFile.existsSync()) {
+    throw StateError('Snapshot font is missing. Run scripts/ensure_snapshot_font.ps1 first.');
+  }
+  final bytes = fontFile.readAsBytesSync();
+  final loader = FontLoader(snapshotFontFamily)
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  await loader.load();
+  snapshotFontLoaded = true;
+}
+
+ThemeData snapshotTheme(Viewport viewport) => AppTheme.buildTheme(
+      viewport.dark ? Brightness.dark : Brightness.light,
+    ).copyWith(fontFamily: snapshotFontFamily);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final scenarios = <String, Future<void> Function(WidgetTester)>{
@@ -152,6 +173,7 @@ void main() {
 }
 
 Future<void> configure(WidgetTester t, Viewport v) async {
+  await loadSnapshotFont();
   final pixelRatio = 375 / v.size.width;
   t.view.devicePixelRatio = pixelRatio;
   t.view.physicalSize =
@@ -170,8 +192,7 @@ Widget capture(Widget child, Viewport v) => RepaintBoundary(
         data: MediaQueryData(
             size: v.size, textScaler: TextScaler.linear(v.scale)),
         child: Theme(
-            data: AppTheme.buildTheme(
-                v.dark ? Brightness.dark : Brightness.light),
+            data: snapshotTheme(v),
             child: child)));
 ProviderScope scope({required bool empty, required Widget child}) =>
     ProviderScope(overrides: [
@@ -249,8 +270,7 @@ Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
       scope(
           empty: empty,
           child: MaterialApp(
-              theme: AppTheme.buildTheme(
-                  activeViewport.dark ? Brightness.dark : Brightness.light),
+              theme: snapshotTheme(activeViewport),
               home: const HomeShell())),
       activeViewport));
   await t.pumpAndSettle();
@@ -269,8 +289,7 @@ Future<void> pumpAdd(WidgetTester t) async {
       scope(
           empty: false,
           child: MaterialApp(
-              theme: AppTheme.buildTheme(
-                  activeViewport.dark ? Brightness.dark : Brightness.light),
+              theme: snapshotTheme(activeViewport),
               home: Builder(
                   builder: (c) => Scaffold(
                       body: FilledButton(
@@ -286,8 +305,7 @@ Future<void> pumpBackup(WidgetTester t) async {
       scope(
           empty: false,
           child: MaterialApp(
-              theme: AppTheme.buildTheme(
-                  activeViewport.dark ? Brightness.dark : Brightness.light),
+              theme: snapshotTheme(activeViewport),
               home: Builder(
                   builder: (c) => Scaffold(
                       body: FilledButton(
@@ -301,8 +319,7 @@ Future<void> pumpBackup(WidgetTester t) async {
 Future<void> pumpAbout(WidgetTester t) async {
   await t.pumpWidget(capture(
       MaterialApp(
-          theme: AppTheme.buildTheme(
-              activeViewport.dark ? Brightness.dark : Brightness.light),
+          theme: snapshotTheme(activeViewport),
           home: Builder(
               builder: (c) => Scaffold(
                   body: FilledButton(
