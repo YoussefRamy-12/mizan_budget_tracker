@@ -147,7 +147,7 @@ abstract final class BackupParser {
       categories.add(BudgetCategory.fromJson(row));
     }
 
-    if (categories.isEmpty) {
+    if (categories.isEmpty && enforceImportLimits) {
       throw const ValidationFailure(
         'A backup must contain at least one budget category to complete setup.',
       );
