@@ -7,8 +7,6 @@ $steps = @(
     @{ Name = 'flutter test (excluding tagged UI snapshots)'; File = 'flutter'; Args = @('test', '--exclude-tags=ui-snapshot') },
     @{ Name = 'flutter build web --release --base-href /'; File = 'flutter'; Args = @('build', 'web', '--release', '--base-href', '/') },
     @{ Name = 'gzip web transfer-size report'; File = 'pwsh'; Args = @('-File', './scripts/measure_web_size.ps1', '-BuildDirectory', 'build/web', '-SummaryTitle', 'Pull request web transfer sizes') }
-    @{ Name = 'flutter test (excluding tagged UI snapshots)'; File = 'flutter'; Args = @('test', '--exclude-tags=ui-snapshot') },
-    @{ Name = 'flutter build web --release --base-href /'; File = 'flutter'; Args = @('build', 'web', '--release', '--base-href', '/') }
 )
 
 $results = @()
