@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/strings/app_strings.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
@@ -373,7 +374,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Your data is stored only in this browser. Clearing this site’s data or changing devices can remove access to your transactions. Export a backup and keep a copy somewhere safe.',
+                    AppStrings.backupStorageExplanation,
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.4,
