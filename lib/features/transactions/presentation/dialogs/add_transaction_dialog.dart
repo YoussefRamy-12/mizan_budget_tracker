@@ -316,17 +316,20 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                                 },
                         ),
                       ],
-                      MergeSemantics(
-                        child: SizedBox(
-                          height: 48,
-                          child: TextField(
-                            controller: _titleCtrl,
-                            enabled: !_isSaving,
-                            decoration: InputDecoration(
-                              labelText: AppStrings.transactionTitle,
-                              hintText: _type == TxType.income
-                                  ? AppStrings.transactionIncomeTitleHint
-                                  : AppStrings.transactionExpenseTitleHint,
+                      Semantics(
+                        container: true,
+                        child: MergeSemantics(
+                          child: SizedBox(
+                            height: 48,
+                            child: TextField(
+                              controller: _titleCtrl,
+                              enabled: !_isSaving,
+                              decoration: InputDecoration(
+                                labelText: AppStrings.transactionTitle,
+                                hintText: _type == TxType.income
+                                    ? AppStrings.transactionIncomeTitleHint
+                                    : AppStrings.transactionExpenseTitleHint,
+                              ),
                             ),
                           ),
                         ),
