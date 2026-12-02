@@ -167,9 +167,9 @@ class HomeShell extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: AppDesignTokens.accentFill,
                         borderRadius:
-                            const BorderRadius.all(Radius.circular(16)),
+                            BorderRadius.all(Radius.circular(16)),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.add_rounded,
                         size: 30,
                         color: AppDesignTokens.accentForeground,
@@ -183,9 +183,9 @@ class HomeShell extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: AppDesignTokens.accentFill,
                         borderRadius:
-                            const BorderRadius.all(Radius.circular(16)),
+                            BorderRadius.all(Radius.circular(16)),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.add_rounded,
                         size: 32,
                         color: AppDesignTokens.accentForeground,
