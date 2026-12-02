@@ -242,7 +242,7 @@ void main() {
           writeSummary();
           final summary = File('docs/ui_snapshots/SUMMARY.md').readAsStringSync();
           expect(summary, matches(RegExp(r'Commit: [0-9a-f]{40}')));
-          expect(summary, matches(RegExp(r'Date: \\d{4}-\\d{2}-\\d{2}')));
+          expect(summary, matches(RegExp(r'Date: \d{4}-\d{2}-\d{2}')));
           expect(summary, contains('IBM Plex Sans: loaded'));
           expect(summary, contains('Material icon font: loaded'));
           if (_isPhase3AScreen(scenario.key)) {
