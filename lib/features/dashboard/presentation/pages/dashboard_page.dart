@@ -131,6 +131,9 @@ class DashboardPage extends ConsumerWidget {
           subtitle: 'Track a small expense in seconds',
           trailing: TextButton.icon(
             onPressed: () => ManageCategoriesDialog.show(context),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+            ),
             icon: const Icon(Icons.tune, size: 17),
             label: const Text('Edit'),
           ),
