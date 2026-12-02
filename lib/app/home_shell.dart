@@ -144,21 +144,21 @@ class HomeShell extends ConsumerWidget {
               data: NavigationBarThemeData(
                 height: textScale >= 1.5 ? 116 : 88,
                 indicatorColor: Colors.transparent,
-                labelTextStyle:
-                    MaterialStateProperty.resolveWith<TextStyle?>((states) {
-                  final selected = states.contains(MaterialState.selected);
-                  return TextStyle(
-                    color: selected
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: textScale >= 1.5 ? 10 : 12,
-                    fontWeight:
-                        selected ? FontWeight.w700 : FontWeight.w500,
-                    height: 1,
-                  );
-                }),
-                iconTheme:
-                    MaterialStateProperty.resolveWith<IconThemeData?>(
+                labelTextStyle: MaterialStateProperty.resolveWith<TextStyle?>(
+                  (states) {
+                    final selected = states.contains(MaterialState.selected);
+                    return TextStyle(
+                      color: selected
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: textScale >= 1.5 ? 10 : 12,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                      height: 1,
+                    );
+                  },
+                ),
+                iconTheme: MaterialStateProperty.resolveWith<IconThemeData?>(
                   (states) {
                     final selected = states.contains(MaterialState.selected);
                     return IconThemeData(
@@ -170,68 +170,69 @@ class HomeShell extends ConsumerWidget {
                 ),
               ),
               child: NavigationBar(
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-              selectedIndex: currentTab > 1 ? currentTab + 1 : currentTab,
-              onDestinationSelected: (v) {
-                if (v == 2) {
-                  AddTransactionDialog.show(context);
-                } else {
-                  ref.read(currentTabProvider.notifier).state =
-                      v > 2 ? v - 1 : v;
-                }
-              },
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.grid_view_rounded),
-                  label: AppStrings.navigationHome,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.receipt_long_rounded),
-                  label: AppStrings.navigationActivity,
-                ),
-                NavigationDestination(
-                  icon: SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppDesignTokens.accentFill,
-                        borderRadius: BorderRadius.all(Radius.circular(16)),
-                      ),
-                      child: Icon(
-                        Icons.add_rounded,
-                        size: 30,
-                        color: AppDesignTokens.accentForeground,
+                labelBehavior:
+                    NavigationDestinationLabelBehavior.alwaysShow,
+                selectedIndex: currentTab > 1 ? currentTab + 1 : currentTab,
+                onDestinationSelected: (v) {
+                  if (v == 2) {
+                    AddTransactionDialog.show(context);
+                  } else {
+                    ref.read(currentTabProvider.notifier).state =
+                        v > 2 ? v - 1 : v;
+                  }
+                },
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.grid_view_rounded),
+                    label: AppStrings.navigationHome,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.receipt_long_rounded),
+                    label: AppStrings.navigationActivity,
+                  ),
+                  NavigationDestination(
+                    icon: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppDesignTokens.accentFill,
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                        ),
+                        child: Icon(
+                          Icons.add_rounded,
+                          size: 30,
+                          color: AppDesignTokens.accentForeground,
+                        ),
                       ),
                     ),
-                  ),
-                  selectedIcon: SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppDesignTokens.accentFill,
-                        borderRadius: BorderRadius.all(Radius.circular(16)),
-                      ),
-                      child: Icon(
-                        Icons.add_rounded,
-                        size: 32,
-                        color: AppDesignTokens.accentForeground,
+                    selectedIcon: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppDesignTokens.accentFill,
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                        ),
+                        child: Icon(
+                          Icons.add_rounded,
+                          size: 32,
+                          color: AppDesignTokens.accentForeground,
+                        ),
                       ),
                     ),
+                    label: AppStrings.navigationAdd,
                   ),
-                  label: AppStrings.navigationAdd,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.account_balance_wallet_outlined),
-                  label: AppStrings.navigationBudgets,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.insights_rounded),
-                  label: AppStrings.navigationAnalysis,
-                ),
-              ],
-            ),
+                  NavigationDestination(
+                    icon: Icon(Icons.account_balance_wallet_outlined),
+                    label: AppStrings.navigationBudgets,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.insights_rounded),
+                    label: AppStrings.navigationAnalysis,
+                  ),
+                ],
+              ),
             ),
     );
   }
