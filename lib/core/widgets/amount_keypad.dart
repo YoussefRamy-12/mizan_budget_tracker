@@ -158,7 +158,7 @@ class _AmountKeypadState extends State<AmountKeypad> {
                   inputFormatters: const [MoneyAmountInputFormatter()],
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 32,
+                    fontSize: 38,
                     fontWeight: FontWeight.w700,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
