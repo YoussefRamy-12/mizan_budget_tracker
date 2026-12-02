@@ -11,7 +11,6 @@ import '../features/backup/presentation/dialogs/backup_dialog.dart';
 import '../features/budgets/presentation/pages/budgets_page.dart';
 import '../features/categories/presentation/providers/category_providers.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
-import '../features/data_protection/presentation/widgets/data_protection_banners.dart';
 import '../features/onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
 import '../features/budget_plan/data/services/budget_plan_file_service.dart';
 import '../features/shared/presentation/providers/storage_providers.dart';
