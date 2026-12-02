@@ -187,7 +187,7 @@ void main() {
           color: darkBackground,
           child: ColoredBox(
             color: darkBackground,
-            child: const Text(
+            child: Text(
               'Known-bad contrast',
               key: ValueKey('known-bad'),
               style: TextStyle(color: foreground),
