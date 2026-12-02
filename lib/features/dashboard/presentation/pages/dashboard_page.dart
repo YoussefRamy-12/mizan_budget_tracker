@@ -131,18 +131,21 @@ class DashboardPage extends ConsumerWidget {
           subtitle: 'Track a small expense in seconds',
           trailing: Semantics(
             container: true,
+            explicitChildNodes: true,
             button: true,
             label: 'Edit',
             onTap: () => ManageCategoriesDialog.show(context),
-            child: SizedBox(
-              height: 48,
-              child: TextButton.icon(
-                onPressed: () => ManageCategoriesDialog.show(context),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
+            child: ExcludeSemantics(
+              child: SizedBox(
+                height: 48,
+                child: TextButton.icon(
+                  onPressed: () => ManageCategoriesDialog.show(context),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                  ),
+                  icon: const Icon(Icons.tune, size: 17),
+                  label: const Text('Edit'),
                 ),
-                icon: const Icon(Icons.tune, size: 17),
-                label: const Text('Edit'),
               ),
             ),
           ),
