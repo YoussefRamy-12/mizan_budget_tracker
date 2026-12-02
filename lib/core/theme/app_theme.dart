@@ -55,8 +55,8 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: dark
           ? AppDesignTokens.darkBackground
           : AppDesignTokens.lightBackground,
-      // Retain the current system font until IBM Plex Sans binaries are bundled.
-      fontFamily: 'Arial',
+      // Use the bundled IBM Plex Sans family across both color schemes.
+      fontFamily: 'IBMPlexSans',
       appBarTheme: AppBarTheme(
         backgroundColor: AppDesignTokens.transparent,
         foregroundColor:
