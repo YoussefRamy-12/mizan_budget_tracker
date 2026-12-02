@@ -632,6 +632,10 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       if (e.context != null) {
         b.writeln('  Context: ${e.context!.toDescription()}');
       }
+      final details = e.toString().split('\n');
+      for (final line in details.skip(1).take(24)) {
+        if (line.trim().isNotEmpty) b.writeln('  $line');
+      }
     }
   }
   if (scenario.startsWith('dashboard_') && v.size.width == 375) {
@@ -819,6 +823,12 @@ List<List<Color>> _paintLayers(Element element) {
       } else if (widget.type != MaterialType.transparency) {
         colors = [Theme.of(ancestor).colorScheme.surface];
       }
+    } else if (widget is FilledButton ||
+        widget is ElevatedButton ||
+        widget is OutlinedButton ||
+        widget is TextButton) {
+      final background = _buttonBackgroundColor(widget, Theme.of(ancestor));
+      if (background != null) colors = [background];
     } else if (widget is ColoredBox) {
       colors = [widget.color];
     } else if (widget is DecoratedBox) {
@@ -832,6 +842,26 @@ List<List<Color>> _paintLayers(Element element) {
     return true;
   });
   return layers.where((layer) => layer.isNotEmpty).toList();
+}
+
+Color? _buttonBackgroundColor(Widget widget, ThemeData theme) {
+  ButtonStyle? style;
+  if (widget is FilledButton) {
+    style = widget.style ?? theme.filledButtonTheme.style;
+  } else if (widget is ElevatedButton) {
+    style = widget.style ?? theme.elevatedButtonTheme.style;
+  } else if (widget is OutlinedButton) {
+    style = widget.style ?? theme.outlinedButtonTheme.style;
+  } else if (widget is TextButton) {
+    style = widget.style ?? theme.textButtonTheme.style;
+  }
+
+  final background = style?.backgroundColor?.resolve(const <MaterialState>{});
+  if (background != null && background.alpha > 0) return background;
+  if (widget is FilledButton || widget is ElevatedButton) {
+    return theme.colorScheme.primary;
+  }
+  return null;
 }
 
 List<Color>? _decorationColors(Decoration? decoration) {
