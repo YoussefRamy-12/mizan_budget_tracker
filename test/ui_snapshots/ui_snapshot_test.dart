@@ -145,6 +145,64 @@ ThemeData snapshotTheme(Viewport viewport) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('contrast audit resolves painted backgrounds', (tester) async {
+    const foreground = Color(0xFF101810);
+    const goodBackground = Color(0xFFC8F169);
+    const darkBackground = Color(0xFF141A22);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ColoredBox(
+            color: darkBackground,
+            child: Center(
+              child: Ink(
+                decoration: const BoxDecoration(color: goodBackground),
+                child: const Text(
+                  'Known-good contrast',
+                  key: ValueKey('known-good'),
+                  style: TextStyle(color: foreground),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final goodElement = tester.element(find.byKey(const ValueKey('known-good')));
+    final goodBackgrounds = resolvePaintedBackgrounds(goodElement, Colors.white);
+    expect(
+      goodBackgrounds.any((background) =>
+          contrastRatio(foreground, background) >= 4.5),
+      isTrue,
+      reason: 'Ink/BoxDecoration fill must be used instead of its dark parent.',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Material(
+          color: darkBackground,
+          child: ColoredBox(
+            color: darkBackground,
+            child: const Text(
+              'Known-bad contrast',
+              key: ValueKey('known-bad'),
+              style: TextStyle(color: foreground),
+            ),
+          ),
+        ),
+      ),
+    );
+    final badElement = tester.element(find.byKey(const ValueKey('known-bad')));
+    final badBackgrounds = resolvePaintedBackgrounds(badElement, Colors.white);
+    expect(
+      badBackgrounds.every((background) =>
+          contrastRatio(foreground, background) < 4.5),
+      isTrue,
+      reason: 'A genuinely low-contrast painted surface must still fail.',
+    );
+  });
+
   final scenarios = <String, Future<void> Function(WidgetTester)>{
     for (var step = 0; step < 7; step++)
       'setup_step_${step + 1}': (t) => pumpSetup(t, step),
@@ -727,8 +785,8 @@ List<String> _phase3AAcceptanceFailures(String report) {
       .map((line) => 'Small control: $line'));
   failures.addAll(lines
       .where((line) =>
-          line.contains('(no label) | button |') ||
-          line.contains('(no label) | button | tap'))
+          line.contains('(no label) |') &&
+          (line.contains('| tap') || line.contains('| longPress')))
       .map((line) => 'Unlabeled button: $line'));
   final overflowPattern = RegExp(
     r'RenderFlex overflowed|overflowed by|RenderBox was not laid out|BoxConstraints forces an infinite|overflow',
