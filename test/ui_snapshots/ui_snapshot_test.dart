@@ -593,10 +593,12 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   final textThresholds = <String, double>{};
   final textColors = <String, Color>{};
   final textBackgrounds = <String, Color>{};
+  final textDescriptions = <String, Set<String>>{};
   for (final element in find.byType(Text).evaluate()) {
     final widget = element.widget as Text;
     final style = DefaultTextStyle.of(element).style.merge(widget.style);
     final foreground = style.color ?? c.onSurface;
+    final textValue = widget.data ?? widget.textSpan?.toPlainText() ?? '';
     final backgrounds = resolvePaintedBackgrounds(
       element,
       Theme.of(element).scaffoldBackgroundColor,
@@ -612,6 +614,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       textThresholds[key] = math.max(textThresholds[key] ?? 0, threshold);
       textColors[key] = foreground;
       textBackgrounds[key] = background;
+      textDescriptions.putIfAbsent(key, () => <String>{}).add(textValue);
     }
   }
   for (final key in textThresholds.keys) {
@@ -619,8 +622,12 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     final background = textBackgrounds[key]!;
     final ratio = contrastRatio(foreground, background);
     final threshold = textThresholds[key]!;
+    final samples = (textDescriptions[key] ?? const <String>{})
+        .where((value) => value.trim().isNotEmpty)
+        .take(3)
+        .join(' | ');
     b.writeln(
-      '- fg=${hex(foreground)} bg=${hex(background)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}',
+      '- text="${samples.replaceAll('"', '\\"')}" fg=${hex(foreground)} bg=${hex(background)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}',
     );
   }
   b.writeln('\nLAYOUT OVERFLOW / CLIPPING EXCEPTIONS');
