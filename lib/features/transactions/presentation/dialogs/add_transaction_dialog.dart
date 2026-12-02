@@ -336,6 +336,9 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   const Icon(Icons.calendar_month, size: 19),
                   Text(DateFormat('EEE, d MMM yyyy').format(_date)),
                   TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
                     onPressed: _isSaving
                         ? null
                         : () async {
