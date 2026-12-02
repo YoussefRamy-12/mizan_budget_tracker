@@ -143,7 +143,8 @@ class HomeShell extends ConsumerWidget {
           : NavigationBarTheme(
               data: NavigationBarThemeData(
                 height: textScale >= 1.5 ? 116 : 88,
-                indicatorColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0),
+                indicatorColor:
+                    Theme.of(context).colorScheme.surface.withValues(alpha: 0),
                 labelTextStyle: MaterialStateProperty.resolveWith<TextStyle?>(
                   (states) {
                     final selected = states.contains(MaterialState.selected);
