@@ -270,6 +270,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     final restoreSnapshot = ref.watch(restoreSnapshotExistsProvider);
     final categories =
         ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
@@ -386,15 +387,19 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
             ),
             TabBar(
               controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.center,
               labelColor: Theme.of(context).colorScheme.primary,
               indicatorColor: Theme.of(context).colorScheme.primary,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-              labelStyle: const TextStyle(
-                fontSize: 12,
+              labelPadding: EdgeInsets.symmetric(
+                horizontal: textScale >= 1.5 ? 6 : 12,
+              ),
+              labelStyle: TextStyle(
+                fontSize: textScale >= 1.5 ? 10 : 12,
                 fontWeight: FontWeight.w700,
               ),
-              unselectedLabelStyle: const TextStyle(
-                fontSize: 12,
+              unselectedLabelStyle: TextStyle(
+                fontSize: textScale >= 1.5 ? 10 : 12,
                 fontWeight: FontWeight.w600,
               ),
               tabs: const [
@@ -575,6 +580,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           const SizedBox(height: 14),
                           FilledButton.tonalIcon(
                             onPressed: _isProcessing ? null : _handlePickFile,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
                             icon: const Icon(Icons.file_open_outlined),
                             label: const Text('Choose backup file (.json)'),
                           ),
@@ -601,6 +609,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             child: OutlinedButton(
                               onPressed:
                                   _isProcessing ? null : _handleValidatePasted,
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
                               child: const Text('Validate & Preview'),
                             ),
                           ),
