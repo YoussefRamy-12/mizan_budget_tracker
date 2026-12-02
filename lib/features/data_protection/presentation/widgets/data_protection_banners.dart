@@ -23,9 +23,8 @@ class DataProtectionBanners extends ConsumerWidget {
       transactionCount: transactionCount,
       now: DateTime.now(),
     );
-    final showFirstLaunch = !protection.firstLaunchDismissed &&
-        transactionCount > 0 &&
-        !showReminder;
+    final showFirstLaunch =
+        !protection.firstLaunchDismissed && !showReminder;
 
     if (!showFirstLaunch && !showReminder) {
       return const SizedBox.shrink();
