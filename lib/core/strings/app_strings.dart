@@ -42,4 +42,11 @@ abstract final class AppStrings {
   static const navigationAdd = 'Add';
   static const navigationBudgets = 'Budgets';
   static const navigationAnalysis = 'Analysis';
+
+  static const dashboardEmptyTitle = 'No transactions yet';
+  static const dashboardEmptyBody =
+      'Start with your first transaction. Add an expense or income to see your activity here.';
+  static const transactionsEmptyTitle = 'Your activity starts here';
+  static const transactionsEmptyBody =
+      'Add your first transaction to start tracking where your money goes.';
 }
