@@ -128,34 +128,36 @@ class _ProtectionBanner extends StatelessWidget {
                   children: [
                     Semantics(
                       container: true,
-                      child: MergeSemantics(
-                        child: SizedBox(
-                          height: 48,
-                          child: FilledButton(
-                            onPressed: onAction,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(48, 48),
-                              backgroundColor: colors.primary,
-                              foregroundColor: colors.onPrimary,
-                            ),
-                            child: Text(actionLabel),
+                      button: true,
+                      label: actionLabel,
+                      onTap: onAction,
+                      child: SizedBox(
+                        height: 48,
+                        child: FilledButton(
+                          onPressed: onAction,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
                           ),
+                          child: Text(actionLabel),
                         ),
                       ),
                     ),
                     if (dismissLabel != null)
                       Semantics(
                         container: true,
-                        child: MergeSemantics(
-                          child: SizedBox(
-                            height: 48,
-                            child: TextButton(
-                              onPressed: onDismiss,
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                              ),
-                              child: Text(dismissLabel!),
+                        button: true,
+                        label: dismissLabel!,
+                        onTap: onDismiss,
+                        child: SizedBox(
+                          height: 48,
+                          child: TextButton(
+                            onPressed: onDismiss,
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
                             ),
+                            child: Text(dismissLabel!),
                           ),
                         ),
                       ),
