@@ -126,30 +126,36 @@ class _ProtectionBanner extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    MergeSemantics(
-                      child: SizedBox(
-                        height: 48,
-                        child: FilledButton(
-                          onPressed: onAction,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                            backgroundColor: colors.primary,
-                            foregroundColor: colors.onPrimary,
+                    Semantics(
+                      container: true,
+                      child: MergeSemantics(
+                        child: SizedBox(
+                          height: 48,
+                          child: FilledButton(
+                            onPressed: onAction,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                            ),
+                            child: Text(actionLabel),
                           ),
-                          child: Text(actionLabel),
                         ),
                       ),
                     ),
                     if (dismissLabel != null)
-                      MergeSemantics(
-                        child: SizedBox(
-                          height: 48,
-                          child: TextButton(
-                            onPressed: onDismiss,
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(48, 48),
+                      Semantics(
+                        container: true,
+                        child: MergeSemantics(
+                          child: SizedBox(
+                            height: 48,
+                            child: TextButton(
+                              onPressed: onDismiss,
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
+                              child: Text(dismissLabel!),
                             ),
-                            child: Text(dismissLabel!),
                           ),
                         ),
                       ),
