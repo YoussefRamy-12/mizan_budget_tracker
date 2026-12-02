@@ -18,15 +18,9 @@ class BackupDialog extends ConsumerStatefulWidget {
   const BackupDialog({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: AppDesignTokens.transparent,
-      builder: (_) => const FractionallySizedBox(
-        heightFactor: .96,
-        child: BackupDialog(),
-      ),
+      builder: (_) => const BackupDialog(),
     );
   }
 
@@ -308,7 +302,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
         ],
       ),
       content: SizedBox(
-        width: double.infinity,
+        width: 520,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
