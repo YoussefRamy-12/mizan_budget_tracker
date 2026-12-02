@@ -623,9 +623,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               button: true,
                               label: 'Validate & Preview',
                               enabled: !_isProcessing,
-                              onTap: _isProcessing
-                                  ? null
-                                  : _handleValidatePasted,
+                              onTap:
+                                  _isProcessing ? null : _handleValidatePasted,
                               child: SizedBox(
                                 height: 48,
                                 child: OutlinedButton(

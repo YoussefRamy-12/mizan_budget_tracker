@@ -472,15 +472,13 @@ class HomeShell extends ConsumerWidget {
                   container: true,
                   button: true,
                   label: 'Backup & Restore',
-                  onTap: () =>
-                      closeThen(() => BackupDialog.show(context)),
+                  onTap: () => closeThen(() => BackupDialog.show(context)),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 56),
                     child: ListTile(
                       leading: const Icon(Icons.backup_outlined),
                       title: const Text('Backup & Restore'),
-                      onTap: () =>
-                          closeThen(() => BackupDialog.show(context)),
+                      onTap: () => closeThen(() => BackupDialog.show(context)),
                     ),
                   ),
                 ),
