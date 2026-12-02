@@ -145,18 +145,13 @@ class HomeShell extends ConsumerWidget {
                 height: textScale >= 1.5 ? 116 : 88,
                 indicatorColor:
                     Theme.of(context).colorScheme.surface.withValues(alpha: 0),
-                labelTextStyle: MaterialStateProperty.resolveWith<TextStyle?>(
-                  (states) {
-                    final selected = states.contains(MaterialState.selected);
-                    return TextStyle(
-                      color: selected
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: textScale >= 1.5 ? 10 : 12,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      height: 1,
-                    );
-                  },
+                labelTextStyle: MaterialStateProperty.all(
+                  TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: textScale >= 1.5 ? 9 : 12,
+                    fontWeight: FontWeight.w600,
+                    height: 1,
+                  ),
                 ),
                 iconTheme: MaterialStateProperty.resolveWith<IconThemeData?>(
                   (states) {
@@ -170,6 +165,7 @@ class HomeShell extends ConsumerWidget {
                 ),
               ),
               child: NavigationBar(
+                height: textScale >= 1.5 ? 116 : 88,
                 labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
                 selectedIndex: currentTab > 1 ? currentTab + 1 : currentTab,
                 onDestinationSelected: (v) {
