@@ -341,8 +341,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                                 },
                           child: ExcludeSemantics(
                             child: ConstrainedBox(
-                              constraints:
-                                  const BoxConstraints(minHeight: 48),
+                              constraints: const BoxConstraints(minHeight: 48),
                               child: TextField(
                                 controller: _titleCtrl,
                                 focusNode: _titleFocusNode,
