@@ -468,10 +468,16 @@ class HomeShell extends ConsumerWidget {
                     style:
                         TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
-                ListTile(
-                  leading: const Icon(Icons.backup_outlined),
-                  title: const Text('Backup & Restore'),
-                  onTap: () => closeThen(() => BackupDialog.show(context)),
+                MergeSemantics(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    child: ListTile(
+                      leading: const Icon(Icons.backup_outlined),
+                      title: const Text('Backup & Restore'),
+                      onTap: () =>
+                          closeThen(() => BackupDialog.show(context)),
+                    ),
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.account_balance_wallet_outlined),
