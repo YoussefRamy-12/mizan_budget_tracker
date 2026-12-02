@@ -85,7 +85,7 @@ class DashboardPage extends ConsumerWidget {
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             childAspectRatio: MediaQuery.textScalerOf(ctx).scale(1) >= 1.5
-                ? .95
+                ? .75
                 : (c.maxWidth > 850 ? 1.55 : 1.35),
             children: [
               _buildMetricCard(
@@ -156,7 +156,7 @@ class DashboardPage extends ConsumerWidget {
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
             childAspectRatio:
-                MediaQuery.textScalerOf(ctx).scale(1) >= 1.5 ? .58 : 1.05,
+                MediaQuery.textScalerOf(ctx).scale(1) >= 1.5 ? .58 : .65,
             children: categories
                 .take(14)
                 .map((cat) => QuickAddTile(category: cat, dark: dark))
@@ -200,14 +200,16 @@ class DashboardPage extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Row(
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          alignment: WrapAlignment.spaceBetween,
                           children: [
                             Text(
                               '${(spentPct * 100).round()}% used',
                               style:
                                   const TextStyle(fontWeight: FontWeight.w700),
                             ),
-                            const Spacer(),
                             Text(
                               '${CurrencyFormatters.formatEgp(remaining)} left',
                               style: TextStyle(
