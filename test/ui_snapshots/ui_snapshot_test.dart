@@ -803,7 +803,7 @@ List<List<Color>> _paintLayers(Element element) {
   return layers.where((layer) => layer.isNotEmpty).toList();
 }
 
-List<Color>? _decorationColors(Decoration decoration) {
+List<Color>? _decorationColors(Decoration? decoration) {
   if (decoration is! BoxDecoration) return null;
   if (decoration.gradient != null) return decoration.gradient!.colors;
   if (decoration.color != null) return [decoration.color!];
