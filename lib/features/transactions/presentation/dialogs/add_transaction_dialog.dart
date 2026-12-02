@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/strings/app_strings.dart';
 import '../../../../core/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../categories/domain/entities/budget_category.dart';
@@ -141,8 +142,8 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
           SnackBar(
             content: Text(
               _isEdit
-                  ? 'Transaction updated successfully'
-                  : 'Transaction saved successfully',
+                  ? AppStrings.transactionUpdated
+                  : AppStrings.transactionSaved,
             ),
             backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
@@ -176,8 +177,8 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
     }
 
     final dialogTitle = _isEdit
-        ? 'Edit transaction'
-        : (_type == TxType.income ? 'Add income' : 'Add expense');
+        ? AppStrings.transactionEditTitle
+        : (_type == TxType.income ? AppStrings.transactionAddIncomeTitle : AppStrings.transactionAddExpenseTitle);
 
     return AppBottomSheet(
       title: dialogTitle,
@@ -238,12 +239,12 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                 segments: const [
                   ButtonSegment(
                     value: TxType.expense,
-                    label: Text('Expense'),
+                    label: Text(AppStrings.transactionExpense),
                     icon: Icon(Icons.arrow_downward),
                   ),
                   ButtonSegment(
                     value: TxType.income,
-                    label: Text('Income'),
+                    label: Text(AppStrings.transactionIncome),
                     icon: Icon(Icons.arrow_upward),
                   ),
                 ],
@@ -260,7 +261,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
               const SizedBox(height: 14),
               AmountKeypad(
                 controller: _amountCtrl,
-                label: 'Amount *',
+                label: AppStrings.transactionAmountRequired,
                 onAmountChanged: (_) {
                   if (_amountError != null) {
                     setState(() => _amountError = null);
@@ -284,7 +285,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                 DropdownButtonFormField<BudgetCategory>(
                   initialValue: _selectedCategory,
                   decoration: InputDecoration(
-                    labelText: 'Category *',
+                    labelText: AppStrings.transactionCategoryRequired,
                     errorText: _categoryError,
                   ),
                   items: categories
@@ -315,17 +316,17 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                 controller: _titleCtrl,
                 enabled: !_isSaving,
                 decoration: InputDecoration(
-                  labelText: 'Title',
+                  labelText: AppStrings.transactionTitle,
                   hintText: _type == TxType.income
-                      ? 'e.g. Monthly salary or freelance'
-                      : 'e.g. Groceries or dinner',
+                      ? AppStrings.transactionIncomeTitleHint
+                      : AppStrings.transactionExpenseTitleHint,
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _noteCtrl,
                 enabled: !_isSaving,
-                decoration: const InputDecoration(labelText: 'Note (optional)'),
+                decoration: const InputDecoration(labelText: AppStrings.transactionNoteOptional),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -350,7 +351,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                             );
                             if (picked != null) setState(() => _date = picked);
                           },
-                    child: const Text('Change date'),
+                    child: const Text(AppStrings.transactionChangeDate),
                   ),
                 ],
               ),
@@ -368,7 +369,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(48, 48),
                         ),
-                        child: const Text('Cancel'),
+                        child: const Text(AppStrings.cancel),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -389,7 +390,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                                   color: AppDesignTokens.accentForeground,
                                 ),
                               )
-                            : Text(_isEdit ? 'Save changes' : 'Save transaction'),
+                            : Text(_isEdit ? AppStrings.saveChanges : AppStrings.saveTransaction),
                       ),
                     ),
                   ],
