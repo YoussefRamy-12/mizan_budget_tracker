@@ -519,6 +519,69 @@ Future<void> pumpMenu(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
+String? _textLabelFromWidget(Widget? widget) {
+  if (widget is Text) {
+    return widget.data ?? widget.textSpan?.toPlainText();
+  }
+  return null;
+}
+
+String? _firstTextInSubtree(Element element) {
+  String? label;
+  void visit(Element child) {
+    if (label != null) return;
+    final text = _textLabelFromWidget(child.widget);
+    if (text != null && text.trim().isNotEmpty) {
+      label = text;
+      return;
+    }
+    child.visitChildElements(visit);
+  }
+
+  element.visitChildElements(visit);
+  return label;
+}
+
+Map<String, Size> _controlRenderSizes(WidgetTester tester) {
+  final sizes = <String, List<Size>>{};
+  for (final element in tester.allElements) {
+    final widget = element.widget;
+    String? label;
+    if (widget is TextField) {
+      label = widget.decoration?.labelText;
+    } else if (widget is IconButton) {
+      label = widget.tooltip;
+    } else if (widget is NavigationDestination) {
+      label = widget.label;
+    } else if (widget is ListTile) {
+      label = _textLabelFromWidget(widget.title);
+    } else if (widget is FilterChip ||
+        widget is ChoiceChip ||
+        widget is RawChip) {
+      label = _firstTextInSubtree(element);
+    } else if (widget is FilledButton ||
+        widget is ElevatedButton ||
+        widget is OutlinedButton ||
+        widget is TextButton) {
+      label = _firstTextInSubtree(element);
+    }
+
+    if (label == null || label.trim().isEmpty) continue;
+    final render = element.findRenderObject();
+    if (render is RenderBox && render.attached && render.hasSize) {
+      sizes.putIfAbsent(label, () => <Size>[]).add(render.size);
+    }
+  }
+
+  return {
+    for (final entry in sizes.entries)
+      entry.key: Size(
+        entry.value.map((size) => size.width).reduce(math.min),
+        entry.value.map((size) => size.height).reduce(math.min),
+      ),
+  };
+}
+
 String buildReport(WidgetTester t, Viewport v, String scenario,
     List<FlutterErrorDetails> errors) {
   final b = StringBuffer()
@@ -534,7 +597,9 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     final s = w.data ?? w.textSpan?.toPlainText();
     if (s != null && s.trim().isNotEmpty) b.writeln('- $s');
   }
-  b.writeln('\nSEMANTICS TREE (label / role / actions)');
+  b.writeln(
+      '\nSEMANTICS TREE (label / role / actions / semantics and control bounds)');
+  final controlRenderSizes = _controlRenderSizes(t);
   final root = t.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
   if (root == null) {
     b.writeln('[No semantics tree produced]');
@@ -552,11 +617,19 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
                       : 'node';
       final isInteractive = x.hasAction(SemanticsAction.tap) ||
           x.hasAction(SemanticsAction.longPress);
-      final isSmallTarget =
-          isInteractive && (n.rect.width < 48 || n.rect.height < 48);
       final label = x.label.isNotEmpty ? x.label : x.tooltip;
+      final renderSize = controlRenderSizes[label];
+      final targetWidth = renderSize?.width ?? n.rect.width;
+      final targetHeight = renderSize?.height ?? n.rect.height;
+      final isSmallTarget =
+          isInteractive && (targetWidth < 48 || targetHeight < 48);
+      final semanticsBounds =
+          '${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}';
+      final controlBounds = renderSize == null
+          ? 'control=unmatched'
+          : 'control=${renderSize.width.toStringAsFixed(1)}×${renderSize.height.toStringAsFixed(1)}';
       b.writeln(
-        '${'  ' * d}- ${label.isEmpty ? '(no label)' : label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}${isSmallTarget ? ' [FLAG: interactive semantics target below 48×48]' : ''}',
+        '${'  ' * d}- ${label.isEmpty ? '(no label)' : label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | semantics=$semanticsBounds | $controlBounds${isSmallTarget ? ' [FLAG: rendered control below 48×48]' : ''}',
       );
       n.visitChildren((c) {
         walk(c, d + 1);
@@ -580,7 +653,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     }
   }
   b.writeln(
-      'Only semantics nodes with tap/long-press actions are treated as real controls.');
+      'Only labeled tap/long-press semantics nodes are scored; target dimensions use the matching interactive widget RenderBox, while semantic bounds remain visible for diagnostics.');
   final theme = Theme.of(t.element(find.byType(Scaffold).first));
   final c = theme.colorScheme;
   b.writeln('\nKEY COLORS AND CONTRAST');
