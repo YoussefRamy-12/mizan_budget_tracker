@@ -28,7 +28,16 @@ class AppChip extends StatelessWidget {
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: FilterChip(
-        label: Text(label),
+        label: DecoratedBox(
+          decoration: BoxDecoration(
+            color: selected
+                ? AppDesignTokens.accentFill
+                : scheme.surfaceContainerHighest,
+            borderRadius:
+                BorderRadius.circular(AppDesignTokens.radiusPill),
+          ),
+          child: Text(label),
+        ),
         avatar: icon == null ? null : Icon(icon, size: 17),
         selected: selected,
         onSelected: onSelected,
