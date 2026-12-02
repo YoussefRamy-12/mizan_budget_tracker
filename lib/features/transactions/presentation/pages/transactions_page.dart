@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/app_chip.dart';
+import '../../../../core/strings/app_strings.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/section_header.dart';
@@ -62,8 +63,8 @@ class TransactionsPage extends ConsumerWidget {
             dark: dark,
             padding: const EdgeInsets.all(30),
             child: const EmptyState(
-              title: 'Nothing here yet',
-              body: 'Your transactions will appear here.',
+              title: AppStrings.transactionsEmptyTitle,
+              body: AppStrings.transactionsEmptyBody,
             ),
           )
         else
