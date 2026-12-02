@@ -152,8 +152,7 @@ class HomeShell extends ConsumerWidget {
                           ? Theme.of(context).colorScheme.primary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: textScale >= 1.5 ? 10 : 12,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       height: 1,
                     );
                   },
@@ -170,8 +169,7 @@ class HomeShell extends ConsumerWidget {
                 ),
               ),
               child: NavigationBar(
-                labelBehavior:
-                    NavigationDestinationLabelBehavior.alwaysShow,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
                 selectedIndex: currentTab > 1 ? currentTab + 1 : currentTab,
                 onDestinationSelected: (v) {
                   if (v == 2) {
