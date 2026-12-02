@@ -43,8 +43,8 @@ class SafeToSpendResult {
 /// Presentation-only daily spending guidance.
 ///
 /// Does not modify or replace any existing budget calculator. The plan input
-/// uses the persisted v3 shape: buckets with type and categoryIds. Only
-/// categories assigned to a spending bucket are included.
+/// uses the persisted v3 shape: buckets with type and categoryIds. When no
+/// plan exists (migrated profiles), all categories with monthly limits apply.
 abstract final class SafeToSpendCalculator {
   static SafeToSpendResult calculate({
     required List<BudgetCategory> categories,
