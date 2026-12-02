@@ -126,7 +126,8 @@ Future<void> loadMaterialIconFont() async {
   if (snapshotIconFontLoaded) return;
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   if (flutterRoot == null || flutterRoot.isEmpty) {
-    throw StateError('FLUTTER_ROOT is not set; cannot load Material icon font.');
+    throw StateError(
+        'FLUTTER_ROOT is not set; cannot load Material icon font.');
   }
   final fontFile = File([
     flutterRoot,
