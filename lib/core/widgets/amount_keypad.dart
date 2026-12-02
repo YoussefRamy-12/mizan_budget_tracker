@@ -191,19 +191,19 @@ class _AmountKeypadState extends State<AmountKeypad> {
                           height: 56,
                           child: OutlinedButton(
                             onPressed: () => _insert(key),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                            foregroundColor: scheme.onSurface,
-                            backgroundColor: scheme.surfaceContainerHighest,
-                            side: BorderSide(
-                              color: scheme.outline.withValues(alpha: .25),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppDesignTokens.radiusMedium,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              foregroundColor: scheme.onSurface,
+                              backgroundColor: scheme.surfaceContainerHighest,
+                              side: BorderSide(
+                                color: scheme.outline.withValues(alpha: .25),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppDesignTokens.radiusMedium,
+                                ),
                               ),
                             ),
-                          ),
                             child: backspace
                                 ? const Icon(Icons.backspace_outlined)
                                 : Text(
