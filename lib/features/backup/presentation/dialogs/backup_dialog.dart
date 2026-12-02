@@ -23,7 +23,7 @@ class BackupDialog extends ConsumerStatefulWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: AppDesignTokens.transparent,
-      builder: (ctx) => const FractionallySizedBox(
+      builder: (_) => const FractionallySizedBox(
         heightFactor: .96,
         child: BackupDialog(),
       ),
