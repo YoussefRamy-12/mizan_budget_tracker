@@ -105,6 +105,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload generated snapshot audit artifacts
+        if: always() && steps.ui_snapshot_suite.outcome != 'skipped' && hashFiles('docs/ui_snapshots/*.txt') != ''
         uses: actions/upload-artifact@v4
         with:
           name: mizan-ui-snapshot-audit
