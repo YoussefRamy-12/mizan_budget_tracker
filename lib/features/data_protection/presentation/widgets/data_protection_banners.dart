@@ -18,11 +18,12 @@ class DataProtectionBanners extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final protection = ref.watch(dataProtectionControllerProvider);
     final controller = ref.read(dataProtectionControllerProvider.notifier);
-    final showFirstLaunch = !protection.firstLaunchDismissed;
     final showReminder = protection.shouldShowBackupReminder(
       transactionCount: transactionCount,
       now: DateTime.now(),
     );
+    final showFirstLaunch =
+        !protection.firstLaunchDismissed && transactionCount > 0 && !showReminder;
 
     if (!showFirstLaunch && !showReminder) {
       return const SizedBox.shrink();
@@ -36,15 +37,13 @@ class DataProtectionBanners extends ConsumerWidget {
             _ProtectionBanner(
               icon: Icons.shield_outlined,
               title: 'Keep your financial data safe',
-              message:
-                  'Your data lives only in this browser. Clearing this site’s data can permanently remove your transactions. Create a backup to keep a separate copy.',
+              message: 'Your data is stored in this browser. Create a backup to keep a separate copy.',
               actionLabel: 'Backup & Restore',
               onAction: onOpenBackup,
               onDismiss: controller.dismissFirstLaunchBanner,
               accent: Theme.of(context).colorScheme.primary,
             ),
-          if (showReminder) ...[
-            if (showFirstLaunch) const SizedBox(height: 8),
+          if (showReminder)
             _ProtectionBanner(
               icon: Icons.backup_outlined,
               title: 'It’s time to back up your data',
