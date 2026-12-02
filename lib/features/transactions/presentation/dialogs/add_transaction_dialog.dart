@@ -359,6 +359,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   ],
                 ),
               ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Row(
