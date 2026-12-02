@@ -385,7 +385,7 @@ class HomeShell extends ConsumerWidget {
           Flexible(
             fit: FlexFit.loose,
             child: Text(
-              DateFormat('MMM yyyy').format(month),
+              DateFormat('MMM yy').format(month),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
