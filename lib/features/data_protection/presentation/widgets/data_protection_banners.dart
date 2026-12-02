@@ -129,6 +129,7 @@ class _ProtectionBanner extends StatelessWidget {
                     FilledButton(
                       onPressed: onAction,
                       style: FilledButton.styleFrom(
+                        minimumSize: const Size(48, 48),
                         backgroundColor: colors.primary,
                         foregroundColor: colors.onPrimary,
                       ),
@@ -137,6 +138,9 @@ class _ProtectionBanner extends StatelessWidget {
                     if (dismissLabel != null)
                       TextButton(
                         onPressed: onDismiss,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
                         child: Text(dismissLabel!),
                       ),
                   ],
