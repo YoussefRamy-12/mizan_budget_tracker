@@ -352,10 +352,14 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Browser storage protection',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 12),
+                      const Expanded(
+                        child: Text(
+                          'Browser storage protection',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
                     ],
                   ),
