@@ -140,6 +140,7 @@ class HomeShell extends ConsumerWidget {
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               selectedIndex: currentTab > 1 ? currentTab + 1 : currentTab,
               onDestinationSelected: (v) {
                 if (v == 2) {
@@ -159,7 +160,36 @@ class HomeShell extends ConsumerWidget {
                   label: 'Activity',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.add_circle_rounded),
+                  icon: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppDesignTokens.accentFill,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        size: 30,
+                        color: AppDesignTokens.accentForeground,
+                      ),
+                    ),
+                  ),
+                  selectedIcon: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppDesignTokens.accentFill,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        size: 32,
+                        color: AppDesignTokens.accentForeground,
+                      ),
+                    ),
+                  ),
                   label: 'Add',
                 ),
                 NavigationDestination(
