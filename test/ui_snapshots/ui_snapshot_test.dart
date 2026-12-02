@@ -182,7 +182,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Material(
           color: darkBackground,
           child: ColoredBox(
