@@ -101,7 +101,7 @@ class DashboardPage extends ConsumerWidget {
                 title: 'Total expenses',
                 value: CurrencyFormatters.formatEgp(expenses),
                 icon: Icons.north_east_rounded,
-                color: Theme.of(context).colorScheme.error,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 caption: 'This month',
               ),
               _buildMetricCard(
