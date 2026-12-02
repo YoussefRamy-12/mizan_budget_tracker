@@ -551,19 +551,28 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               ),
                             ),
                             const SizedBox(height: 8),
-                            MergeSemantics(
-                              child: SizedBox(
-                                height: 48,
-                                child: OutlinedButton.icon(
-                                  onPressed:
-                                      _isProcessing ? null : _handleExportCopy,
-                                  icon: const Icon(
-                                    Icons.copy_rounded,
-                                    size: 18,
-                                  ),
-                                  label: const Text('Copy JSON'),
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(48, 48),
+                            Semantics(
+                              container: true,
+                              explicitChildNodes: true,
+                              button: true,
+                              label: 'Copy JSON',
+                              enabled: !_isProcessing,
+                              onTap: _isProcessing ? null : _handleExportCopy,
+                              child: ExcludeSemantics(
+                                child: SizedBox(
+                                  height: 48,
+                                  child: OutlinedButton.icon(
+                                    onPressed: _isProcessing
+                                        ? null
+                                        : _handleExportCopy,
+                                    icon: const Icon(
+                                      Icons.copy_rounded,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Copy JSON'),
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(48, 48),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -620,21 +629,24 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             alignment: Alignment.centerRight,
                             child: Semantics(
                               container: true,
+                              explicitChildNodes: true,
                               button: true,
                               label: 'Validate & Preview',
                               enabled: !_isProcessing,
                               onTap:
                                   _isProcessing ? null : _handleValidatePasted,
-                              child: SizedBox(
-                                height: 48,
-                                child: OutlinedButton(
-                                  onPressed: _isProcessing
-                                      ? null
-                                      : _handleValidatePasted,
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(48, 48),
+                              child: ExcludeSemantics(
+                                child: SizedBox(
+                                  height: 48,
+                                  child: OutlinedButton(
+                                    onPressed: _isProcessing
+                                        ? null
+                                        : _handleValidatePasted,
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(48, 48),
+                                    ),
+                                    child: const Text('Validate & Preview'),
                                   ),
-                                  child: const Text('Validate & Preview'),
                                 ),
                               ),
                             ),
