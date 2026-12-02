@@ -554,8 +554,9 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
           x.hasAction(SemanticsAction.longPress);
       final isSmallTarget =
           isInteractive && (n.rect.width < 48 || n.rect.height < 48);
+      final label = x.label.isNotEmpty ? x.label : x.tooltip;
       b.writeln(
-        '${'  ' * d}- ${x.label.isEmpty ? '(no label)' : x.label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}${isSmallTarget ? ' [FLAG: interactive semantics target below 48×48]' : ''}',
+        '${'  ' * d}- ${label.isEmpty ? '(no label)' : label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}${isSmallTarget ? ' [FLAG: interactive semantics target below 48×48]' : ''}',
       );
       n.visitChildren((c) {
         walk(c, d + 1);
