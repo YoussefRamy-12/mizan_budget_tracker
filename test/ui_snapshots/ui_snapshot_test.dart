@@ -96,6 +96,7 @@ const viewports = <Viewport>[
   Viewport('phone_dark', Size(375, 812), true),
   Viewport('phone_light', Size(375, 812), false),
   Viewport('phone_200_text_dark', Size(375, 812), true, scale: 2),
+  Viewport('phone_200_text_light', Size(375, 812), false, scale: 2),
   Viewport('tablet_dark', Size(820, 1180), true),
   Viewport('desktop_dark', Size(1280, 800), true),
 ];
