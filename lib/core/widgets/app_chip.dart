@@ -18,29 +18,37 @@ class AppChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return FilterChip(
-      label: Text(label),
-      avatar: icon == null ? null : Icon(icon, size: 17),
-      selected: selected,
-      onSelected: onSelected,
-      showCheckmark: false,
-      labelStyle: TextStyle(
-        color: selected ? AppDesignTokens.accentForeground : scheme.onSurface,
-        fontWeight: FontWeight.w600,
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
+    );
+    return Material(
+      color: selected
+          ? AppDesignTokens.accentFill
+          : scheme.surfaceContainerHighest,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: FilterChip(
+        label: Text(label),
+        avatar: icon == null ? null : Icon(icon, size: 17),
+        selected: selected,
+        onSelected: onSelected,
+        showCheckmark: false,
+        labelStyle: TextStyle(
+          color: selected ? AppDesignTokens.accentForeground : scheme.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
+        selectedColor: AppDesignTokens.transparent,
+        backgroundColor: AppDesignTokens.transparent,
+        side: BorderSide(
+          color: selected
+              ? AppDesignTokens.accentFill
+              : scheme.outline.withValues(alpha: .5),
+        ),
+        shape: shape,
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        visualDensity: VisualDensity.standard,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
-      selectedColor: AppDesignTokens.accentFill,
-      backgroundColor: scheme.surfaceContainerHighest,
-      side: BorderSide(
-        color: selected
-            ? AppDesignTokens.accentFill
-            : scheme.outline.withValues(alpha: .5),
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
-      ),
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      visualDensity: VisualDensity.standard,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     );
   }
 }
