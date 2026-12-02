@@ -388,6 +388,15 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
               controller: _tabController,
               labelColor: Theme.of(context).colorScheme.primary,
               indicatorColor: Theme.of(context).colorScheme.primary,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              labelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
               tabs: const [
                 Tab(text: 'Export Backup'),
                 Tab(text: 'Restore Backup'),
