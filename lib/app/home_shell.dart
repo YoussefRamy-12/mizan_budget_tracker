@@ -545,7 +545,17 @@ class HomeShell extends ConsumerWidget {
                             shape: const StadiumBorder(),
                             clipBehavior: Clip.antiAlias,
                             child: ChoiceChip(
-                              label: Text(option.$2),
+                              label: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? scheme.secondaryContainer
+                                      : scheme.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(
+                                    AppDesignTokens.radiusPill,
+                                  ),
+                                ),
+                                child: Text(option.$2),
+                              ),
                               avatar: Icon(option.$3, size: 18),
                               selected: selected,
                               selectedColor: AppDesignTokens.transparent,
