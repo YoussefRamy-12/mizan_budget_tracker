@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/theme/app_design_tokens.dart';
+import '../core/strings/app_strings.dart';
 import '../core/widgets/glass_card.dart';
 import '../core/widgets/orb_background.dart';
 import '../features/about/presentation/pages/about_screen.dart';
@@ -153,11 +154,11 @@ class HomeShell extends ConsumerWidget {
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.grid_view_rounded),
-                  label: 'Home',
+                  label: AppStrings.navigationHome,
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.receipt_long_rounded),
-                  label: 'Activity',
+                  label: AppStrings.navigationActivity,
                 ),
                 NavigationDestination(
                   icon: SizedBox(
@@ -190,15 +191,15 @@ class HomeShell extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  label: 'Add',
+                  label: AppStrings.navigationAdd,
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.account_balance_wallet_outlined),
-                  label: 'Budgets',
+                  label: AppStrings.navigationBudgets,
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.insights_rounded),
-                  label: 'Analysis',
+                  label: AppStrings.navigationAnalysis,
                 ),
               ],
             ),
