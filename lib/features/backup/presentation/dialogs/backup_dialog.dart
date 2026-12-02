@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/strings/app_strings.dart';
+
 import '../../../../core/errors/failures.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../data_protection/data/storage_persistence_status.dart';
@@ -18,7 +19,7 @@ class BackupDialog extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context) {
     return showDialog<void>(
       context: context,
-      builder: (ctx) => const BackupDialog(),
+      builder: (_) => const BackupDialog(),
     );
   }
 
@@ -91,9 +92,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
           .recordSuccessfulBackupExport();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Backup file download started'),
-            backgroundColor: AppColors.mint,
+          SnackBar(
+            content: const Text('Backup file download started'),
+            backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -118,9 +119,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
           .recordSuccessfulBackupExport();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Backup JSON copied to clipboard'),
-            backgroundColor: AppColors.mint,
+          SnackBar(
+            content: const Text('Backup JSON copied to clipboard'),
+            backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -200,7 +201,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
             content: Text(
               'Backup restored successfully: ${_previewData!.categories.length} categories and ${_previewData!.transactions.length} transactions loaded.',
             ),
-            backgroundColor: AppColors.mint,
+            backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -248,9 +249,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       await ref.read(backupServiceProvider).undoLastRestore();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Previous data restored successfully.'),
-          backgroundColor: AppColors.mint,
+        SnackBar(
+          content: const Text('Previous data restored successfully.'),
+          backgroundColor: Theme.of(context).colorScheme.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -269,6 +270,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     final restoreSnapshot = ref.watch(restoreSnapshotExistsProvider);
     final categories =
         ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
@@ -290,11 +292,13 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
 
     return AlertDialog(
       scrollable: true,
-      title: const Row(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      title: Row(
         children: [
-          Icon(Icons.backup_outlined, color: AppColors.violet),
-          SizedBox(width: 10),
-          Text('Data Backup & Restore'),
+          Icon(Icons.backup_outlined,
+              color: Theme.of(context).colorScheme.primary),
+          const SizedBox(width: 10),
+          const Expanded(child: Text('Data Backup & Restore')),
         ],
       ),
       content: SizedBox(
@@ -343,15 +347,19 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             : Icons.warning_amber_outlined,
                         color: protection.persistenceStatus ==
                                 StoragePersistenceStatus.granted
-                            ? AppColors.mint
-                            : AppColors.coral,
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.error,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Browser storage protection',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 12),
+                      const Expanded(
+                        child: Text(
+                          'Browser storage protection',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -360,6 +368,15 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                     persistenceLabel,
                     style: TextStyle(
                       fontSize: 11,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    AppStrings.backupStorageExplanation,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.4,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -374,8 +391,21 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
             ),
             TabBar(
               controller: _tabController,
-              labelColor: AppColors.violet,
-              indicatorColor: AppColors.violet,
+              isScrollable: true,
+              tabAlignment: TabAlignment.center,
+              labelColor: Theme.of(context).colorScheme.primary,
+              indicatorColor: Theme.of(context).colorScheme.primary,
+              labelPadding: EdgeInsets.symmetric(
+                horizontal: textScale >= 1.5 ? 6 : 12,
+              ),
+              labelStyle: TextStyle(
+                fontSize: textScale >= 1.5 ? 10 : 12,
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: TextStyle(
+                fontSize: textScale >= 1.5 ? 10 : 12,
+                fontWeight: FontWeight.w600,
+              ),
               tabs: const [
                 Tab(text: 'Export Backup'),
                 Tab(text: 'Restore Backup'),
@@ -387,16 +417,22 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                 padding: const EdgeInsets.all(12),
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.coral.withValues(alpha: 0.15),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .errorContainer
+                      .withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: AppColors.coral.withValues(alpha: 0.4),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .error
+                        .withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline,
-                        color: AppColors.coral, size: 20),
+                    Icon(Icons.error_outline,
+                        color: Theme.of(context).colorScheme.error, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -405,8 +441,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                         children: [
                           Text(
                             _errorMessage!,
-                            style: const TextStyle(
-                              color: AppColors.coral,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -464,8 +500,14 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           decoration: BoxDecoration(
                             color:
                                 Theme.of(context).brightness == Brightness.dark
-                                    ? Colors.white.withValues(alpha: 0.05)
-                                    : Colors.black.withValues(alpha: 0.03),
+                                    ? Theme.of(context)
+                                        .colorScheme
+                                        .onPrimary
+                                        .withValues(alpha: 0.05)
+                                    : Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.03),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: Theme.of(context)
@@ -492,27 +534,48 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           ),
                         ),
                         const SizedBox(height: 20),
-                        Row(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: _isProcessing
-                                    ? null
-                                    : _handleExportDownload,
-                                icon: const Icon(Icons.download_rounded),
-                                label: const Text('Download .json file'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.violet,
-                                  foregroundColor: Colors.white,
-                                ),
+                            FilledButton.icon(
+                              onPressed:
+                                  _isProcessing ? null : _handleExportDownload,
+                              icon: const Icon(Icons.download_rounded),
+                              label: const Text('Download .json file'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                backgroundColor:
+                                    Theme.of(context).colorScheme.primary,
+                                foregroundColor:
+                                    Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            OutlinedButton.icon(
-                              onPressed:
-                                  _isProcessing ? null : _handleExportCopy,
-                              icon: const Icon(Icons.copy_rounded, size: 18),
-                              label: const Text('Copy JSON'),
+                            const SizedBox(height: 8),
+                            Semantics(
+                              container: true,
+                              explicitChildNodes: true,
+                              button: true,
+                              label: 'Copy JSON',
+                              enabled: !_isProcessing,
+                              onTap: _isProcessing ? null : _handleExportCopy,
+                              child: ExcludeSemantics(
+                                child: SizedBox(
+                                  height: 48,
+                                  child: OutlinedButton.icon(
+                                    onPressed: _isProcessing
+                                        ? null
+                                        : _handleExportCopy,
+                                    icon: const Icon(
+                                      Icons.copy_rounded,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Copy JSON'),
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(48, 48),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -538,6 +601,9 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           const SizedBox(height: 14),
                           FilledButton.tonalIcon(
                             onPressed: _isProcessing ? null : _handlePickFile,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
                             icon: const Icon(Icons.file_open_outlined),
                             label: const Text('Choose backup file (.json)'),
                           ),
@@ -561,35 +627,64 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           const SizedBox(height: 8),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: OutlinedButton(
-                              onPressed:
+                            child: Semantics(
+                              container: true,
+                              explicitChildNodes: true,
+                              button: true,
+                              label: 'Validate & Preview',
+                              enabled: !_isProcessing,
+                              onTap:
                                   _isProcessing ? null : _handleValidatePasted,
-                              child: const Text('Validate & Preview'),
+                              child: ExcludeSemantics(
+                                child: SizedBox(
+                                  height: 48,
+                                  child: OutlinedButton(
+                                    onPressed: _isProcessing
+                                        ? null
+                                        : _handleValidatePasted,
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(48, 48),
+                                    ),
+                                    child: const Text('Validate & Preview'),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ] else ...[
                           Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: AppColors.mint.withValues(alpha: 0.12),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer
+                                  .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.mint.withValues(alpha: 0.35),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.35),
                               ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
                                     Icon(Icons.check_circle_outline,
-                                        color: AppColors.mint, size: 20),
-                                    SizedBox(width: 8),
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                        size: 20),
+                                    const SizedBox(width: 8),
                                     Text(
                                       'Valid Backup Verified',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w800,
-                                        color: AppColors.mint,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                       ),
                                     ),
                                   ],
@@ -614,20 +709,25 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.coral.withValues(alpha: 0.1),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .errorContainer
+                                  .withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Row(
+                            child: Row(
                               children: [
                                 Icon(Icons.warning_amber_rounded,
-                                    color: AppColors.coral, size: 18),
-                                SizedBox(width: 8),
+                                    color: Theme.of(context).colorScheme.error,
+                                    size: 18),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Warning: Restoring will overwrite existing records with this backup.',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: AppColors.coral,
+                                      color:
+                                          Theme.of(context).colorScheme.error,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -647,19 +747,23 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               const Spacer(),
                               FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.coral,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor:
+                                      Theme.of(context).colorScheme.error,
+                                  foregroundColor:
+                                      Theme.of(context).colorScheme.onPrimary,
                                 ),
                                 onPressed: _isProcessing
                                     ? null
                                     : _handleConfirmRestore,
                                 child: _isProcessing
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 18,
                                         height: 18,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Colors.white,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onPrimary,
                                         ),
                                       )
                                     : const Text('Confirm Restore'),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
 import 'app_design_tokens.dart';
 import 'app_typography.dart';
 
@@ -23,15 +22,15 @@ abstract final class AppTheme {
               )
             : const ColorScheme.light(
                 primary: AppDesignTokens.lightAccentText,
-                onPrimary: Colors.white,
+                onPrimary: AppDesignTokens.white,
                 primaryContainer: AppDesignTokens.accentFill,
                 onPrimaryContainer: AppDesignTokens.accentForeground,
                 secondary: AppDesignTokens.lightWarningText,
-                onSecondary: Colors.white,
+                onSecondary: AppDesignTokens.white,
                 secondaryContainer: AppDesignTokens.warningFill,
                 onSecondaryContainer: AppDesignTokens.warningForeground,
                 error: AppDesignTokens.lightWarningText,
-                onError: Colors.white,
+                onError: AppDesignTokens.white,
                 surface: AppDesignTokens.lightSurface,
                 onSurface: AppDesignTokens.lightText,
               ))
@@ -40,7 +39,9 @@ abstract final class AppTheme {
           dark ? AppDesignTokens.darkMuted : AppDesignTokens.lightMuted,
       outline:
           dark ? AppDesignTokens.darkOutline : AppDesignTokens.lightOutline,
-      outlineVariant: dark ? const Color(0xFF34404D) : const Color(0xFFB7C0B5),
+      outlineVariant: dark
+          ? AppDesignTokens.darkOutlineVariant
+          : AppDesignTokens.lightOutlineVariant,
       surfaceContainerHighest:
           dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightElevated,
       surfaceContainerHigh:
@@ -54,10 +55,10 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: dark
           ? AppDesignTokens.darkBackground
           : AppDesignTokens.lightBackground,
-      // Retain the current system font until IBM Plex Sans binaries are bundled.
-      fontFamily: 'Arial',
+      // Use the bundled IBM Plex Sans family across both color schemes.
+      fontFamily: 'IBMPlexSans',
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppDesignTokens.transparent,
         foregroundColor:
             dark ? AppDesignTokens.darkText : AppDesignTokens.lightText,
         elevation: 0,
@@ -67,6 +68,7 @@ abstract final class AppTheme {
         color: dark ? AppDesignTokens.darkText : AppDesignTokens.lightText,
       ),
       inputDecorationTheme: InputDecorationTheme(
+        constraints: const BoxConstraints(minHeight: 48),
         filled: true,
         fillColor:
             dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightElevated,
@@ -94,10 +96,25 @@ abstract final class AppTheme {
         backgroundColor:
             dark ? AppDesignTokens.darkElevated : AppDesignTokens.lightText,
         contentTextStyle: TextStyle(
-          color: dark ? AppDesignTokens.darkText : Colors.white,
+          color: dark ? AppDesignTokens.darkText : AppDesignTokens.white,
         ),
       ),
       visualDensity: VisualDensity.standard,
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
 
@@ -105,5 +122,5 @@ abstract final class AppTheme {
   }
 
   static Color legacyAccent(bool dark) =>
-      dark ? AppColors.violetLight : AppColors.violet;
+      dark ? AppDesignTokens.darkAccentText : AppDesignTokens.lightAccentText;
 }

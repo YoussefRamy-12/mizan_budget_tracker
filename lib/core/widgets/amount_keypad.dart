@@ -158,7 +158,7 @@ class _AmountKeypadState extends State<AmountKeypad> {
                   inputFormatters: const [MoneyAmountInputFormatter()],
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 32,
+                    fontSize: 38,
                     fontWeight: FontWeight.w700,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
@@ -185,32 +185,35 @@ class _AmountKeypadState extends State<AmountKeypad> {
                     return Semantics(
                       button: true,
                       label: backspace ? AppStrings.deleteLastDigit : key,
-                      child: SizedBox(
-                        height: 56,
-                        child: OutlinedButton(
-                          onPressed: () => _insert(key),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                            foregroundColor: scheme.onSurface,
-                            backgroundColor: scheme.surfaceContainerHighest,
-                            side: BorderSide(
-                              color: scheme.outline.withValues(alpha: .25),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppDesignTokens.radiusMedium,
+                      onTap: () => _insert(key),
+                      child: ExcludeSemantics(
+                        child: SizedBox(
+                          height: 56,
+                          child: OutlinedButton(
+                            onPressed: () => _insert(key),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              foregroundColor: scheme.onSurface,
+                              backgroundColor: scheme.surfaceContainerHighest,
+                              side: BorderSide(
+                                color: scheme.outline.withValues(alpha: .25),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppDesignTokens.radiusMedium,
+                                ),
                               ),
                             ),
-                          ),
-                          child: backspace
-                              ? const Icon(Icons.backspace_outlined)
-                              : Text(
-                                  key,
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w600,
+                            child: backspace
+                                ? const Icon(Icons.backspace_outlined)
+                                : Text(
+                                    key,
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
+                          ),
                         ),
                       ),
                     );

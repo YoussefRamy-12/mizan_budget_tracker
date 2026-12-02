@@ -105,6 +105,32 @@ void main() {
     expect(result.amountMinorUnits, isNull);
   });
 
+  test(
+      'uses all categories with monthly limits for migrated users without a plan',
+      () {
+    final result = SafeToSpendCalculator.calculate(
+      categories: [
+        category('food', 30000),
+        category('transport', 20000),
+        category('uncapped', 0),
+      ],
+      transactions: [
+        expense('food-expense', 'food', 5000, today),
+        expense('transport-expense', 'transport', 3000, today),
+        expense('uncapped-expense', 'uncapped', 9000, today),
+      ],
+      plan: null,
+      selectedMonth: today,
+      today: today,
+    );
+
+    expect(result.status, SafeToSpendStatus.available);
+    expect(result.budgetMinorUnits, 50000);
+    expect(result.spentMinorUnits, 8000);
+    expect(result.remainingDays, 22);
+    expect(result.amountMinorUnits, 1909);
+  });
+
   test('uses a distinct label for past and future months', () {
     final past = SafeToSpendCalculator.calculate(
       categories: [category('food', 10000)],

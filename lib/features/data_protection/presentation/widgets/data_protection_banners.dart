@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/strings/app_strings.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../providers/data_protection_providers.dart';
 
 class DataProtectionBanners extends ConsumerWidget {
@@ -19,11 +19,11 @@ class DataProtectionBanners extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final protection = ref.watch(dataProtectionControllerProvider);
     final controller = ref.read(dataProtectionControllerProvider.notifier);
-    final showFirstLaunch = !protection.firstLaunchDismissed;
     final showReminder = protection.shouldShowBackupReminder(
       transactionCount: transactionCount,
       now: DateTime.now(),
     );
+    final showFirstLaunch = !protection.firstLaunchDismissed && !showReminder;
 
     if (!showFirstLaunch && !showReminder) {
       return const SizedBox.shrink();
@@ -36,29 +36,29 @@ class DataProtectionBanners extends ConsumerWidget {
           if (showFirstLaunch)
             _ProtectionBanner(
               icon: Icons.shield_outlined,
-              title: 'Keep your financial data safe',
-              message:
-                  'Your data lives only in this browser. Clearing this site’s data can permanently remove your transactions. Create a backup to keep a separate copy.',
-              actionLabel: 'Backup & Restore',
+              title: AppStrings.dataProtectionBannerTitle,
+              message: AppStrings.dataProtectionBannerMessage,
+              actionLabel: AppStrings.dataProtectionBackupAction,
               onAction: onOpenBackup,
               onDismiss: controller.dismissFirstLaunchBanner,
-              accent: AppColors.violet,
+              accent: Theme.of(context).colorScheme.primary,
             ),
-          if (showReminder) ...[
-            if (showFirstLaunch) const SizedBox(height: 8),
+          if (showReminder)
             _ProtectionBanner(
               icon: Icons.backup_outlined,
-              title: 'It’s time to back up your data',
+              title: AppStrings.dataProtectionReminderTitle,
               message: protection.lastBackupAt == null
-                  ? 'You have transactions but have not exported a backup yet.'
-                  : 'Your last successful backup was ${DateFormat('d MMM yyyy').format(protection.lastBackupAt!)}. Export a fresh copy to protect recent changes.',
-              actionLabel: 'Back up now',
+                  ? AppStrings.dataProtectionReminderNoBackup
+                  : AppStrings.dataProtectionReminderAfterBackup.replaceFirst(
+                      '{date}',
+                      DateFormat('d MMM yyyy')
+                          .format(protection.lastBackupAt!)),
+              actionLabel: AppStrings.dataProtectionReminderAction,
               onAction: onOpenBackup,
               onDismiss: controller.snoozeBackupReminder,
-              dismissLabel: 'Remind me in 7 days',
-              accent: AppColors.coral,
+              dismissLabel: AppStrings.dataProtectionSnoozeAction,
+              accent: Theme.of(context).colorScheme.error,
             ),
-          ],
         ],
       ),
     );
@@ -126,18 +126,46 @@ class _ProtectionBanner extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    FilledButton.tonal(
-                      onPressed: onAction,
-                      style: FilledButton.styleFrom(
-                        foregroundColor: accent,
-                        visualDensity: VisualDensity.compact,
+                    Semantics(
+                      container: true,
+                      explicitChildNodes: true,
+                      button: true,
+                      label: actionLabel,
+                      onTap: onAction,
+                      child: ExcludeSemantics(
+                        child: SizedBox(
+                          height: 48,
+                          child: FilledButton(
+                            onPressed: onAction,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                            ),
+                            child: Text(actionLabel),
+                          ),
+                        ),
                       ),
-                      child: Text(actionLabel),
                     ),
                     if (dismissLabel != null)
-                      TextButton(
-                        onPressed: onDismiss,
-                        child: Text(dismissLabel!),
+                      Semantics(
+                        container: true,
+                        explicitChildNodes: true,
+                        button: true,
+                        label: dismissLabel!,
+                        onTap: onDismiss,
+                        child: ExcludeSemantics(
+                          child: SizedBox(
+                            height: 48,
+                            child: TextButton(
+                              onPressed: onDismiss,
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
+                              child: Text(dismissLabel!),
+                            ),
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -145,8 +173,7 @@ class _ProtectionBanner extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Dismiss',
-            visualDensity: VisualDensity.compact,
+            tooltip: AppStrings.dismiss,
             onPressed: onDismiss,
             icon: const Icon(Icons.close, size: 18),
           ),

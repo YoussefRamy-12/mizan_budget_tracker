@@ -96,6 +96,7 @@ const viewports = <Viewport>[
   Viewport('phone_dark', Size(375, 812), true),
   Viewport('phone_light', Size(375, 812), false),
   Viewport('phone_200_text_dark', Size(375, 812), true, scale: 2),
+  Viewport('phone_200_text_light', Size(375, 812), false, scale: 2),
   Viewport('tablet_dark', Size(820, 1180), true),
   Viewport('desktop_dark', Size(1280, 800), true),
 ];
@@ -104,10 +105,11 @@ late SharedPreferences prefs;
 
 const snapshotFontFamily = 'IBM Plex Sans';
 var snapshotFontLoaded = false;
+var snapshotIconFontLoaded = false;
 
 Future<void> loadSnapshotFont() async {
   if (snapshotFontLoaded) return;
-  final fontFile = File('test/ui_snapshots/fonts/IBMPlexSans-Regular.ttf');
+  final fontFile = File('assets/fonts/IBMPlexSans-Regular.ttf');
   if (!fontFile.existsSync()) {
     throw StateError(
         'Snapshot font is missing. Run scripts/ensure_snapshot_font.ps1 first.');
@@ -116,7 +118,33 @@ Future<void> loadSnapshotFont() async {
   final loader = FontLoader(snapshotFontFamily)
     ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
   await loader.load();
+  await loadMaterialIconFont();
   snapshotFontLoaded = true;
+}
+
+Future<void> loadMaterialIconFont() async {
+  if (snapshotIconFontLoaded) return;
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  if (flutterRoot == null || flutterRoot.isEmpty) {
+    throw StateError(
+        'FLUTTER_ROOT is not set; cannot load Material icon font.');
+  }
+  final fontFile = File([
+    flutterRoot,
+    'bin',
+    'cache',
+    'artifacts',
+    'material_fonts',
+    'MaterialIcons-Regular.otf',
+  ].join(Platform.pathSeparator));
+  if (!fontFile.existsSync()) {
+    throw StateError('Material icon font is missing at ${fontFile.path}.');
+  }
+  final bytes = fontFile.readAsBytesSync();
+  final loader = FontLoader('MaterialIcons')
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  await loader.load();
+  snapshotIconFontLoaded = true;
 }
 
 ThemeData snapshotTheme(Viewport viewport) {
@@ -132,6 +160,66 @@ ThemeData snapshotTheme(Viewport viewport) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('contrast audit resolves painted backgrounds', (tester) async {
+    const foreground = Color(0xFF101810);
+    const goodBackground = Color(0xFFC8F169);
+    const darkBackground = Color(0xFF141A22);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ColoredBox(
+            color: darkBackground,
+            child: Center(
+              child: Ink(
+                decoration: const BoxDecoration(color: goodBackground),
+                child: const Text(
+                  'Known-good contrast',
+                  key: ValueKey('known-good'),
+                  style: TextStyle(color: foreground),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final goodElement =
+        tester.element(find.byKey(const ValueKey('known-good')));
+    final goodBackgrounds =
+        resolvePaintedBackgrounds(goodElement, Colors.white);
+    expect(
+      goodBackgrounds
+          .any((background) => contrastRatio(foreground, background) >= 4.5),
+      isTrue,
+      reason: 'Ink/BoxDecoration fill must be used instead of its dark parent.',
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Material(
+          color: darkBackground,
+          child: ColoredBox(
+            color: darkBackground,
+            child: Text(
+              'Known-bad contrast',
+              key: ValueKey('known-bad'),
+              style: TextStyle(color: foreground),
+            ),
+          ),
+        ),
+      ),
+    );
+    final badElement = tester.element(find.byKey(const ValueKey('known-bad')));
+    final badBackgrounds = resolvePaintedBackgrounds(badElement, Colors.white);
+    expect(
+      badBackgrounds
+          .every((background) => contrastRatio(foreground, background) < 4.5),
+      isTrue,
+      reason: 'A genuinely low-contrast painted surface must still fail.',
+    );
+  });
+
   final scenarios = <String, Future<void> Function(WidgetTester)>{
     for (var step = 0; step < 7; step++)
       'setup_step_${step + 1}': (t) => pumpSetup(t, step),
@@ -144,6 +232,7 @@ void main() {
     'analytics_empty': (t) => pumpShell(t, true, 3),
     'analytics_populated': (t) => pumpShell(t, false, 3),
     'backup': pumpBackup,
+    'backup_restore': pumpBackupRestore,
     'about': pumpAbout,
     'profile_menu': pumpMenu,
   };
@@ -168,6 +257,80 @@ void main() {
           File('docs/ui_snapshots/${scenario.key}__${viewport.name}.txt')
               .writeAsStringSync(report);
           writeSummary();
+          final summary =
+              File('docs/ui_snapshots/SUMMARY.md').readAsStringSync();
+          expect(summary, matches(RegExp(r'Commit: [0-9a-f]{40}')));
+          expect(summary, matches(RegExp(r'Date: \d{4}-\d{2}-\d{2}')));
+          expect(summary, contains('IBM Plex Sans: loaded'));
+          expect(summary, contains('Material icon font: loaded'));
+          if ((scenario.key == 'backup' || scenario.key == 'backup_restore') &&
+              viewport.size.width == 375) {
+            final visibleLabels = scenario.key == 'backup'
+                ? const [
+                    'Data Backup & Restore',
+                    'Export Backup',
+                    'Restore Backup',
+                    'Download .json file',
+                    'Copy JSON',
+                  ]
+                : const [
+                    'Data Backup & Restore',
+                    'Export Backup',
+                    'Restore Backup',
+                    'Choose backup file (.json)',
+                    'Validate & Preview',
+                  ];
+            for (final label in visibleLabels) {
+              final finder = find.text(label);
+              if (finder.evaluate().isEmpty) continue;
+              final render = tester.renderObject<RenderParagraph>(finder.first);
+              expect(
+                render.didExceedMaxLines,
+                isFalse,
+                reason: 'Backup text was clipped at 375 px: $label',
+              );
+              if (label == 'Download .json file' ||
+                  label == 'Copy JSON' ||
+                  label == 'Choose backup file (.json)' ||
+                  label == 'Validate & Preview') {
+                final text = tester.widget<Text>(finder.first);
+                final plain =
+                    text.data ?? text.textSpan?.toPlainText() ?? label;
+                final boxes = render.getBoxesForSelection(
+                  TextSelection(baseOffset: 0, extentOffset: plain.length),
+                );
+                expect(
+                  boxes.length,
+                  1,
+                  reason: 'Backup button text wrapped at 375 px: $label',
+                );
+              }
+            }
+            final backupOverflows = report
+                .split('\\n')
+                .where((line) =>
+                    line.startsWith('[FLAG]') &&
+                    RegExp(r'overflow', caseSensitive: false).hasMatch(line))
+                .toList();
+            expect(
+              backupOverflows,
+              isEmpty,
+              reason: 'Backup layout overflow at 375 px: '
+                  '${viewport.name}, text scale ${viewport.scale}: '
+                  '${backupOverflows.join('\\n')}',
+            );
+          }
+          if (_isPhase3AScreen(scenario.key)) {
+            final failures = _phase3AAcceptanceFailures(report);
+            expect(
+              failures,
+              isEmpty,
+              reason: 'Phase 3A acceptance failed for ${scenario.key} '
+                  'at ${viewport.name}, viewport ${viewport.size.width.toInt()}×'
+                  '${viewport.size.height.toInt()}, text scale ${viewport.scale}: '
+                  '\n${failures.join('\n')}',
+            );
+          }
           await expectLater(
               find.byKey(const ValueKey('snapshot-capture')),
               matchesGoldenFile(
@@ -320,6 +483,12 @@ Future<void> pumpBackup(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
+Future<void> pumpBackupRestore(WidgetTester t) async {
+  await pumpBackup(t);
+  await t.tap(find.text('Restore Backup'));
+  await t.pumpAndSettle();
+}
+
 Future<void> pumpAbout(WidgetTester t) async {
   await t.pumpWidget(capture(
       MaterialApp(
@@ -336,35 +505,81 @@ Future<void> pumpAbout(WidgetTester t) async {
 
 Future<void> pumpMenu(WidgetTester t) async {
   await t.pumpWidget(capture(
-    MaterialApp(
-      theme: snapshotTheme(activeViewport),
-      home: Scaffold(
-        body: Center(
-          child: PopupMenuButton<String>(
-            tooltip: 'Appearance and information',
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'system', child: Text('System theme')),
-              PopupMenuItem(value: 'light', child: Text('Light theme')),
-              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'budget_plan',
-                child: Text('Manage budget plan'),
-              ),
-              PopupMenuItem(
-                value: 'export_plan',
-                child: Text('Export budget plan'),
-              ),
-              PopupMenuItem(value: 'about', child: Text('About Mizan')),
-            ],
-          ),
-        ),
+    scope(
+      empty: false,
+      child: MaterialApp(
+        theme: snapshotTheme(activeViewport),
+        home: const HomeShell(),
       ),
     ),
     activeViewport,
   ));
-  await t.tap(find.byTooltip('Appearance and information'));
   await t.pumpAndSettle();
+  await t.tap(find.byTooltip('Profile and menu'));
+  await t.pumpAndSettle();
+}
+
+String? _textLabelFromWidget(Widget? widget) {
+  if (widget is Text) {
+    return widget.data ?? widget.textSpan?.toPlainText();
+  }
+  return null;
+}
+
+String? _firstTextInSubtree(Element element) {
+  String? label;
+  void visit(Element child) {
+    if (label != null) return;
+    final text = _textLabelFromWidget(child.widget);
+    if (text != null && text.trim().isNotEmpty) {
+      label = text;
+      return;
+    }
+    child.visitChildElements(visit);
+  }
+
+  element.visitChildElements(visit);
+  return label;
+}
+
+Map<String, Size> _controlRenderSizes(WidgetTester tester) {
+  final sizes = <String, List<Size>>{};
+  for (final element in tester.allElements) {
+    final widget = element.widget;
+    String? label;
+    if (widget is TextField) {
+      label = widget.decoration?.labelText;
+    } else if (widget is IconButton) {
+      label = widget.tooltip;
+    } else if (widget is NavigationDestination) {
+      label = widget.label;
+    } else if (widget is ListTile) {
+      label = _textLabelFromWidget(widget.title);
+    } else if (widget is FilterChip ||
+        widget is ChoiceChip ||
+        widget is RawChip) {
+      label = _firstTextInSubtree(element);
+    } else if (widget is FilledButton ||
+        widget is ElevatedButton ||
+        widget is OutlinedButton ||
+        widget is TextButton) {
+      label = _firstTextInSubtree(element);
+    }
+
+    if (label == null || label.trim().isEmpty) continue;
+    final render = element.findRenderObject();
+    if (render is RenderBox && render.attached && render.hasSize) {
+      sizes.putIfAbsent(label, () => <Size>[]).add(render.size);
+    }
+  }
+
+  return {
+    for (final entry in sizes.entries)
+      entry.key: Size(
+        entry.value.map((size) => size.width).reduce(math.min),
+        entry.value.map((size) => size.height).reduce(math.min),
+      ),
+  };
 }
 
 String buildReport(WidgetTester t, Viewport v, String scenario,
@@ -382,7 +597,9 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     final s = w.data ?? w.textSpan?.toPlainText();
     if (s != null && s.trim().isNotEmpty) b.writeln('- $s');
   }
-  b.writeln('\nSEMANTICS TREE (label / role / actions)');
+  b.writeln(
+      '\nSEMANTICS TREE (label / role / actions / semantics and control bounds)');
+  final controlRenderSizes = _controlRenderSizes(t);
   final root = t.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
   if (root == null) {
     b.writeln('[No semantics tree produced]');
@@ -400,10 +617,19 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
                       : 'node';
       final isInteractive = x.hasAction(SemanticsAction.tap) ||
           x.hasAction(SemanticsAction.longPress);
+      final label = x.label.isNotEmpty ? x.label : x.tooltip;
+      final renderSize = controlRenderSizes[label];
+      final targetWidth = renderSize?.width ?? n.rect.width;
+      final targetHeight = renderSize?.height ?? n.rect.height;
       final isSmallTarget =
-          isInteractive && (n.rect.width < 48 || n.rect.height < 48);
+          isInteractive && (targetWidth < 48 || targetHeight < 48);
+      final semanticsBounds =
+          '${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}';
+      final controlBounds = renderSize == null
+          ? 'control=unmatched'
+          : 'control=${renderSize.width.toStringAsFixed(1)}×${renderSize.height.toStringAsFixed(1)}';
       b.writeln(
-        '${'  ' * d}- ${x.label.isEmpty ? '(no label)' : x.label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | ${n.rect.width.toStringAsFixed(1)}×${n.rect.height.toStringAsFixed(1)}${isSmallTarget ? ' [FLAG: interactive semantics target below 48×48]' : ''}',
+        '${'  ' * d}- ${label.isEmpty ? '(no label)' : label} | $role | ${x.hasAction(SemanticsAction.tap) ? 'tap ' : ''}${x.hasAction(SemanticsAction.longPress) ? 'longPress' : ''} | semantics=$semanticsBounds | $controlBounds${isSmallTarget ? ' [FLAG: rendered control below 48×48]' : ''}',
       );
       n.visitChildren((c) {
         walk(c, d + 1);
@@ -427,7 +653,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     }
   }
   b.writeln(
-      'Only semantics nodes with tap/long-press actions are treated as real controls.');
+      'Only labeled tap/long-press semantics nodes are scored; target dimensions use the matching interactive widget RenderBox, while semantic bounds remain visible for diagnostics.');
   final theme = Theme.of(t.element(find.byType(Scaffold).first));
   final c = theme.colorScheme;
   b.writeln('\nKEY COLORS AND CONTRAST');
@@ -440,39 +666,41 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   final textThresholds = <String, double>{};
   final textColors = <String, Color>{};
   final textBackgrounds = <String, Color>{};
+  final textDescriptions = <String, Set<String>>{};
   for (final element in find.byType(Text).evaluate()) {
     final widget = element.widget as Text;
     final style = DefaultTextStyle.of(element).style.merge(widget.style);
     final foreground = style.color ?? c.onSurface;
-    var background = c.surface;
-    element.visitAncestorElements((ancestor) {
-      final ancestorWidget = ancestor.widget;
-      if (ancestorWidget is Material &&
-          ancestorWidget.color != null &&
-          ancestorWidget.color!.alpha > 0) {
-        background = Color.alphaBlend(ancestorWidget.color!, c.surface);
-        return false;
-      }
-      return true;
-    });
+    final textValue = widget.data ?? widget.textSpan?.toPlainText() ?? '';
+    final backgrounds = resolvePaintedBackgrounds(
+      element,
+      Theme.of(element).scaffoldBackgroundColor,
+    );
     final fontSize = style.fontSize ?? 14;
     final isLarge = fontSize >= 24 ||
         (fontSize >= 18.66 &&
             (style.fontWeight ?? FontWeight.normal).index >=
                 FontWeight.w700.index);
     final threshold = isLarge ? 3.0 : 4.5;
-    final key = '${hex(foreground)}/${hex(background)}';
-    textThresholds[key] = math.max(textThresholds[key] ?? 0, threshold);
-    textColors[key] = foreground;
-    textBackgrounds[key] = background;
+    for (final background in backgrounds) {
+      final key = '${hex(foreground)}/${hex(background)}';
+      textThresholds[key] = math.max(textThresholds[key] ?? 0, threshold);
+      textColors[key] = foreground;
+      textBackgrounds[key] = background;
+      textDescriptions.putIfAbsent(key, () => <String>{}).add(textValue);
+    }
   }
   for (final key in textThresholds.keys) {
     final foreground = textColors[key]!;
     final background = textBackgrounds[key]!;
     final ratio = contrastRatio(foreground, background);
     final threshold = textThresholds[key]!;
+    final samples = (textDescriptions[key] ?? const <String>{})
+        .where((value) => value.trim().isNotEmpty)
+        .take(3)
+        .join(' | ');
     b.writeln(
-      '- fg=${hex(foreground)} bg=${hex(background)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}',
+      '- text="${samples.replaceAll('"', '\\"')}" fg=${hex(foreground)} bg=${hex(background)} ratio=${ratio.toStringAsFixed(2)}:1 threshold=${threshold.toStringAsFixed(1)}:1${ratio < threshold ? ' [FLAG: below WCAG AA]' : ''}',
     );
   }
   b.writeln('\nLAYOUT OVERFLOW / CLIPPING EXCEPTIONS');
@@ -483,6 +711,10 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       b.writeln('[FLAG] ${e.exception}');
       if (e.context != null) {
         b.writeln('  Context: ${e.context!.toDescription()}');
+      }
+      final details = e.toString().split('\n');
+      for (final line in details.skip(1).take(24)) {
+        if (line.trim().isNotEmpty) b.writeln('  $line');
       }
     }
   }
@@ -506,8 +738,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
         'previous month IconButton': previousMonth,
         'month selector Text': monthLabel,
         'next month IconButton': find.byTooltip('Next month'),
-        'backup IconButton': find.byTooltip('Backup & Restore'),
-        'profile PopupMenuButton': find.byTooltip('Appearance and information'),
+        'profile/menu IconButton': find.byTooltip('Profile and menu'),
       };
       for (final entry in widgets.entries) {
         if (entry.value.evaluate().isEmpty) continue;
@@ -661,6 +892,124 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   return b.toString();
 }
 
+List<List<Color>> _paintLayers(Element element) {
+  final layers = <List<Color>>[];
+  element.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    List<Color>? colors;
+    if (widget is Material) {
+      if (widget.color != null) {
+        colors = [widget.color!];
+      } else if (widget.type != MaterialType.transparency) {
+        colors = [Theme.of(ancestor).colorScheme.surface];
+      }
+    } else if (widget is FilledButton ||
+        widget is ElevatedButton ||
+        widget is OutlinedButton ||
+        widget is TextButton) {
+      final background = _buttonBackgroundColor(widget, Theme.of(ancestor));
+      if (background != null) colors = [background];
+    } else if (widget is RawChip && widget.selected) {
+      colors = [
+        widget.selectedColor ??
+            Theme.of(ancestor).colorScheme.secondaryContainer,
+      ];
+    } else if (widget is FilterChip && widget.selected) {
+      colors = [
+        widget.selectedColor ??
+            Theme.of(ancestor).colorScheme.secondaryContainer,
+      ];
+    } else if (widget is ChoiceChip && widget.selected) {
+      colors = [
+        widget.selectedColor ??
+            Theme.of(ancestor).colorScheme.secondaryContainer,
+      ];
+    } else if (widget is ColoredBox) {
+      colors = [widget.color];
+    } else if (widget is DecoratedBox) {
+      colors = _decorationColors(widget.decoration);
+    } else if (widget is Ink) {
+      colors = _decorationColors(widget.decoration);
+    }
+    if (colors != null && colors.isNotEmpty) {
+      layers.add(colors.where((color) => color.alpha > 0).toList());
+    }
+    return true;
+  });
+  return layers.where((layer) => layer.isNotEmpty).toList();
+}
+
+Color? _buttonBackgroundColor(Widget widget, ThemeData theme) {
+  ButtonStyle? style;
+  if (widget is FilledButton) {
+    style = widget.style ?? theme.filledButtonTheme.style;
+  } else if (widget is ElevatedButton) {
+    style = widget.style ?? theme.elevatedButtonTheme.style;
+  } else if (widget is OutlinedButton) {
+    style = widget.style ?? theme.outlinedButtonTheme.style;
+  } else if (widget is TextButton) {
+    style = widget.style ?? theme.textButtonTheme.style;
+  }
+
+  final background = style?.backgroundColor?.resolve(const <MaterialState>{});
+  if (background != null && background.alpha > 0) return background;
+  if (widget is FilledButton || widget is ElevatedButton) {
+    return theme.colorScheme.primary;
+  }
+  return null;
+}
+
+List<Color>? _decorationColors(Decoration? decoration) {
+  if (decoration is! BoxDecoration) return null;
+  if (decoration.gradient != null) return decoration.gradient!.colors;
+  if (decoration.color != null) return [decoration.color!];
+  return null;
+}
+
+List<Color> resolvePaintedBackgrounds(Element element, Color fallback) {
+  var backgrounds = <Color>[fallback];
+  final layers = _paintLayers(element);
+  for (final layer in layers.reversed) {
+    backgrounds = [
+      for (final background in backgrounds)
+        for (final paint in layer) Color.alphaBlend(paint, background),
+    ];
+  }
+  return backgrounds.isEmpty ? [fallback] : backgrounds;
+}
+
+bool _isPhase3AScreen(String scenario) =>
+    scenario.startsWith('dashboard_') ||
+    scenario == 'add_transaction_sheet' ||
+    scenario.startsWith('transactions_') ||
+    scenario == 'profile_menu';
+
+List<String> _phase3AAcceptanceFailures(String report) {
+  final failures = <String>[];
+  final lines = report.split('\n');
+  failures.addAll(lines
+      .where((line) => line.contains('[FLAG: below WCAG AA]'))
+      .map((line) => 'Contrast: $line'));
+  failures.addAll(lines
+      .where((line) =>
+          line.contains('[FLAG: interactive semantics target below 48×48]'))
+      .map((line) => 'Small control: $line'));
+  failures.addAll(lines
+      .where((line) =>
+          line.contains('(no label) |') &&
+          (line.contains('| tap') || line.contains('| longPress')))
+      .map((line) => 'Unlabeled button: $line'));
+  final overflowPattern = RegExp(
+    r'RenderFlex overflowed|overflowed by|RenderBox was not laid out|BoxConstraints forces an infinite|overflow',
+    caseSensitive: false,
+  );
+  failures.addAll(lines
+      .where(
+          (line) => line.startsWith('[FLAG]') && overflowPattern.hasMatch(line))
+      .map((line) => 'Layout overflow: $line'));
+  return failures;
+}
+
 void contrast(StringBuffer b, String label, Color fg, Color bg) {
   final ratio = contrastRatio(fg, bg);
   b.writeln(
@@ -707,6 +1056,7 @@ void writeSummary() {
     if (scenario.startsWith('setup_step_')) return 'setup wizard';
     if (scenario == 'add_transaction_sheet') return 'add transaction';
     if (scenario == 'profile_menu') return 'profile menu';
+    if (scenario == 'backup_restore') return 'backup restore';
     return scenario.replaceAll('_empty', '').replaceAll('_populated', '');
   }
 
@@ -762,8 +1112,18 @@ void writeSummary() {
     ...layoutIssues.keys,
   }.toList()
     ..sort();
+  final commitResult = Process.runSync('git', ['rev-parse', 'HEAD']);
+  final commitSha = (commitResult.stdout as String).trim();
+  final generatedDate = DateTime.now().toIso8601String().split('T').first;
   final output = StringBuffer()
     ..writeln('# UI snapshot audit summary')
+    ..writeln()
+    ..writeln('- Commit: $commitSha')
+    ..writeln('- Date: $generatedDate')
+    ..writeln(
+        '- IBM Plex Sans: ${snapshotFontLoaded ? 'loaded' : 'NOT LOADED'}')
+    ..writeln(
+        '- Material icon font: ${snapshotIconFontLoaded ? 'loaded' : 'NOT LOADED'}')
     ..writeln()
     ..writeln('Generated from ${reports.length} viewport reports.')
     ..writeln('Findings are deduplicated across viewport/theme configurations.')

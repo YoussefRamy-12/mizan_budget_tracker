@@ -1,17 +1,19 @@
 $ErrorActionPreference = 'Stop'
 
-$fontDirectory = 'test/ui_snapshots/fonts'
-$fontPath = Join-Path $fontDirectory 'IBMPlexSans-Regular.ttf'
-New-Item -ItemType Directory -Force -Path $fontDirectory | Out-Null
+$fontFiles = @(
+    'assets/fonts/IBMPlexSans-Regular.ttf',
+    'assets/fonts/IBMPlexSans-Medium.ttf',
+    'assets/fonts/IBMPlexSans-SemiBold.ttf',
+    'assets/fonts/IBMPlexSans-Bold.ttf'
+)
 
-if (-not (Test-Path $fontPath)) {
-    $fontUrl = 'https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf'
-    Write-Host 'Downloading IBM Plex Sans Regular for realistic UI snapshot metrics...' -ForegroundColor Cyan
-    Invoke-WebRequest -Uri $fontUrl -OutFile $fontPath
+foreach ($fontPath in $fontFiles) {
+    if (-not (Test-Path $fontPath)) {
+        throw "Required IBM Plex Sans font is missing: $fontPath"
+    }
+    if ((Get-Item $fontPath).Length -lt 50000) {
+        throw "IBM Plex Sans font appears incomplete: $fontPath"
+    }
 }
 
-if ((Get-Item $fontPath).Length -lt 50000) {
-    throw "Snapshot font download appears incomplete: $fontPath"
-}
-
-Write-Host "Snapshot font ready: $fontPath" -ForegroundColor Green
+Write-Host 'All four IBM Plex Sans font files are ready for theme and snapshot tests.' -ForegroundColor Green

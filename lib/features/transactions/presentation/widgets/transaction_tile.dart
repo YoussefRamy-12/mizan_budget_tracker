@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/formatting/currency_formatters.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../domain/entities/money_transaction.dart';
@@ -47,8 +47,14 @@ class TransactionTile extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.black.withValues(alpha: 0.04),
+                    ? Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.05)
+                    : Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: Theme.of(context)
@@ -97,8 +103,8 @@ class TransactionTile extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: transaction.type == TxType.income
-                          ? AppColors.mint
-                          : AppColors.coral,
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ],
@@ -113,8 +119,8 @@ class TransactionTile extends StatelessWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.coral,
-              foregroundColor: Colors.white,
+              backgroundColor: AppDesignTokens.warningFill,
+              foregroundColor: AppDesignTokens.warningForeground,
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
@@ -130,109 +136,143 @@ class TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = transaction.type == TxType.income
-        ? AppColors.mint
-        : (category?.color ?? AppColors.violet);
+    final color = Theme.of(context).colorScheme.primary;
+    final showActions = canEdit || canDelete;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
 
-    final showMenu = canEdit || canDelete;
+    final avatar = CircleAvatar(
+      radius: compact ? 18 : 21,
+      backgroundColor: color.withValues(alpha: .15),
+      child: Icon(
+        transaction.type == TxType.income
+            ? Icons.south_west
+            : (category?.icon ?? Icons.category),
+        color: color,
+        size: compact ? 18 : 20,
+      ),
+    );
+    final details = Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            transaction.title,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: compact ? 13 : 14,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '${transaction.type == TxType.income ? 'Income' : (category?.name ?? 'Expense')}${showDate ? ' · ${DateFormat('d MMM yyyy').format(transaction.date)}' : ''}',
+            style: TextStyle(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+    final amount = Text(
+      '${transaction.type == TxType.income ? '+' : '−'} ${CurrencyFormatters.formatEgp(transaction.amount)}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontWeight: FontWeight.w800,
+        fontSize: compact ? 12 : 13,
+        color: transaction.type == TxType.income
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.onSurface,
+      ),
+    );
+    final actions = <Widget>[
+      if (canEdit)
+        Semantics(
+          container: true,
+          explicitChildNodes: true,
+          button: true,
+          label: 'Edit transaction',
+          onTap: onEdit,
+          child: ExcludeSemantics(
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: IconButton(
+                tooltip: 'Edit transaction',
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 19),
+              ),
+            ),
+          ),
+        ),
+      if (canDelete)
+        Semantics(
+          container: true,
+          explicitChildNodes: true,
+          button: true,
+          label: 'Delete transaction',
+          onTap: () => _showDeleteConfirmation(context, color),
+          child: ExcludeSemantics(
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: IconButton(
+                tooltip: 'Delete transaction',
+                onPressed: () => _showDeleteConfirmation(context, color),
+                icon: const Icon(Icons.delete_outline, size: 19),
+              ),
+            ),
+          ),
+        ),
+    ];
 
     return InkWell(
-      onTap: canEdit ? onEdit : null,
+      onTap: null,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 0 : 8,
           vertical: compact ? 7 : 5,
         ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: compact ? 18 : 21,
-              backgroundColor: color.withValues(alpha: .15),
-              child: Icon(
-                transaction.type == TxType.income
-                    ? Icons.south_west
-                    : (category?.icon ?? Icons.category),
-                color: color,
-                size: compact ? 18 : 20,
-              ),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
+        child: largeText
+            ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    transaction.title,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: compact ? 13 : 14,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      avatar,
+                      const SizedBox(width: 11),
+                      details,
+                    ],
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${transaction.type == TxType.income ? 'Income' : (category?.name ?? 'Expense')}${showDate ? ' · ${DateFormat('d MMM yyyy').format(transaction.date)}' : ''}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              '${transaction.type == TxType.income ? '+' : '−'} ${CurrencyFormatters.formatEgp(transaction.amount)}',
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: compact ? 12 : 13,
-                color: transaction.type == TxType.income
-                    ? AppColors.mint
-                    : Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            if (showMenu)
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, size: 19),
-                onSelected: (v) {
-                  if (v == 'edit') {
-                    onEdit?.call();
-                  } else if (v == 'delete') {
-                    _showDeleteConfirmation(context, color);
-                  }
-                },
-                itemBuilder: (_) => [
-                  if (canEdit)
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit_outlined, size: 18),
-                          SizedBox(width: 8),
-                          Text('Edit transaction'),
-                        ],
-                      ),
-                    ),
-                  if (canDelete)
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete_outline,
-                              size: 18, color: AppColors.coral),
-                          SizedBox(width: 8),
-                          Text(
-                            'Delete transaction',
-                            style: TextStyle(color: AppColors.coral),
-                          ),
-                        ],
-                      ),
+                  if (showActions)
+                    Row(
+                      children: [
+                        SizedBox(width: compact ? 47 : 53),
+                        Expanded(child: amount),
+                        ...actions,
+                      ],
+                    )
+                  else
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: amount,
                     ),
                 ],
+              )
+            : Row(
+                children: [
+                  avatar,
+                  const SizedBox(width: 11),
+                  details,
+                  amount,
+                  ...actions,
+                ],
               ),
-          ],
-        ),
       ),
     );
   }

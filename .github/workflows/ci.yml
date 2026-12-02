@@ -105,23 +105,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload generated snapshot audit artifacts
+        if: always() && steps.ui_snapshot_suite.outcome != 'skipped' && hashFiles('docs/ui_snapshots/*.txt') != ''
         uses: actions/upload-artifact@v4
         with:
           name: mizan-ui-snapshot-audit
           path: |
+            docs/ui_snapshots/SUMMARY.md
             docs/ui_snapshots/*.txt
             docs/ui_snapshots/png/*.png
           if-no-files-found: error
 
-      - name: Commit curated snapshot summary only
-        if: github.event_name == 'push' && github.ref_name == 'tooling/ui-snapshot-audit'
-        run: |
-          if git diff --quiet -- docs/ui_snapshots/SUMMARY.md; then
-            echo "Curated UI snapshot summary is unchanged."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/ui_snapshots/SUMMARY.md
-          git commit -m "Update deduplicated UI snapshot audit summary"
-          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+      - name: Publish snapshot acceptance summary
+        if: success() && hashFiles('docs/ui_snapshots/SUMMARY.md') != ''
+        run: cat docs/ui_snapshots/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"

@@ -43,8 +43,8 @@ class SafeToSpendResult {
 /// Presentation-only daily spending guidance.
 ///
 /// Does not modify or replace any existing budget calculator. The plan input
-/// uses the persisted v3 shape: buckets with type and categoryIds. Only
-/// categories assigned to a spending bucket are included.
+/// uses the persisted v3 shape: buckets with type and categoryIds. When no
+/// plan exists (migrated profiles), all categories with monthly limits apply.
 abstract final class SafeToSpendCalculator {
   static SafeToSpendResult calculate({
     required List<BudgetCategory> categories,
@@ -63,19 +63,28 @@ abstract final class SafeToSpendCalculator {
       return const SafeToSpendResult(status: SafeToSpendStatus.futureMonth);
     }
 
-    final buckets = plan?['buckets'];
-    if (buckets is! List || buckets.isEmpty) {
-      return const SafeToSpendResult(status: SafeToSpendStatus.noBudget);
-    }
-
+    // Migrated profiles predate budget plans. In that case, every category
+    // with a monthly limit contributes to the spending guide.
     final spendingCategoryIds = <String>{};
-    for (final item in buckets) {
-      if (item is! Map) continue;
-      final bucket = Map<String, dynamic>.from(item);
-      if (bucket['type'] != 'spending') continue;
-      final ids = bucket['categoryIds'];
-      if (ids is List) {
-        spendingCategoryIds.addAll(ids.whereType<String>());
+    if (plan == null) {
+      spendingCategoryIds.addAll(
+        categories
+            .where((category) => category.monthlyLimitMinorUnits > 0)
+            .map((category) => category.id),
+      );
+    } else {
+      final buckets = plan['buckets'];
+      if (buckets is! List || buckets.isEmpty) {
+        return const SafeToSpendResult(status: SafeToSpendStatus.noBudget);
+      }
+      for (final item in buckets) {
+        if (item is! Map) continue;
+        final bucket = Map<String, dynamic>.from(item);
+        if (bucket['type'] != 'spending') continue;
+        final ids = bucket['categoryIds'];
+        if (ids is List) {
+          spendingCategoryIds.addAll(ids.whereType<String>());
+        }
       }
     }
 
