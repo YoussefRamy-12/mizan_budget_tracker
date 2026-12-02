@@ -50,6 +50,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
   BudgetCategory? _selectedCategory;
   final _amountCtrl = TextEditingController();
   final _titleCtrl = TextEditingController();
+  final _titleFocusNode = FocusNode();
   final _noteCtrl = TextEditingController();
   DateTime _date = DateTime.now();
 
@@ -81,6 +82,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
   void dispose() {
     _amountCtrl.dispose();
     _titleCtrl.dispose();
+    _titleFocusNode.dispose();
     _noteCtrl.dispose();
     super.dispose();
   }
@@ -316,20 +318,42 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                                 },
                         ),
                       ],
-                      Semantics(
-                        container: true,
-                        textField: true,
-                        label: AppStrings.transactionTitle,
-                        child: SizedBox(
-                          height: 48,
-                          child: TextField(
-                            controller: _titleCtrl,
-                            enabled: !_isSaving,
-                            decoration: InputDecoration(
-                              labelText: AppStrings.transactionTitle,
-                              hintText: _type == TxType.income
-                                  ? AppStrings.transactionIncomeTitleHint
-                                  : AppStrings.transactionExpenseTitleHint,
+                      ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: _titleCtrl,
+                        builder: (context, value, child) => Semantics(
+                          container: true,
+                          explicitChildNodes: true,
+                          textField: true,
+                          label: AppStrings.transactionTitle,
+                          value: value.text,
+                          enabled: !_isSaving,
+                          onTap:
+                              _isSaving ? null : _titleFocusNode.requestFocus,
+                          onSetText: _isSaving
+                              ? null
+                              : (text) {
+                                  _titleCtrl.value = TextEditingValue(
+                                    text: text,
+                                    selection: TextSelection.collapsed(
+                                      offset: text.length,
+                                    ),
+                                  );
+                                },
+                          child: ExcludeSemantics(
+                            child: ConstrainedBox(
+                              constraints:
+                                  const BoxConstraints(minHeight: 48),
+                              child: TextField(
+                                controller: _titleCtrl,
+                                focusNode: _titleFocusNode,
+                                enabled: !_isSaving,
+                                decoration: InputDecoration(
+                                  labelText: AppStrings.transactionTitle,
+                                  hintText: _type == TxType.income
+                                      ? AppStrings.transactionIncomeTitleHint
+                                      : AppStrings.transactionExpenseTitleHint,
+                                ),
+                              ),
                             ),
                           ),
                         ),
