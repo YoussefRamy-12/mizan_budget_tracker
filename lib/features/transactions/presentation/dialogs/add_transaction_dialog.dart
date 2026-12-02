@@ -354,8 +354,9 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                                       firstDate: DateTime(2020),
                                       lastDate: DateTime(2100),
                                     );
-                                    if (picked != null)
+                                    if (picked != null) {
                                       setState(() => _date = picked);
+                                    }
                                   },
                             child: const Text(AppStrings.transactionChangeDate),
                           ),
