@@ -245,6 +245,57 @@ void main() {
           expect(summary, matches(RegExp(r'Date: \d{4}-\d{2}-\d{2}')));
           expect(summary, contains('IBM Plex Sans: loaded'));
           expect(summary, contains('Material icon font: loaded'));
+          if (scenario.key == 'backup' && viewport.size.width == 375) {
+            const visibleLabels = [
+              'Data Backup & Restore',
+              'Export Backup',
+              'Restore Backup',
+              'Download .json file',
+              'Copy JSON',
+              'Choose backup file (.json)',
+              'Validate & Preview',
+              'Confirm Restore',
+            ];
+            for (final label in visibleLabels) {
+              final finder = find.text(label);
+              if (finder.evaluate().isEmpty) continue;
+              final render = tester.renderObject<RenderParagraph>(finder.first);
+              expect(
+                render.didExceedMaxLines,
+                isFalse,
+                reason: 'Backup text was clipped at 375 px: $label',
+              );
+              if (label == 'Download .json file' ||
+                  label == 'Copy JSON' ||
+                  label == 'Choose backup file (.json)' ||
+                  label == 'Validate & Preview' ||
+                  label == 'Confirm Restore') {
+                final text = tester.widget<Text>(finder.first);
+                final plain = text.data ?? text.textSpan?.toPlainText() ?? label;
+                final boxes = render.getBoxesForSelection(
+                  TextSelection(baseOffset: 0, extentOffset: plain.length),
+                );
+                expect(
+                  boxes.length,
+                  1,
+                  reason: 'Backup button text wrapped at 375 px: $label',
+                );
+              }
+            }
+            final backupOverflows = report
+                .split('\\n')
+                .where((line) =>
+                    line.startsWith('[FLAG]') &&
+                    RegExp(r'overflow', caseSensitive: false).hasMatch(line))
+                .toList();
+            expect(
+              backupOverflows,
+              isEmpty,
+              reason: 'Backup layout overflow at 375 px: '
+                  '${viewport.name}, text scale ${viewport.scale}: '
+                  '${backupOverflows.join('\\n')}',
+            );
+          }
           if (_isPhase3AScreen(scenario.key)) {
             final failures = _phase3AAcceptanceFailures(report);
             expect(
