@@ -534,18 +534,43 @@ class HomeShell extends ConsumerWidget {
                       ('light', 'Light', Icons.light_mode_outlined),
                       ('dark', 'Dark', Icons.dark_mode_outlined),
                     ])
-                      ChoiceChip(
-                        label: Text(option.$2),
-                        avatar: Icon(option.$3, size: 18),
-                        selected: (option.$1 == 'dark' && dark),
-                        onSelected: (_) => closeThen(() {
-                          final mode = switch (option.$1) {
-                            'light' => ThemeMode.light,
-                            'dark' => ThemeMode.dark,
-                            _ => ThemeMode.system,
-                          };
-                          ref.read(themeModeProvider.notifier).state = mode;
-                        }),
+                      Builder(
+                        builder: (context) {
+                          final selected = option.$1 == 'dark' && dark;
+                          final scheme = Theme.of(context).colorScheme;
+                          return Material(
+                            color: selected
+                                ? scheme.secondaryContainer
+                                : scheme.surfaceContainerHighest,
+                            shape: const StadiumBorder(),
+                            clipBehavior: Clip.antiAlias,
+                            child: ChoiceChip(
+                              label: Text(option.$2),
+                              avatar: Icon(option.$3, size: 18),
+                              selected: selected,
+                              selectedColor: AppDesignTokens.transparent,
+                              backgroundColor: AppDesignTokens.transparent,
+                              labelStyle: TextStyle(
+                                color: selected
+                                    ? scheme.onSecondaryContainer
+                                    : scheme.onSurfaceVariant,
+                              ),
+                              side: BorderSide(
+                                color: scheme.outline.withValues(alpha: .4),
+                              ),
+                              shape: const StadiumBorder(),
+                              onSelected: (_) => closeThen(() {
+                                final mode = switch (option.$1) {
+                                  'light' => ThemeMode.light,
+                                  'dark' => ThemeMode.dark,
+                                  _ => ThemeMode.system,
+                                };
+                                ref.read(themeModeProvider.notifier).state =
+                                    mode;
+                              }),
+                            ),
+                          );
+                        },
                       ),
                   ],
                 ),
