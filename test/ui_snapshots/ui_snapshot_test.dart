@@ -733,12 +733,6 @@ List<List<Color>> _paintLayers(Element element) {
       colors = _decorationColors(widget.decoration);
     } else if (widget is Ink) {
       colors = _decorationColors(widget.decoration);
-    } else if (widget is Container) {
-      if (widget.decoration != null) {
-        colors = _decorationColors(widget.decoration!);
-      } else if (widget.color != null) {
-        colors = [widget.color!];
-      }
     }
     if (colors != null && colors.isNotEmpty) {
       layers.add(colors.where((color) => color.alpha > 0).toList());
