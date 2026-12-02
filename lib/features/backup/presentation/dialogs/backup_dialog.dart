@@ -16,9 +16,15 @@ class BackupDialog extends ConsumerStatefulWidget {
   const BackupDialog({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showDialog<void>(
+    return showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => const BackupDialog(),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => const FractionallySizedBox(
+        heightFactor: .96,
+        child: BackupDialog(),
+      ),
     );
   }
 
@@ -290,16 +296,17 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
 
     return AlertDialog(
       scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       title: Row(
         children: [
           Icon(Icons.backup_outlined,
               color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 10),
-          const Text('Data Backup & Restore'),
+          const Expanded(child: Text('Data Backup & Restore')),
         ],
       ),
       content: SizedBox(
-        width: 520,
+        width: double.infinity,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -361,6 +368,15 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                     persistenceLabel,
                     style: TextStyle(
                       fontSize: 11,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Your data is stored only in this browser. Clearing this site’s data or changing devices can remove access to your transactions. Export a backup and keep a copy somewhere safe.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.4,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -505,29 +521,32 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           ),
                         ),
                         const SizedBox(height: 20),
-                        Row(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: _isProcessing
-                                    ? null
-                                    : _handleExportDownload,
-                                icon: const Icon(Icons.download_rounded),
-                                label: const Text('Download .json file'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.primary,
-                                  foregroundColor:
-                                      Theme.of(context).colorScheme.onPrimary,
-                                ),
+                            FilledButton.icon(
+                              onPressed: _isProcessing
+                                  ? null
+                                  : _handleExportDownload,
+                              icon: const Icon(Icons.download_rounded),
+                              label: const Text('Download .json file'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                backgroundColor:
+                                    Theme.of(context).colorScheme.primary,
+                                foregroundColor:
+                                    Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(height: 8),
                             OutlinedButton.icon(
                               onPressed:
                                   _isProcessing ? null : _handleExportCopy,
                               icon: const Icon(Icons.copy_rounded, size: 18),
                               label: const Text('Copy JSON'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
                             ),
                           ],
                         ),
