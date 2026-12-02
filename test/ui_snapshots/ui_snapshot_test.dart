@@ -104,10 +104,11 @@ late SharedPreferences prefs;
 
 const snapshotFontFamily = 'IBM Plex Sans';
 var snapshotFontLoaded = false;
+var snapshotIconFontLoaded = false;
 
 Future<void> loadSnapshotFont() async {
   if (snapshotFontLoaded) return;
-  final fontFile = File('test/ui_snapshots/fonts/IBMPlexSans-Regular.ttf');
+  final fontFile = File('assets/fonts/IBMPlexSans-Regular.ttf');
   if (!fontFile.existsSync()) {
     throw StateError(
         'Snapshot font is missing. Run scripts/ensure_snapshot_font.ps1 first.');
@@ -117,6 +118,18 @@ Future<void> loadSnapshotFont() async {
     ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
   await loader.load();
   snapshotFontLoaded = true;
+  await loadMaterialIconFont();
+}
+
+Future<void> loadMaterialIconFont() async {
+  if (snapshotIconFontLoaded) return;
+  final bytes = await rootBundle.load(
+    'packages/flutter/lib/src/material/fonts/MaterialIcons-Regular.otf',
+  );
+  final loader = FontLoader('MaterialIcons')
+    ..addFont(Future<ByteData>.value(bytes));
+  await loader.load();
+  snapshotIconFontLoaded = true;
 }
 
 ThemeData snapshotTheme(Viewport viewport) {
@@ -168,6 +181,17 @@ void main() {
           File('docs/ui_snapshots/${scenario.key}__${viewport.name}.txt')
               .writeAsStringSync(report);
           writeSummary();
+          if (_isPhase3AScreen(scenario.key)) {
+            final failures = _phase3AAcceptanceFailures(report);
+            expect(
+              failures,
+              isEmpty,
+              reason: 'Phase 3A acceptance failed for ${scenario.key} '
+                  'at ${viewport.name}, viewport ${viewport.size.width.toInt()}×'
+                  '${viewport.size.height.toInt()}, text scale ${viewport.scale}: '
+                  '\n${failures.join('\n')}',
+            );
+          }
           await expectLater(
               find.byKey(const ValueKey('snapshot-capture')),
               matchesGoldenFile(
@@ -427,27 +451,22 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
     final widget = element.widget as Text;
     final style = DefaultTextStyle.of(element).style.merge(widget.style);
     final foreground = style.color ?? c.onSurface;
-    var background = c.surface;
-    element.visitAncestorElements((ancestor) {
-      final ancestorWidget = ancestor.widget;
-      if (ancestorWidget is Material &&
-          ancestorWidget.color != null &&
-          ancestorWidget.color!.alpha > 0) {
-        background = Color.alphaBlend(ancestorWidget.color!, c.surface);
-        return false;
-      }
-      return true;
-    });
+    final backgrounds = resolvePaintedBackgrounds(
+      element,
+      Theme.of(element).scaffoldBackgroundColor,
+    );
     final fontSize = style.fontSize ?? 14;
     final isLarge = fontSize >= 24 ||
         (fontSize >= 18.66 &&
             (style.fontWeight ?? FontWeight.normal).index >=
                 FontWeight.w700.index);
     final threshold = isLarge ? 3.0 : 4.5;
-    final key = '${hex(foreground)}/${hex(background)}';
-    textThresholds[key] = math.max(textThresholds[key] ?? 0, threshold);
-    textColors[key] = foreground;
-    textBackgrounds[key] = background;
+    for (final background in backgrounds) {
+      final key = '${hex(foreground)}/${hex(background)}';
+      textThresholds[key] = math.max(textThresholds[key] ?? 0, threshold);
+      textColors[key] = foreground;
+      textBackgrounds[key] = background;
+    }
   }
   for (final key in textThresholds.keys) {
     final foreground = textColors[key]!;
@@ -643,6 +662,85 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
   return b.toString();
 }
 
+List<List<Color>> _paintLayers(Element element) {
+  final layers = <List<Color>>[];
+  element.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    List<Color>? colors;
+    if (widget is Material) {
+      colors = [widget.color ?? Theme.of(ancestor).colorScheme.surface];
+    } else if (widget is ColoredBox) {
+      colors = [widget.color];
+    } else if (widget is DecoratedBox) {
+      colors = _decorationColors(widget.decoration);
+    } else if (widget is Ink) {
+      colors = _decorationColors(widget.decoration);
+    } else if (widget is Container) {
+      if (widget.decoration != null) {
+        colors = _decorationColors(widget.decoration!);
+      } else if (widget.color != null) {
+        colors = [widget.color!];
+      }
+    }
+    if (colors != null && colors.isNotEmpty) {
+      layers.add(colors.where((color) => color.alpha > 0).toList());
+    }
+    return true;
+  });
+  return layers.where((layer) => layer.isNotEmpty).toList();
+}
+
+List<Color>? _decorationColors(Decoration decoration) {
+  if (decoration is! BoxDecoration) return null;
+  if (decoration.gradient != null) return decoration.gradient!.colors;
+  if (decoration.color != null) return [decoration.color!];
+  return null;
+}
+
+List<Color> resolvePaintedBackgrounds(Element element, Color fallback) {
+  var backgrounds = <Color>[fallback];
+  final layers = _paintLayers(element);
+  for (final layer in layers.reversed) {
+    backgrounds = [
+      for (final background in backgrounds)
+        for (final paint in layer) Color.alphaBlend(paint, background),
+    ];
+  }
+  return backgrounds.isEmpty ? [fallback] : backgrounds;
+}
+
+bool _isPhase3AScreen(String scenario) =>
+    scenario.startsWith('dashboard_') ||
+    scenario == 'add_transaction_sheet' ||
+    scenario.startsWith('transactions_') ||
+    scenario == 'profile_menu';
+
+List<String> _phase3AAcceptanceFailures(String report) {
+  final failures = <String>[];
+  final lines = report.split('\n');
+  failures.addAll(lines
+      .where((line) => line.contains('[FLAG: below WCAG AA]'))
+      .map((line) => 'Contrast: $line'));
+  failures.addAll(lines
+      .where((line) =>
+          line.contains('[FLAG: interactive semantics target below 48×48]'))
+      .map((line) => 'Small control: $line'));
+  failures.addAll(lines
+      .where((line) =>
+          line.contains('(no label) | button |') ||
+          line.contains('(no label) | button | tap'))
+      .map((line) => 'Unlabeled button: $line'));
+  final overflowPattern = RegExp(
+    r'RenderFlex overflowed|overflowed by|RenderBox was not laid out|BoxConstraints forces an infinite|overflow',
+    caseSensitive: false,
+  );
+  failures.addAll(lines
+      .where((line) => line.startsWith('[FLAG]') &&
+          overflowPattern.hasMatch(line))
+      .map((line) => 'Layout overflow: $line'));
+  return failures;
+}
+
 void contrast(StringBuffer b, String label, Color fg, Color bg) {
   final ratio = contrastRatio(fg, bg);
   b.writeln(
@@ -744,8 +842,16 @@ void writeSummary() {
     ...layoutIssues.keys,
   }.toList()
     ..sort();
+  final commitResult = Process.runSync('git', ['rev-parse', 'HEAD']);
+  final commitSha = (commitResult.stdout as String).trim();
+  final generatedDate = DateTime.now().toIso8601String().split('T').first;
   final output = StringBuffer()
     ..writeln('# UI snapshot audit summary')
+    ..writeln()
+    ..writeln('- Commit: $commitSha')
+    ..writeln('- Date: $generatedDate')
+    ..writeln('- IBM Plex Sans: ${snapshotFontLoaded ? 'loaded' : 'NOT LOADED'}')
+    ..writeln('- Material icon font: ${snapshotIconFontLoaded ? 'loaded' : 'NOT LOADED'}')
     ..writeln()
     ..writeln('Generated from ${reports.length} viewport reports.')
     ..writeln('Findings are deduplicated across viewport/theme configurations.')
