@@ -13,6 +13,7 @@ import '../../../categories/presentation/dialogs/manage_categories_dialog.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../transactions/domain/entities/tx_type.dart';
 import '../../../dashboard/domain/calculations/safe_to_spend_calculator.dart';
+import '../../../data_protection/presentation/widgets/data_protection_banners.dart';
 import '../../../onboarding/presentation/providers/quick_setup_providers.dart';
 import '../../../transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
@@ -24,10 +25,14 @@ class DashboardPage extends ConsumerWidget {
     super.key,
     required this.dark,
     required this.onNavigateToActivity,
+    required this.transactionCount,
+    required this.onOpenBackup,
   });
 
   final bool dark;
   final VoidCallback onNavigateToActivity;
+  final int transactionCount;
+  final VoidCallback onOpenBackup;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,9 +63,14 @@ class DashboardPage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildWelcome(context),
-        const SizedBox(height: 16),
         _buildSafeToSpendCard(context, safeToSpend),
+        const SizedBox(height: 12),
+        DataProtectionBanners(
+          transactionCount: transactionCount,
+          onOpenBackup: onOpenBackup,
+        ),
+        const SizedBox(height: 12),
+        _buildWelcome(context),
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (ctx, c) => GridView.count(
