@@ -732,7 +732,11 @@ List<List<Color>> _paintLayers(Element element) {
     final widget = ancestor.widget;
     List<Color>? colors;
     if (widget is Material) {
-      colors = [widget.color ?? Theme.of(ancestor).colorScheme.surface];
+      if (widget.color != null) {
+        colors = [widget.color!];
+      } else if (widget.type != MaterialType.transparency) {
+        colors = [Theme.of(ancestor).colorScheme.surface];
+      }
     } else if (widget is ColoredBox) {
       colors = [widget.color];
     } else if (widget is DecoratedBox) {
