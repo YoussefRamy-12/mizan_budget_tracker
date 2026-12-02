@@ -39,7 +39,7 @@ class DataProtectionBanners extends ConsumerWidget {
               icon: Icons.shield_outlined,
               title: AppStrings.dataProtectionBannerTitle,
               message: AppStrings.dataProtectionBannerMessage,
-              actionLabel: 'Backup & Restore',
+              actionLabel: AppStrings.dataProtectionBackupAction,
               onAction: onOpenBackup,
               onDismiss: controller.dismissFirstLaunchBanner,
               accent: Theme.of(context).colorScheme.primary,
@@ -47,14 +47,14 @@ class DataProtectionBanners extends ConsumerWidget {
           if (showReminder)
             _ProtectionBanner(
               icon: Icons.backup_outlined,
-              title: 'It’s time to back up your data',
+              title: AppStrings.dataProtectionReminderTitle,
               message: protection.lastBackupAt == null
-                  ? 'You have transactions but have not exported a backup yet.'
-                  : 'Your last successful backup was ${DateFormat('d MMM yyyy').format(protection.lastBackupAt!)}. Export a fresh copy to protect recent changes.',
-              actionLabel: 'Back up now',
+                  ? AppStrings.dataProtectionReminderNoBackup
+                  : AppStrings.dataProtectionReminderAfterBackup.replaceFirst('{date}', DateFormat('d MMM yyyy').format(protection.lastBackupAt!)),
+              actionLabel: AppStrings.dataProtectionReminderAction,
               onAction: onOpenBackup,
               onDismiss: controller.snoozeBackupReminder,
-              dismissLabel: 'Remind me in 7 days',
+              dismissLabel: AppStrings.dataProtectionSnoozeAction,
               accent: Theme.of(context).colorScheme.error,
             ),
         ],
@@ -143,7 +143,7 @@ class _ProtectionBanner extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Dismiss',
+            tooltip: AppStrings.dismiss,
             onPressed: onDismiss,
             icon: const Icon(Icons.close, size: 18),
           ),
