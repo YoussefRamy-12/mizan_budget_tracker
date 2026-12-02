@@ -126,22 +126,32 @@ class _ProtectionBanner extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    FilledButton(
-                      onPressed: onAction,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                        backgroundColor: colors.primary,
-                        foregroundColor: colors.onPrimary,
+                    MergeSemantics(
+                      child: SizedBox(
+                        height: 48,
+                        child: FilledButton(
+                          onPressed: onAction,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                          ),
+                          child: Text(actionLabel),
+                        ),
                       ),
-                      child: Text(actionLabel),
                     ),
                     if (dismissLabel != null)
-                      TextButton(
-                        onPressed: onDismiss,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
+                      MergeSemantics(
+                        child: SizedBox(
+                          height: 48,
+                          child: TextButton(
+                            onPressed: onDismiss,
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            child: Text(dismissLabel!),
+                          ),
                         ),
-                        child: Text(dismissLabel!),
                       ),
                   ],
                 ),
