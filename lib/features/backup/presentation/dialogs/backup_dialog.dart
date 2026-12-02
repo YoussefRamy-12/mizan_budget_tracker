@@ -527,9 +527,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             FilledButton.icon(
-                              onPressed: _isProcessing
-                                  ? null
-                                  : _handleExportDownload,
+                              onPressed:
+                                  _isProcessing ? null : _handleExportDownload,
                               icon: const Icon(Icons.download_rounded),
                               label: const Text('Download .json file'),
                               style: FilledButton.styleFrom(

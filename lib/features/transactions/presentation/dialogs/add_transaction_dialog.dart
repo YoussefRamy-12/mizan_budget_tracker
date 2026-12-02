@@ -178,7 +178,9 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
 
     final dialogTitle = _isEdit
         ? AppStrings.transactionEditTitle
-        : (_type == TxType.income ? AppStrings.transactionAddIncomeTitle : AppStrings.transactionAddExpenseTitle);
+        : (_type == TxType.income
+            ? AppStrings.transactionAddIncomeTitle
+            : AppStrings.transactionAddExpenseTitle);
 
     return AppBottomSheet(
       title: dialogTitle,
@@ -189,176 +191,180 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
         ),
         child: AnimatedPadding(
           duration: const Duration(milliseconds: 180),
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          padding:
+              EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_errorMessage != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .errorContainer
-                        .withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .error
-                          .withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(Icons.error_outline,
-                          color: Theme.of(context).colorScheme.error, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _errorMessage!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                      if (_errorMessage != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .errorContainer
+                                .withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .error
+                                  .withValues(alpha: 0.4),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              SegmentedButton<TxType>(
-                segments: const [
-                  ButtonSegment(
-                    value: TxType.expense,
-                    label: Text(AppStrings.transactionExpense),
-                    icon: Icon(Icons.arrow_downward),
-                  ),
-                  ButtonSegment(
-                    value: TxType.income,
-                    label: Text(AppStrings.transactionIncome),
-                    icon: Icon(Icons.arrow_upward),
-                  ),
-                ],
-                selected: {_type},
-                onSelectionChanged: _isSaving
-                    ? null
-                    : (s) {
-                        setState(() {
-                          _type = s.first;
-                          _categoryError = null;
-                        });
-                      },
-              ),
-              const SizedBox(height: 14),
-              AmountKeypad(
-                controller: _amountCtrl,
-                label: AppStrings.transactionAmountRequired,
-                onAmountChanged: (_) {
-                  if (_amountError != null) {
-                    setState(() => _amountError = null);
-                  }
-                },
-              ),
-              if (_amountError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    _amountError!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 12),
-              if (_type == TxType.expense) ...[
-                const SizedBox(height: 12),
-                DropdownButtonFormField<BudgetCategory>(
-                  initialValue: _selectedCategory,
-                  decoration: InputDecoration(
-                    labelText: AppStrings.transactionCategoryRequired,
-                    errorText: _categoryError,
-                  ),
-                  items: categories
-                      .map(
-                        (c) => DropdownMenuItem(
-                          value: c,
                           child: Row(
                             children: [
-                              Icon(c.icon, size: 18, color: c.color),
+                              Icon(Icons.error_outline,
+                                  color: Theme.of(context).colorScheme.error,
+                                  size: 20),
                               const SizedBox(width: 8),
-                              Text(c.name),
+                              Expanded(
+                                child: Text(
+                                  _errorMessage!,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                      )
-                      .toList(),
-                  onChanged: _isSaving
-                      ? null
-                      : (v) {
-                          setState(() {
-                            _selectedCategory = v;
-                            _categoryError = null;
-                          });
+                      ],
+                      SegmentedButton<TxType>(
+                        segments: const [
+                          ButtonSegment(
+                            value: TxType.expense,
+                            label: Text(AppStrings.transactionExpense),
+                            icon: Icon(Icons.arrow_downward),
+                          ),
+                          ButtonSegment(
+                            value: TxType.income,
+                            label: Text(AppStrings.transactionIncome),
+                            icon: Icon(Icons.arrow_upward),
+                          ),
+                        ],
+                        selected: {_type},
+                        onSelectionChanged: _isSaving
+                            ? null
+                            : (s) {
+                                setState(() {
+                                  _type = s.first;
+                                  _categoryError = null;
+                                });
+                              },
+                      ),
+                      const SizedBox(height: 14),
+                      AmountKeypad(
+                        controller: _amountCtrl,
+                        label: AppStrings.transactionAmountRequired,
+                        onAmountChanged: (_) {
+                          if (_amountError != null) {
+                            setState(() => _amountError = null);
+                          }
                         },
-                ),
-              ],
-              TextField(
-                controller: _titleCtrl,
-                enabled: !_isSaving,
-                decoration: InputDecoration(
-                  labelText: AppStrings.transactionTitle,
-                  hintText: _type == TxType.income
-                      ? AppStrings.transactionIncomeTitleHint
-                      : AppStrings.transactionExpenseTitleHint,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _noteCtrl,
-                enabled: !_isSaving,
-                decoration: const InputDecoration(labelText: AppStrings.transactionNoteOptional),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  const Icon(Icons.calendar_month, size: 19),
-                  Text(DateFormat('EEE, d MMM yyyy').format(_date)),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                    ),
-                    onPressed: _isSaving
-                        ? null
-                        : () async {
-                            final picked = await showDatePicker(
-                              context: context,
-                              initialDate: _date,
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime(2100),
-                            );
-                            if (picked != null) setState(() => _date = picked);
-                          },
-                    child: const Text(AppStrings.transactionChangeDate),
+                      ),
+                      if (_amountError != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            _amountError!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      if (_type == TxType.expense) ...[
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<BudgetCategory>(
+                          initialValue: _selectedCategory,
+                          decoration: InputDecoration(
+                            labelText: AppStrings.transactionCategoryRequired,
+                            errorText: _categoryError,
+                          ),
+                          items: categories
+                              .map(
+                                (c) => DropdownMenuItem(
+                                  value: c,
+                                  child: Row(
+                                    children: [
+                                      Icon(c.icon, size: 18, color: c.color),
+                                      const SizedBox(width: 8),
+                                      Text(c.name),
+                                    ],
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: _isSaving
+                              ? null
+                              : (v) {
+                                  setState(() {
+                                    _selectedCategory = v;
+                                    _categoryError = null;
+                                  });
+                                },
+                        ),
+                      ],
+                      TextField(
+                        controller: _titleCtrl,
+                        enabled: !_isSaving,
+                        decoration: InputDecoration(
+                          labelText: AppStrings.transactionTitle,
+                          hintText: _type == TxType.income
+                              ? AppStrings.transactionIncomeTitleHint
+                              : AppStrings.transactionExpenseTitleHint,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _noteCtrl,
+                        enabled: !_isSaving,
+                        decoration: const InputDecoration(
+                            labelText: AppStrings.transactionNoteOptional),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Icon(Icons.calendar_month, size: 19),
+                          Text(DateFormat('EEE, d MMM yyyy').format(_date)),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: _isSaving
+                                ? null
+                                : () async {
+                                    final picked = await showDatePicker(
+                                      context: context,
+                                      initialDate: _date,
+                                      firstDate: DateTime(2020),
+                                      lastDate: DateTime(2100),
+                                    );
+                                    if (picked != null)
+                                      setState(() => _date = picked);
+                                  },
+                            child: const Text(AppStrings.transactionChangeDate),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-                  ],
                 ),
-              ),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 12),
@@ -366,7 +372,8 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _isSaving ? null : () => Navigator.pop(context),
+                        onPressed:
+                            _isSaving ? null : () => Navigator.pop(context),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(48, 48),
                         ),
@@ -391,7 +398,9 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                                   color: AppDesignTokens.accentForeground,
                                 ),
                               )
-                            : Text(_isEdit ? AppStrings.saveChanges : AppStrings.saveTransaction),
+                            : Text(_isEdit
+                                ? AppStrings.saveChanges
+                                : AppStrings.saveTransaction),
                       ),
                     ),
                   ],

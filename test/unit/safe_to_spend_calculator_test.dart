@@ -105,7 +105,9 @@ void main() {
     expect(result.amountMinorUnits, isNull);
   });
 
-  test('uses all categories with monthly limits for migrated users without a plan', () {
+  test(
+      'uses all categories with monthly limits for migrated users without a plan',
+      () {
     final result = SafeToSpendCalculator.calculate(
       categories: [
         category('food', 30000),

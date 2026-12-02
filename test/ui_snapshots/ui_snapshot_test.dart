@@ -170,11 +170,13 @@ void main() {
         ),
       ),
     );
-    final goodElement = tester.element(find.byKey(const ValueKey('known-good')));
-    final goodBackgrounds = resolvePaintedBackgrounds(goodElement, Colors.white);
+    final goodElement =
+        tester.element(find.byKey(const ValueKey('known-good')));
+    final goodBackgrounds =
+        resolvePaintedBackgrounds(goodElement, Colors.white);
     expect(
-      goodBackgrounds.any((background) =>
-          contrastRatio(foreground, background) >= 4.5),
+      goodBackgrounds
+          .any((background) => contrastRatio(foreground, background) >= 4.5),
       isTrue,
       reason: 'Ink/BoxDecoration fill must be used instead of its dark parent.',
     );
@@ -197,8 +199,8 @@ void main() {
     final badElement = tester.element(find.byKey(const ValueKey('known-bad')));
     final badBackgrounds = resolvePaintedBackgrounds(badElement, Colors.white);
     expect(
-      badBackgrounds.every((background) =>
-          contrastRatio(foreground, background) < 4.5),
+      badBackgrounds
+          .every((background) => contrastRatio(foreground, background) < 4.5),
       isTrue,
       reason: 'A genuinely low-contrast painted surface must still fail.',
     );
@@ -241,13 +243,13 @@ void main() {
           File('docs/ui_snapshots/${scenario.key}__${viewport.name}.txt')
               .writeAsStringSync(report);
           writeSummary();
-          final summary = File('docs/ui_snapshots/SUMMARY.md').readAsStringSync();
+          final summary =
+              File('docs/ui_snapshots/SUMMARY.md').readAsStringSync();
           expect(summary, matches(RegExp(r'Commit: [0-9a-f]{40}')));
           expect(summary, matches(RegExp(r'Date: \d{4}-\d{2}-\d{2}')));
           expect(summary, contains('IBM Plex Sans: loaded'));
           expect(summary, contains('Material icon font: loaded'));
-          if ((scenario.key == 'backup' ||
-                  scenario.key == 'backup_restore') &&
+          if ((scenario.key == 'backup' || scenario.key == 'backup_restore') &&
               viewport.size.width == 375) {
             final visibleLabels = scenario.key == 'backup'
                 ? const [
@@ -278,7 +280,8 @@ void main() {
                   label == 'Choose backup file (.json)' ||
                   label == 'Validate & Preview') {
                 final text = tester.widget<Text>(finder.first);
-                final plain = text.data ?? text.textSpan?.toPlainText() ?? label;
+                final plain =
+                    text.data ?? text.textSpan?.toPlainText() ?? label;
                 final boxes = render.getBoxesForSelection(
                   TextSelection(baseOffset: 0, extentOffset: plain.length),
                 );
@@ -861,8 +864,8 @@ List<String> _phase3AAcceptanceFailures(String report) {
     caseSensitive: false,
   );
   failures.addAll(lines
-      .where((line) => line.startsWith('[FLAG]') &&
-          overflowPattern.hasMatch(line))
+      .where(
+          (line) => line.startsWith('[FLAG]') && overflowPattern.hasMatch(line))
       .map((line) => 'Layout overflow: $line'));
   return failures;
 }
@@ -977,8 +980,10 @@ void writeSummary() {
     ..writeln()
     ..writeln('- Commit: $commitSha')
     ..writeln('- Date: $generatedDate')
-    ..writeln('- IBM Plex Sans: ${snapshotFontLoaded ? 'loaded' : 'NOT LOADED'}')
-    ..writeln('- Material icon font: ${snapshotIconFontLoaded ? 'loaded' : 'NOT LOADED'}')
+    ..writeln(
+        '- IBM Plex Sans: ${snapshotFontLoaded ? 'loaded' : 'NOT LOADED'}')
+    ..writeln(
+        '- Material icon font: ${snapshotIconFontLoaded ? 'loaded' : 'NOT LOADED'}')
     ..writeln()
     ..writeln('Generated from ${reports.length} viewport reports.')
     ..writeln('Findings are deduplicated across viewport/theme configurations.')

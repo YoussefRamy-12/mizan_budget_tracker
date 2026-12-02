@@ -78,10 +78,10 @@ abstract final class SafeToSpendCalculator {
         return const SafeToSpendResult(status: SafeToSpendStatus.noBudget);
       }
       for (final item in buckets) {
-      if (item is! Map) continue;
-      final bucket = Map<String, dynamic>.from(item);
-      if (bucket['type'] != 'spending') continue;
-      final ids = bucket['categoryIds'];
+        if (item is! Map) continue;
+        final bucket = Map<String, dynamic>.from(item);
+        if (bucket['type'] != 'spending') continue;
+        final ids = bucket['categoryIds'];
         if (ids is List) {
           spendingCategoryIds.addAll(ids.whereType<String>());
         }

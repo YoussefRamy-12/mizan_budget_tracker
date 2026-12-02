@@ -23,8 +23,9 @@ class DataProtectionBanners extends ConsumerWidget {
       transactionCount: transactionCount,
       now: DateTime.now(),
     );
-    final showFirstLaunch =
-        !protection.firstLaunchDismissed && transactionCount > 0 && !showReminder;
+    final showFirstLaunch = !protection.firstLaunchDismissed &&
+        transactionCount > 0 &&
+        !showReminder;
 
     if (!showFirstLaunch && !showReminder) {
       return const SizedBox.shrink();
@@ -50,7 +51,10 @@ class DataProtectionBanners extends ConsumerWidget {
               title: AppStrings.dataProtectionReminderTitle,
               message: protection.lastBackupAt == null
                   ? AppStrings.dataProtectionReminderNoBackup
-                  : AppStrings.dataProtectionReminderAfterBackup.replaceFirst('{date}', DateFormat('d MMM yyyy').format(protection.lastBackupAt!)),
+                  : AppStrings.dataProtectionReminderAfterBackup.replaceFirst(
+                      '{date}',
+                      DateFormat('d MMM yyyy')
+                          .format(protection.lastBackupAt!)),
               actionLabel: AppStrings.dataProtectionReminderAction,
               onAction: onOpenBackup,
               onDismiss: controller.snoozeBackupReminder,
