@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/strings/app_strings.dart';
 
 import '../providers/data_protection_providers.dart';
 
@@ -36,8 +37,8 @@ class DataProtectionBanners extends ConsumerWidget {
           if (showFirstLaunch)
             _ProtectionBanner(
               icon: Icons.shield_outlined,
-              title: 'Keep your financial data safe',
-              message: 'Your data is stored in this browser. Create a backup to keep a separate copy.',
+              title: AppStrings.dataProtectionBannerTitle,
+              message: AppStrings.dataProtectionBannerMessage,
               actionLabel: 'Backup & Restore',
               onAction: onOpenBackup,
               onDismiss: controller.dismissFirstLaunchBanner,
