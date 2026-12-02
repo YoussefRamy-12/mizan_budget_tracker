@@ -147,7 +147,7 @@ class DashboardPage extends ConsumerWidget {
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
             childAspectRatio:
-                MediaQuery.textScalerOf(ctx).scale(1) >= 1.5 ? .82 : 1.05,
+                MediaQuery.textScalerOf(ctx).scale(1) >= 1.5 ? .58 : 1.05,
             children: categories
                 .take(14)
                 .map((cat) => QuickAddTile(category: cat, dark: dark))
