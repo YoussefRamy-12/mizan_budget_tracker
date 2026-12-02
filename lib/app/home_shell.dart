@@ -355,10 +355,12 @@ class HomeShell extends ConsumerWidget {
               child: const Icon(Icons.auto_graph_rounded,
                   color: AppDesignTokens.accentForeground),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 6),
             const Text(
               'mizan',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
           ],
           if (wide) ...[
@@ -389,7 +391,7 @@ class HomeShell extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
           ),
           IconButton(
