@@ -52,6 +52,8 @@ class HomeShell extends ConsumerWidget {
     final pages = [
       DashboardPage(
         dark: dark,
+        transactionCount: transactionsAsync.valueOrNull?.length ?? 0,
+        onOpenBackup: () => BackupDialog.show(context),
         onNavigateToActivity: () {
           ref.read(currentTabProvider.notifier).state = 1;
         },
@@ -100,11 +102,6 @@ class HomeShell extends ConsumerWidget {
                   child: Column(
                     children: [
                       _buildTopBar(context, ref, dark, wide, currentTab),
-                      DataProtectionBanners(
-                        transactionCount:
-                            transactionsAsync.valueOrNull?.length ?? 0,
-                        onOpenBackup: () => BackupDialog.show(context),
-                      ),
                       Expanded(
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 240),
