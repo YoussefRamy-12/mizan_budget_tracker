@@ -12,7 +12,7 @@ From the repository root on Windows with Flutter stable and PowerShell 7 install
 
 By default the script regenerates the golden baselines. After the first baseline is created, run `./scripts/generate_ui_snapshots.ps1 -Verify` to verify snapshots without changing them.
 
-The test writes one text audit per scenario to this directory and golden PNGs to `png/`. These are generated local artifacts and are intentionally ignored by Git. CI regenerates `SUMMARY.md` from the checked-out PR head and publishes it with the per-viewport reports as an artifact; regenerated content is not committed. The checked-in `SUMMARY.md` is a historical reference and is not authoritative for a current PR. Run the same test with `--update-goldens` when intentionally accepting visual baseline changes:
+The test writes one text audit per scenario to this directory and golden PNGs to `png/`. These are generated local artifacts and are intentionally ignored by Git. CI regenerates `SUMMARY.md` from the checked-out PR head and publishes it with the per-viewport reports as an artifact; regenerated content is not committed. The checked-in `SUMMARY.md` is a historical reference and is not authoritative for a current PR. Its generated header records the full commit SHA, generation date, IBM Plex Sans load status, and Material icon font load status. Run the same test with `--update-goldens` when intentionally accepting visual baseline changes:
 
 ```powershell
 flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
