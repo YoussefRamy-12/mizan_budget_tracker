@@ -193,32 +193,38 @@ class TransactionTile extends StatelessWidget {
       if (canEdit)
         Semantics(
           container: true,
+          explicitChildNodes: true,
           button: true,
           label: 'Edit transaction',
           onTap: onEdit,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: IconButton(
-              tooltip: 'Edit transaction',
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined, size: 19),
+          child: ExcludeSemantics(
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: IconButton(
+                tooltip: 'Edit transaction',
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 19),
+              ),
             ),
           ),
         ),
       if (canDelete)
         Semantics(
           container: true,
+          explicitChildNodes: true,
           button: true,
           label: 'Delete transaction',
           onTap: () => _showDeleteConfirmation(context, color),
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: IconButton(
-              tooltip: 'Delete transaction',
-              onPressed: () => _showDeleteConfirmation(context, color),
-              icon: const Icon(Icons.delete_outline, size: 19),
+          child: ExcludeSemantics(
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: IconButton(
+                tooltip: 'Delete transaction',
+                onPressed: () => _showDeleteConfirmation(context, color),
+                icon: const Icon(Icons.delete_outline, size: 19),
+              ),
             ),
           ),
         ),
