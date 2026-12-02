@@ -115,5 +115,5 @@ jobs:
           if-no-files-found: error
 
       - name: Publish snapshot acceptance summary
-        if: always() && hashFiles('docs/ui_snapshots/SUMMARY.md') != ''
+        if: success() && hashFiles('docs/ui_snapshots/SUMMARY.md') != ''
         run: cat docs/ui_snapshots/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
