@@ -184,12 +184,17 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 480,
-          maxHeight: MediaQuery.sizeOf(context).height * .85,
+          maxHeight: MediaQuery.sizeOf(context).height * .90,
         ),
-        child: SingleChildScrollView(
-          padding:
-              EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: AnimatedPadding(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -274,16 +279,6 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                   ),
                 ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _titleCtrl,
-                enabled: !_isSaving,
-                decoration: InputDecoration(
-                  labelText: 'Title',
-                  hintText: _type == TxType.income
-                      ? 'e.g. Monthly salary or freelance'
-                      : 'e.g. Groceries or dinner',
-                ),
-              ),
               if (_type == TxType.expense) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<BudgetCategory>(
@@ -316,6 +311,16 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                         },
                 ),
               ],
+              TextField(
+                controller: _titleCtrl,
+                enabled: !_isSaving,
+                decoration: InputDecoration(
+                  labelText: 'Title',
+                  hintText: _type == TxType.income
+                      ? 'e.g. Monthly salary or freelance'
+                      : 'e.g. Groceries or dinner',
+                ),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: _noteCtrl,
@@ -347,33 +352,45 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                 ],
               ),
               const SizedBox(height: 12),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  TextButton(
-                    onPressed: _isSaving ? null : () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                  FilledButton(
-                    onPressed: _isSaving ? null : _submit,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppDesignTokens.accentFill,
-                      foregroundColor: AppDesignTokens.accentForeground,
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _isSaving ? null : () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        child: const Text('Cancel'),
+                      ),
                     ),
-                    child: _isSaving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppDesignTokens.accentForeground,
-                            ),
-                          )
-                        : Text(_isEdit ? 'Save changes' : 'Save transaction'),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: _isSaving ? null : _submit,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          backgroundColor: AppDesignTokens.accentFill,
+                          foregroundColor: AppDesignTokens.accentForeground,
+                        ),
+                        child: _isSaving
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppDesignTokens.accentForeground,
+                                ),
+                              )
+                            : Text(_isEdit ? 'Save changes' : 'Save transaction'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
