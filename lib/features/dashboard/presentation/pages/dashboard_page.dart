@@ -129,16 +129,19 @@ class DashboardPage extends ConsumerWidget {
         SectionHeader(
           title: 'Quick add',
           subtitle: 'Track a small expense in seconds',
-          trailing: MergeSemantics(
-            child: SizedBox(
-              height: 48,
-              child: TextButton.icon(
-                onPressed: () => ManageCategoriesDialog.show(context),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
+          trailing: Semantics(
+            container: true,
+            child: MergeSemantics(
+              child: SizedBox(
+                height: 48,
+                child: TextButton.icon(
+                  onPressed: () => ManageCategoriesDialog.show(context),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                  ),
+                  icon: const Icon(Icons.tune, size: 17),
+                  label: const Text('Edit'),
                 ),
-                icon: const Icon(Icons.tune, size: 17),
-                label: const Text('Edit'),
               ),
             ),
           ),
