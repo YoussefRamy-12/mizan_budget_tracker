@@ -187,7 +187,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 480,
-          maxHeight: MediaQuery.sizeOf(context).height * .90,
+          maxHeight: MediaQuery.sizeOf(context).height * .82,
         ),
         child: AnimatedPadding(
           duration: const Duration(milliseconds: 180),
@@ -327,11 +327,17 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      TextField(
-                        controller: _noteCtrl,
-                        enabled: !_isSaving,
-                        decoration: const InputDecoration(
-                            labelText: AppStrings.transactionNoteOptional),
+                      MergeSemantics(
+                        child: SizedBox(
+                          height: 48,
+                          child: TextField(
+                            controller: _noteCtrl,
+                            enabled: !_isSaving,
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.transactionNoteOptional,
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Wrap(
