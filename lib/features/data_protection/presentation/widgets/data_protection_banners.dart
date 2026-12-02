@@ -57,7 +57,6 @@ class DataProtectionBanners extends ConsumerWidget {
               dismissLabel: 'Remind me in 7 days',
               accent: Theme.of(context).colorScheme.error,
             ),
-          ],
         ],
       ),
     );
