@@ -16,6 +16,15 @@ abstract final class AppStrings {
   static const dataProtectionBannerTitle = 'Keep your financial data safe';
   static const dataProtectionBannerMessage =
       'Your data is stored in this browser. Create a backup to keep a separate copy.';
+  static const dataProtectionBackupAction = 'Backup & Restore';
+  static const dataProtectionReminderTitle = 'It’s time to back up your data';
+  static const dataProtectionReminderNoBackup =
+      'You have transactions but have not exported a backup yet.';
+  static const dataProtectionReminderAfterBackup =
+      'Your last successful backup was {date}. Export a fresh copy to protect recent changes.';
+  static const dataProtectionReminderAction = 'Back up now';
+  static const dataProtectionSnoozeAction = 'Remind me in 7 days';
+  static const dismiss = 'Dismiss';
   static const backupStorageExplanation =
       'Your data is stored only in this browser. Clearing this site’s data or changing devices can remove access to your transactions. Export a backup and keep a copy somewhere safe.';
 
