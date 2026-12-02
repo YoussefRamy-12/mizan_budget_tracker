@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/strings/app_strings.dart';
 import '../../../../core/formatting/currency_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/expanded_if_wide.dart';
@@ -300,8 +301,8 @@ class DashboardPage extends ConsumerWidget {
                         const SizedBox(height: 10),
                         if (monthTransactions.isEmpty)
                           const EmptyState(
-                            title: 'No transactions yet',
-                            body: 'Add your first income or expense.',
+                            title: AppStrings.dashboardEmptyTitle,
+                            body: AppStrings.dashboardEmptyBody,
                           )
                         else
                           ...recentSorted.take(5).map(
