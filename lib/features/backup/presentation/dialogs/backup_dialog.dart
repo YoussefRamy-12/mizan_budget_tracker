@@ -551,9 +551,8 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               child: SizedBox(
                                 height: 48,
                                 child: OutlinedButton.icon(
-                                  onPressed: _isProcessing
-                                      ? null
-                                      : _handleExportCopy,
+                                  onPressed:
+                                      _isProcessing ? null : _handleExportCopy,
                                   icon: const Icon(
                                     Icons.copy_rounded,
                                     size: 18,

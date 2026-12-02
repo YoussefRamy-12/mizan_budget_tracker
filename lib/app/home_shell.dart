@@ -474,8 +474,7 @@ class HomeShell extends ConsumerWidget {
                     child: ListTile(
                       leading: const Icon(Icons.backup_outlined),
                       title: const Text('Backup & Restore'),
-                      onTap: () =>
-                          closeThen(() => BackupDialog.show(context)),
+                      onTap: () => closeThen(() => BackupDialog.show(context)),
                     ),
                   ),
                 ),
