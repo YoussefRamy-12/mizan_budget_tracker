@@ -33,8 +33,7 @@ class AppChip extends StatelessWidget {
             color: selected
                 ? AppDesignTokens.accentFill
                 : scheme.surfaceContainerHighest,
-            borderRadius:
-                BorderRadius.circular(AppDesignTokens.radiusPill),
+            borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
           ),
           child: Text(label),
         ),
