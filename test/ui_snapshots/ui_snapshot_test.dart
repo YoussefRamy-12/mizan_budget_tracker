@@ -118,17 +118,30 @@ Future<void> loadSnapshotFont() async {
   final loader = FontLoader(snapshotFontFamily)
     ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
   await loader.load();
-  snapshotFontLoaded = true;
   await loadMaterialIconFont();
+  snapshotFontLoaded = true;
 }
 
 Future<void> loadMaterialIconFont() async {
   if (snapshotIconFontLoaded) return;
-  final bytes = await rootBundle.load(
-    'packages/flutter/lib/src/material/fonts/MaterialIcons-Regular.otf',
-  );
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  if (flutterRoot == null || flutterRoot.isEmpty) {
+    throw StateError('FLUTTER_ROOT is not set; cannot load Material icon font.');
+  }
+  final fontFile = File([
+    flutterRoot,
+    'bin',
+    'cache',
+    'artifacts',
+    'material_fonts',
+    'MaterialIcons-Regular.otf',
+  ].join(Platform.pathSeparator));
+  if (!fontFile.existsSync()) {
+    throw StateError('Material icon font is missing at ${fontFile.path}.');
+  }
+  final bytes = fontFile.readAsBytesSync();
   final loader = FontLoader('MaterialIcons')
-    ..addFont(Future<ByteData>.value(bytes));
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
   await loader.load();
   snapshotIconFontLoaded = true;
 }
