@@ -618,17 +618,20 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                           const SizedBox(height: 8),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: MergeSemantics(
-                              child: SizedBox(
-                                height: 48,
-                                child: OutlinedButton(
-                                  onPressed: _isProcessing
-                                      ? null
-                                      : _handleValidatePasted,
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(48, 48),
+                            child: Semantics(
+                              container: true,
+                              child: MergeSemantics(
+                                child: SizedBox(
+                                  height: 48,
+                                  child: OutlinedButton(
+                                    onPressed: _isProcessing
+                                        ? null
+                                        : _handleValidatePasted,
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(48, 48),
+                                    ),
+                                    child: const Text('Validate & Preview'),
                                   ),
-                                  child: const Text('Validate & Preview'),
                                 ),
                               ),
                             ),
