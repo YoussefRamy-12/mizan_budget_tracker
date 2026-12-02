@@ -30,6 +30,7 @@ class HomeShell extends ConsumerWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final currentTab = ref.watch(currentTabProvider);
     final wide = MediaQuery.of(context).size.width >= 900;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     final categoriesAsync = ref.watch(categoryListNotifierProvider);
     final transactionsAsync = ref.watch(transactionListNotifierProvider);
@@ -139,7 +140,36 @@ class HomeShell extends ConsumerWidget {
           : null,
       bottomNavigationBar: wide
           ? null
-          : NavigationBar(
+          : NavigationBarTheme(
+              data: NavigationBarThemeData(
+                height: textScale >= 1.5 ? 116 : 88,
+                indicatorColor: Colors.transparent,
+                labelTextStyle:
+                    MaterialStateProperty.resolveWith<TextStyle?>((states) {
+                  final selected = states.contains(MaterialState.selected);
+                  return TextStyle(
+                    color: selected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: textScale >= 1.5 ? 10 : 12,
+                    fontWeight:
+                        selected ? FontWeight.w700 : FontWeight.w500,
+                    height: 1,
+                  );
+                }),
+                iconTheme:
+                    MaterialStateProperty.resolveWith<IconThemeData?>(
+                  (states) {
+                    final selected = states.contains(MaterialState.selected);
+                    return IconThemeData(
+                      color: selected
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                    );
+                  },
+                ),
+              ),
+              child: NavigationBar(
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               selectedIndex: currentTab > 1 ? currentTab + 1 : currentTab,
               onDestinationSelected: (v) {
@@ -201,6 +231,7 @@ class HomeShell extends ConsumerWidget {
                   label: AppStrings.navigationAnalysis,
                 ),
               ],
+            ),
             ),
     );
   }
@@ -589,7 +620,7 @@ class HomeShell extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
-                    vertical: 13,
+                    vertical: 14,
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
