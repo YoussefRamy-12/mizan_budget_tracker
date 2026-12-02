@@ -216,6 +216,7 @@ void main() {
     'analytics_empty': (t) => pumpShell(t, true, 3),
     'analytics_populated': (t) => pumpShell(t, false, 3),
     'backup': pumpBackup,
+    'backup_restore': pumpBackupRestore,
     'about': pumpAbout,
     'profile_menu': pumpMenu,
   };
@@ -245,17 +246,24 @@ void main() {
           expect(summary, matches(RegExp(r'Date: \d{4}-\d{2}-\d{2}')));
           expect(summary, contains('IBM Plex Sans: loaded'));
           expect(summary, contains('Material icon font: loaded'));
-          if (scenario.key == 'backup' && viewport.size.width == 375) {
-            const visibleLabels = [
-              'Data Backup & Restore',
-              'Export Backup',
-              'Restore Backup',
-              'Download .json file',
-              'Copy JSON',
-              'Choose backup file (.json)',
-              'Validate & Preview',
-              'Confirm Restore',
-            ];
+          if ((scenario.key == 'backup' ||
+                  scenario.key == 'backup_restore') &&
+              viewport.size.width == 375) {
+            final visibleLabels = scenario.key == 'backup'
+                ? const [
+                    'Data Backup & Restore',
+                    'Export Backup',
+                    'Restore Backup',
+                    'Download .json file',
+                    'Copy JSON',
+                  ]
+                : const [
+                    'Data Backup & Restore',
+                    'Export Backup',
+                    'Restore Backup',
+                    'Choose backup file (.json)',
+                    'Validate & Preview',
+                  ];
             for (final label in visibleLabels) {
               final finder = find.text(label);
               if (finder.evaluate().isEmpty) continue;
@@ -268,8 +276,7 @@ void main() {
               if (label == 'Download .json file' ||
                   label == 'Copy JSON' ||
                   label == 'Choose backup file (.json)' ||
-                  label == 'Validate & Preview' ||
-                  label == 'Confirm Restore') {
+                  label == 'Validate & Preview') {
                 final text = tester.widget<Text>(finder.first);
                 final plain = text.data ?? text.textSpan?.toPlainText() ?? label;
                 final boxes = render.getBoxesForSelection(
@@ -456,6 +463,12 @@ Future<void> pumpBackup(WidgetTester t) async {
                           child: const Text('Open backup')))))),
       activeViewport));
   await t.tap(find.text('Open backup'));
+  await t.pumpAndSettle();
+}
+
+Future<void> pumpBackupRestore(WidgetTester t) async {
+  await pumpBackup(t);
+  await t.tap(find.text('Restore Backup'));
   await t.pumpAndSettle();
 }
 
@@ -900,6 +913,7 @@ void writeSummary() {
     if (scenario.startsWith('setup_step_')) return 'setup wizard';
     if (scenario == 'add_transaction_sheet') return 'add transaction';
     if (scenario == 'profile_menu') return 'profile menu';
+    if (scenario == 'backup_restore') return 'backup restore';
     return scenario.replaceAll('_empty', '').replaceAll('_populated', '');
   }
 
