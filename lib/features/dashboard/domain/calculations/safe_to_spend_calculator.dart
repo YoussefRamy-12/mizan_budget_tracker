@@ -63,19 +63,28 @@ abstract final class SafeToSpendCalculator {
       return const SafeToSpendResult(status: SafeToSpendStatus.futureMonth);
     }
 
-    final buckets = plan?['buckets'];
-    if (buckets is! List || buckets.isEmpty) {
-      return const SafeToSpendResult(status: SafeToSpendStatus.noBudget);
-    }
-
+    // Migrated profiles predate budget plans. In that case, every category
+    // with a monthly limit contributes to the spending guide.
     final spendingCategoryIds = <String>{};
-    for (final item in buckets) {
+    if (plan == null) {
+      spendingCategoryIds.addAll(
+        categories
+            .where((category) => category.monthlyLimitMinorUnits > 0)
+            .map((category) => category.id),
+      );
+    } else {
+      final buckets = plan['buckets'];
+      if (buckets is! List || buckets.isEmpty) {
+        return const SafeToSpendResult(status: SafeToSpendStatus.noBudget);
+      }
+      for (final item in buckets) {
       if (item is! Map) continue;
       final bucket = Map<String, dynamic>.from(item);
       if (bucket['type'] != 'spending') continue;
       final ids = bucket['categoryIds'];
-      if (ids is List) {
-        spendingCategoryIds.addAll(ids.whereType<String>());
+        if (ids is List) {
+          spendingCategoryIds.addAll(ids.whereType<String>());
+        }
       }
     }
 
