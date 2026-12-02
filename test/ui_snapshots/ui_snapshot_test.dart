@@ -836,6 +836,11 @@ List<List<Color>> _paintLayers(Element element) {
         widget is TextButton) {
       final background = _buttonBackgroundColor(widget, Theme.of(ancestor));
       if (background != null) colors = [background];
+    } else if (widget is RawChip && widget.selected) {
+      colors = [
+        widget.selectedColor ??
+            Theme.of(ancestor).colorScheme.secondaryContainer,
+      ];
     } else if (widget is FilterChip && widget.selected) {
       colors = [
         widget.selectedColor ??
