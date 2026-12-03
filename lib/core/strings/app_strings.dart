@@ -31,7 +31,6 @@ abstract final class AppStrings {
   static String lastBackupLabel(String date) => 'Last backup: $date';
   static String backupReminderLastExported(String date) =>
       'Your last successful backup was $date. Export a fresh copy to protect recent changes.';
-}
 
   static const safeToSpendSetupPrompt = 'Set a spending budget to get your daily guide';
   static const safeToSpendNoBudgetDescription = 'Choose a plan with at least one spending bucket to calculate what is safe to spend.';
@@ -50,3 +49,4 @@ abstract final class AppStrings {
   static const safeToSpendBucketRemaining = 'Bucket remaining';
   static const safeToSpendUpcomingBillList = 'Upcoming bill details';
   static const safeToSpendNoUpcomingBills = 'No upcoming bills this period.';
+}
