@@ -42,7 +42,7 @@ void main(){
   test('upcoming bills larger than remaining pool result in overspent',(){
    final today=DateTime(2026,12,10);
    final r=calc(today,categories:[cat('food',1000)],rules:[rule('bill',today,today,amount:2000)]);
-   expect(r.upcomingBills,hasLength(21)); expect(r.dailyAllowance,lessThan(0)); expect(r.status,SafeToSpendStatus.overspent);
+   expect(r.upcomingBills,hasLength(21)); expect(r.dailyAllowance,-1864); expect(r.status,SafeToSpendStatus.overspent);
   });
   test('monthly recurrence anchored on 31st clamps to period last day',(){
    final r=calc(DateTime(2026,4,29),categories:[cat('food',100000)],rules:[rule('bill',DateTime(2026,1,31),DateTime(2026,3,31),amount:5000,frequency:RecurrenceFrequency.monthly)]);
