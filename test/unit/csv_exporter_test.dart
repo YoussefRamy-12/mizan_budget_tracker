@@ -43,7 +43,7 @@ void main() {
     };
     for (final entry in cases.entries) {
       test(
-        entry.key.toString() + ' piastres => ' + entry.value + ' EGP',
+        '${entry.key} piastres => ${entry.value} EGP',
         () {
           expect(
             CsvExporter.formatAmountMinorUnits(entry.key),
@@ -100,7 +100,7 @@ void main() {
       '\r=1',
     ];
     for (final value in dangerous) {
-      expect(CsvExporter.protectSpreadsheetText(value), "'" + value);
+      expect(CsvExporter.protectSpreadsheetText(value), "'$value");
     }
     expect(CsvExporter.protectSpreadsheetText('ordinary'), 'ordinary');
   });
