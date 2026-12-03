@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/money/money_units.dart';
+
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../recurring/domain/entities/recurring_rule.dart';
 import '../../../recurring/domain/services/recurrence_engine.dart';
@@ -125,9 +127,9 @@ class SafeToSpendCalculator {
     return n.isNegative && n.remainder(divisor) != BigInt.zero ? q - BigInt.one : q;
   }
   static int _toInt(BigInt n) {
-    final max = BigInt.from(0x7fffffffffffffff);
-    if (n > max) return 0x7fffffffffffffff;
-    if (n < -max) return -0x7fffffffffffffff;
+    final max = BigInt.from(MoneyUnits.maximumSafeMinorUnits);
+    if (n > max) return MoneyUnits.maximumSafeMinorUnits;
+    if (n < -max) return -MoneyUnits.maximumSafeMinorUnits;
     return n.toInt();
   }
 }
