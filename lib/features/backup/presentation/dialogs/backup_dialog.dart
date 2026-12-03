@@ -186,19 +186,59 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
   }
 
   Future<void> _handleConfirmRestore() async {
-    if (_previewData == null) return;
+    final backup = _previewData;
+    if (backup == null) return;
 
     setState(() => _isProcessing = true);
     try {
       final service = ref.read(backupServiceProvider);
-      await service.restoreBackup(_previewData!);
+
+      if (backup.version < BackupData.currentVersion) {
+        final recurringRuleCount =
+            await service.savePreRestoreConfirmationSnapshot();
+        if (!mounted) return;
+
+        final ruleCountLabel = recurringRuleCount == 1
+            ? '1 recurring rule'
+            : '$recurringRuleCount recurring rules';
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Restore legacy backup?'),
+            content: Text(
+              'This v${backup.version} backup does not include recurring rules. '
+              'Restoring it will remove $ruleCountLabel from this device. '
+              'A safety snapshot of your current data has been saved. Continue?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Restore backup'),
+              ),
+            ],
+          ),
+        );
+
+        if (!mounted) return;
+        if (confirmed != true) {
+          await service.discardPreRestoreConfirmationSnapshot();
+          if (mounted) setState(() => _isProcessing = false);
+          return;
+        }
+      }
+
+      await service.restoreBackup(backup);
 
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Backup restored successfully: ${_previewData!.categories.length} categories and ${_previewData!.transactions.length} transactions loaded.',
+              'Backup restored successfully: ${backup.categories.length} categories and ${backup.transactions.length} transactions loaded.',
             ),
             backgroundColor: AppColors.mint,
             behavior: SnackBarBehavior.floating,
@@ -451,7 +491,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Export all transactions, categories, and budgets stored on this device into a standardized JSON backup file.',
+                          'Export all transactions, recurring rules, categories, and budgets stored on this device into a standardized JSON backup file.',
                           style: TextStyle(
                             fontSize: 13,
                             color:
@@ -487,7 +527,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               const SizedBox(height: 6),
                               Text('• Categories: ${categories.length}'),
                               Text('• Transactions: ${transactions.length}'),
-                              const Text('• Format: Mizan Backup v2 (JSON)'),
+                              const Text('• Format: Mizan Backup v4 (JSON)'),
                             ],
                           ),
                         ),
@@ -554,7 +594,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             controller: _pasteCtrl,
                             maxLines: 4,
                             decoration: const InputDecoration(
-                              hintText: 'Paste {"version": 2, ...} here',
+                              hintText: 'Paste {"version": 4, ...} here',
                               contentPadding: EdgeInsets.all(10),
                             ),
                           ),

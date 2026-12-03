@@ -11,7 +11,9 @@ class MoneyTransaction {
       required double amount,
       required this.type,
       required this.date,
-      this.note = ''})
+      this.note = '',
+      this.recurringRuleId,
+      this.occurrenceDate})
       : amountMinorUnits = MoneyUnits.fromEgp(amount);
   const MoneyTransaction.minorUnits(
       {required this.id,
@@ -20,7 +22,9 @@ class MoneyTransaction {
       required this.amountMinorUnits,
       required this.type,
       required this.date,
-      this.note = ''});
+      this.note = '',
+      this.recurringRuleId,
+      this.occurrenceDate});
   final String id;
   final String title;
   final String categoryId;
@@ -29,6 +33,8 @@ class MoneyTransaction {
   final TxType type;
   final DateTime date;
   final String note;
+  final String? recurringRuleId;
+  final DateTime? occurrenceDate;
 
   MoneyTransaction copyWith(
           {String? id,
@@ -38,7 +44,10 @@ class MoneyTransaction {
           int? amountMinorUnits,
           TxType? type,
           DateTime? date,
-          String? note}) =>
+          String? note,
+          String? recurringRuleId,
+          DateTime? occurrenceDate,
+          bool clearRecurringMetadata = false}) =>
       MoneyTransaction.minorUnits(
           id: id ?? this.id,
           title: title ?? this.title,
@@ -49,7 +58,13 @@ class MoneyTransaction {
                   : MoneyUnits.fromEgp(amount)),
           type: type ?? this.type,
           date: date ?? this.date,
-          note: note ?? this.note);
+          note: note ?? this.note,
+          recurringRuleId: clearRecurringMetadata
+              ? null
+              : recurringRuleId ?? this.recurringRuleId,
+          occurrenceDate: clearRecurringMetadata
+              ? null
+              : occurrenceDate ?? this.occurrenceDate);
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -58,7 +73,10 @@ class MoneyTransaction {
         'amount': amountMinorUnits,
         'type': type.name,
         'date': date.toIso8601String(),
-        'note': note
+        'note': note,
+        if (recurringRuleId != null) 'recurringRuleId': recurringRuleId,
+        if (occurrenceDate != null)
+          'occurrenceDate': _dateOnlyString(occurrenceDate!)
       };
 
   factory MoneyTransaction.fromJson(Map<String, dynamic> json) {
@@ -75,7 +93,11 @@ class MoneyTransaction {
         type: TxType.fromString(json['type'] as String?),
         date:
             DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now(),
-        note: json['note'] as String? ?? '');
+        note: json['note'] as String? ?? '',
+        recurringRuleId: json['recurringRuleId'] as String?,
+        occurrenceDate: json['occurrenceDate'] == null
+            ? null
+            : DateTime.parse(json['occurrenceDate'] as String));
   }
   @override
   bool operator ==(Object other) =>
@@ -88,8 +110,13 @@ class MoneyTransaction {
           amountMinorUnits == other.amountMinorUnits &&
           type == other.type &&
           date == other.date &&
-          note == other.note;
+          note == other.note &&
+          recurringRuleId == other.recurringRuleId &&
+          occurrenceDate == other.occurrenceDate;
   @override
-  int get hashCode =>
-      Object.hash(id, title, categoryId, amountMinorUnits, type, date, note);
+  int get hashCode => Object.hash(id, title, categoryId, amountMinorUnits, type,
+      date, note, recurringRuleId, occurrenceDate);
 }
+
+String _dateOnlyString(DateTime value) =>
+    '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';

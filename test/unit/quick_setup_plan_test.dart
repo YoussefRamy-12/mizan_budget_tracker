@@ -81,7 +81,8 @@ void main() {
     });
   });
 
-  test('backup v3 round-trips settings while parser retains v1/v2 support', () {
+  test('backup v4 round-trips settings while parser retains legacy support',
+      () {
     final json = BackupParser.serializeBackup(
       categories: [
         const BudgetCategory.minorUnits(
@@ -103,10 +104,41 @@ void main() {
       },
     );
     final parsed = BackupParser.parseAndValidate(json);
-    expect(parsed.version, 3);
+    expect(parsed.version, 4);
     expect(parsed.settings['monthlyIncomeMinor'], 123456);
     expect(parsed.settings['currency'], 'EGP');
   });
+  test('legacy backup v3 remains importable without recurring rules', () {
+    final parsed = BackupParser.parseAndValidate(jsonEncode({
+      'version': 3,
+      'app': 'mizan',
+      'data': {
+        'categories': [
+          {
+            'id': 'food',
+            'name': 'Food',
+            'iconCode': 1,
+            'colorValue': 1,
+            'monthlyLimit': 1250,
+          },
+        ],
+        'transactions': [],
+        'settings': {
+          'setupCompleted': true,
+          'setupStep': 'finish',
+          'monthlyIncomeMinor': 123456,
+          'currency': 'EGP',
+          'plan': null,
+          'draft': null,
+        },
+      },
+    }));
+
+    expect(parsed.version, 3);
+    expect(parsed.settings['monthlyIncomeMinor'], 123456);
+    expect(parsed.recurringRules, isEmpty);
+  });
+
   test('legacy backup v1 and v2 remain importable', () {
     final categoryV2 = {
       'id': 'food',

@@ -6,6 +6,7 @@ import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../shared/data/data_sources/budget_storage_data_source.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../../recurring/presentation/providers/recurring_providers.dart';
 import '../../data/services/file_handler.dart';
 import '../../domain/entities/backup_data.dart';
 import '../../domain/services/backup_parser.dart';
@@ -23,6 +24,8 @@ class BackupService {
   BackupService(this._storage, this._ref);
 
   static const String restoreSnapshotKey = 'mizan_pre_restore_snapshot';
+  static const String pendingRestoreConfirmationSnapshotKey =
+      'mizan_pre_restore_confirmation_snapshot';
 
   final BudgetStorageDataSource _storage;
   final Ref _ref;
@@ -37,6 +40,7 @@ class BackupService {
       exportedAt: DateTime.now(),
       categories: state.categories,
       transactions: state.transactions,
+      recurringRules: state.recurringRules,
       settings: state.settings,
     );
   }
@@ -46,6 +50,7 @@ class BackupService {
     return BackupParser.serializeBackup(
       categories: state.categories,
       transactions: state.transactions,
+      recurringRules: state.recurringRules,
       settings: state.settings,
     );
   }
@@ -66,12 +71,52 @@ class BackupService {
     return _preferences.getString(restoreSnapshotKey) != null;
   }
 
+  /// Saves a snapshot before showing the extra confirmation for legacy files.
+  /// The regular restore path writes the final undo snapshot again immediately
+  /// before applying the imported state.
+  Future<int> savePreRestoreConfirmationSnapshot() async {
+    final state = await _storage.loadState();
+    final snapshotJson = BackupParser.serializeBackup(
+      categories: state.categories,
+      transactions: state.transactions,
+      recurringRules: state.recurringRules,
+      settings: state.settings,
+    );
+
+    try {
+      await _preferences.reload();
+      final saved = await _preferences.setString(
+        pendingRestoreConfirmationSnapshotKey,
+        snapshotJson,
+      );
+      if (!saved) {
+        throw const StorageFailure(
+          'Could not save a safety snapshot. No data was changed.',
+        );
+      }
+    } catch (error) {
+      if (error is StorageFailure) rethrow;
+      throw StorageFailure(
+        'Could not save a safety snapshot. No data was changed. '
+        'Details: $error',
+      );
+    }
+
+    return state.recurringRules.length;
+  }
+
+  Future<void> discardPreRestoreConfirmationSnapshot() async {
+    await _preferences.reload();
+    await _preferences.remove(pendingRestoreConfirmationSnapshotKey);
+  }
+
   Future<void> restoreBackup(BackupData backup) async {
     // Read the latest persisted state, not potentially stale provider state.
     final previousState = await _storage.loadState();
     final snapshotJson = BackupParser.serializeBackup(
       categories: previousState.categories,
       transactions: previousState.transactions,
+      recurringRules: previousState.recurringRules,
       settings: previousState.settings,
     );
 
@@ -104,6 +149,7 @@ class BackupService {
     final newState = BudgetStoredState(
       categories: backup.categories,
       transactions: backup.transactions,
+      recurringRules: backup.recurringRules,
       settings: restoredSettings,
     );
 
@@ -128,6 +174,7 @@ class BackupService {
       );
     }
 
+    await _preferences.remove(pendingRestoreConfirmationSnapshotKey);
     _invalidateDataProviders();
     _ref.invalidate(restoreSnapshotExistsProvider);
   }
@@ -146,6 +193,7 @@ class BackupService {
     final previousState = BudgetStoredState(
       categories: snapshot.categories,
       transactions: snapshot.transactions,
+      recurringRules: snapshot.recurringRules,
       settings: snapshot.settings,
     );
 
@@ -165,5 +213,6 @@ class BackupService {
   void _invalidateDataProviders() {
     _ref.invalidate(categoryListNotifierProvider);
     _ref.invalidate(transactionListNotifierProvider);
+    _ref.invalidate(recurringRulesProvider);
   }
 }

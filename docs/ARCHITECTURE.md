@@ -37,7 +37,7 @@ lib/
 - **Data** contains repository implementations and the SharedPreferences-backed storage data source.
 - `main.dart` initializes Flutter and SharedPreferences, requests persistent browser storage where supported, configures global error handling, and injects preferences through `ProviderScope`.\n- `about/` provides the app version and local-data privacy statement. `data_protection/` provides browser persistence status and backup reminders.
 
-## Persistence contract: storage schema v3
+## Persistence contract: storage schema v4
 
 The storage adapter is `SharedPreferencesBudgetDataSource` in `lib/features/shared/data/data_sources/budget_storage_data_source.dart`.
 
@@ -45,24 +45,26 @@ The storage adapter is `SharedPreferencesBudgetDataSource` in `lib/features/shar
 |---|---|
 | SharedPreferences key | `mizan_budget_state_v1` (kept for compatibility) |
 | Browser localStorage key | `flutter.mizan_budget_state_v1` |
-| Payload version | `schemaVersion: 3` |
+| Payload version | `schemaVersion: 4` |
 | v1 recovery snapshot key | `mizan_budget_state_v1_pre_v2_snapshot` |
 | v1 browser snapshot key | `flutter.mizan_budget_state_v1_pre_v2_snapshot` |
 | v2 → v3 recovery snapshot key | `mizan_budget_state_v1_pre_v3_snapshot` |
+| pre-v4 recovery snapshot key | `mizan_budget_state_v1_pre_v4_snapshot` |
 | Money unit | Integer piastres; 100 piastres = EGP 1 |
 
-The primary payload is a JSON object containing `schemaVersion`, `categories`, `transactions`, and `settings`. The SharedPreferences key remains unchanged for compatibility.
+The primary payload is a JSON object containing `schemaVersion`, `categories`, `transactions`, `recurringRules`, and `settings`. The SharedPreferences key remains unchanged for compatibility.
 
-- Each category stores `id`, `name`, `iconCode`, `colorValue`, and `monthlyLimit`. In schema v3, `monthlyLimit` is an integer count of piastres.
-- Each transaction stores `id`, `title`, `categoryId`, `amount`, `type`, `date`, and `note`. In schema v3, `amount` is an integer count of piastres.
+- Each category stores `id`, `name`, `iconCode`, `colorValue`, and `monthlyLimit`. In schema v4, `monthlyLimit` is an integer count of piastres.
+- Each transaction stores `id`, `title`, `categoryId`, `amount`, `type`, `date`, and `note`; recurring-posted transactions additionally store `recurringRuleId` and date-only `occurrenceDate`. In schema v4, `amount` is an integer count of piastres.
+- Each recurring rule stores its stable ID, income/expense type, integer-piastres amount, category, title/note, frequency and interval, date-only start/end/progress dates, and paused state. Monthly rules retain the start-day anchor and clamp to the final day of shorter months.
 - The data source validates IDs, non-empty required values, integer/non-negative category limits, positive integer transaction amounts, valid dates and types, unique IDs, and valid category references before saving/loading v2 data.
 - The reserved income category ID is `income`; expense transactions must reference an existing category.
 
-### v1 and v2 migration
+### v1, v2, and v3 migration
 
-A payload with no `schemaVersion` is treated as schema v1. Its transaction amounts and category limits are EGP numeric values (legacy doubles), converted to integer piastres. The resulting v2 data is upgraded to v3 in the same load sequence.
+A payload with no `schemaVersion` is treated as schema v1. Its transaction amounts and category limits are EGP numeric values (legacy doubles), converted to integer piastres. The resulting v2 data is upgraded through v3 to v4 in the same load sequence.
 
-Before replacing the primary payload, the adapter stores the exact original JSON string in the pre-v2 recovery snapshot for v1 migration and in `mizan_budget_state_v1_pre_v3_snapshot` before the v2 → v3 migration. Existing snapshots are not overwritten. If snapshot persistence fails, migration stops rather than replacing the original value. During v2 → v3 only, the existence of the stored payload marks setup complete; this decision is not repeated for schema v3.
+Before replacing the primary payload, the adapter stores the exact original JSON string in the pre-v2 recovery snapshot for v1 migration, the v2 payload in `mizan_budget_state_v1_pre_v3_snapshot`, and the original pre-upgrade payload in `mizan_budget_state_v1_pre_v4_snapshot`. Existing snapshots are not overwritten. If snapshot persistence fails, migration stops rather than replacing the original value. The v3 → v4 migration preserves existing settings and adds an empty `recurringRules` list. During v2 → v3 only, the existence of the stored payload marks setup complete; this decision is not repeated for schema v3 or v4.
 
 The snapshot is a one-time pre-migration recovery point, not a continuously updated backup. It does not contain later edits.
 
@@ -78,7 +80,8 @@ Backup files are JSON and are separate from the local storage payload:
 
 - **Backup v1**: accepted for import. It may use the versioned envelope `{ "version": 1, "app": "mizan", "exportedAt": "...", "data": { "categories": [...], "transactions": [...] } }`, or the legacy flat shape with top-level `categories` and `transactions`. Monetary values are EGP numeric values and are converted to piastres during import.
 - **Backup v2**: legacy import format. It uses the versioned envelope with `version: 2`; category `monthlyLimit` and transaction `amount` are integer piastres.
-- **Backup v3**: current export format. It uses the versioned envelope with `version: 3` and includes `settings` alongside categories and transactions.
+- **Backup v3**: legacy import format. It uses the versioned envelope with `version: 3` and includes `settings` alongside categories and transactions.
+- **Backup v4**: current export format. It includes `settings`, categories, transactions, and recurring rules.
 - Unsupported versions, malformed records, duplicate IDs, invalid category references, invalid amounts, and incompatible app identifiers are rejected before restore.
 
 Restore replaces the complete current categories and transactions dataset. It is not a merge operation. The app stores a pre-restore snapshot before applying an import, rolls back automatically if the write fails, and exposes an Undo last restore action while the snapshot remains available.
@@ -93,7 +96,7 @@ Therefore, when viewing a historical month, Mizan compares that month's historic
 
 ### Single tab
 
-A repository read-modify-write calls `loadState()`, and the storage data source calls `SharedPreferences.reload()` before reading the stored JSON. Writes serialize and validate the full schema v3 state to the same key.
+A repository read-modify-write calls `loadState()`, and the storage data source calls `SharedPreferences.reload()` before reading the stored JSON. Writes serialize and validate the full schema v4 state to the same key.
 
 ### Multiple tabs
 
@@ -141,4 +144,13 @@ Schema v3 adds a separate `settings` object while retaining the `mizan_budget_st
 
 Each plan bucket has a `type`: `spending` or `saving`. Needs, Wants, and Giving are spending buckets; Savings and Investments are saving buckets. The savings-rate metric uses actual expense transactions assigned to categories in saving-classified buckets divided by recorded income. It does not use planned limits as evidence of actual savings. Existing installations without a classified plan retain the legacy net-cash-flow savings-rate calculation until a plan is configured.
 
-A successful backup restore writes settings with setup completed. Backup v1 and v2 remain importable; newly exported full backups use v3 and include settings.
+A successful backup restore writes settings with setup completed. Backup v1, v2, and v3 remain importable; newly exported full backups use v4 and include settings and recurring rules.
+
+
+## Recurring transactions (schema v4)
+
+Recurring rules are stored in the same serialized local state as categories and transactions. `lastPostedDate` and all rule schedule dates are calendar dates without a time component. The pure `RecurrenceEngine` receives an explicit `today` value, computes daily/weekly/monthly/yearly occurrences, clamps monthly anchors to the final day of short months, and caps catch-up at 366 occurrences per rule per run.
+
+The repository creates deterministic transaction IDs from the rule ID and occurrence date. Re-running catch-up therefore skips an occurrence whose transaction already exists. Paused rules are skipped; resuming advances the progress cursor to yesterday so the app can post today's due occurrence without back-filling paused dates. Editing a rule advances the progress cursor to today/yesterday and does not rewrite already-posted transactions.
+
+Flutter Web does not provide dependable background execution. Catch-up runs after the recurring provider loads on startup and when the app resumes. It does not run while every tab is closed. Multi-tab storage writes remain subject to the existing non-atomic read-modify-write limitation.
