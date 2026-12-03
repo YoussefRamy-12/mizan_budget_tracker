@@ -24,6 +24,8 @@ class BackupService {
   BackupService(this._storage, this._ref);
 
   static const String restoreSnapshotKey = 'mizan_pre_restore_snapshot';
+  static const String pendingRestoreConfirmationSnapshotKey =
+      'mizan_pre_restore_confirmation_snapshot';
 
   final BudgetStorageDataSource _storage;
   final Ref _ref;
@@ -67,6 +69,45 @@ class BackupService {
   Future<bool> hasRestoreSnapshot() async {
     await _preferences.reload();
     return _preferences.getString(restoreSnapshotKey) != null;
+  }
+
+  /// Saves a snapshot before showing the extra confirmation for legacy files.
+  /// The regular restore path writes the final undo snapshot again immediately
+  /// before applying the imported state.
+  Future<int> savePreRestoreConfirmationSnapshot() async {
+    final state = await _storage.loadState();
+    final snapshotJson = BackupParser.serializeBackup(
+      categories: state.categories,
+      transactions: state.transactions,
+      recurringRules: state.recurringRules,
+      settings: state.settings,
+    );
+
+    try {
+      await _preferences.reload();
+      final saved = await _preferences.setString(
+        pendingRestoreConfirmationSnapshotKey,
+        snapshotJson,
+      );
+      if (!saved) {
+        throw const StorageFailure(
+          'Could not save a safety snapshot. No data was changed.',
+        );
+      }
+    } catch (error) {
+      if (error is StorageFailure) rethrow;
+      throw StorageFailure(
+        'Could not save a safety snapshot. No data was changed. '
+        'Details: $error',
+      );
+    }
+
+    return state.recurringRules.length;
+  }
+
+  Future<void> discardPreRestoreConfirmationSnapshot() async {
+    await _preferences.reload();
+    await _preferences.remove(pendingRestoreConfirmationSnapshotKey);
   }
 
   Future<void> restoreBackup(BackupData backup) async {
@@ -133,6 +174,7 @@ class BackupService {
       );
     }
 
+    await _preferences.remove(pendingRestoreConfirmationSnapshotKey);
     _invalidateDataProviders();
     _ref.invalidate(restoreSnapshotExistsProvider);
   }

@@ -37,7 +37,10 @@ Use two tabs on the same deployed origin and in the same browser profile.
 - [ ] Change or remove records, then restore the exported file. Confirm the preview counts are correct and the restored categories and transactions exactly match the backup.
 - [ ] Confirm restore replaces the full dataset rather than merging with existing records.
 - [ ] **Undo restore:** perform a restore, then use the in-app Undo last restore action. Confirm the original pre-restore dataset returns and the snapshot is consumed.
-- [ ] Confirm a v1 backup can be validated and imported, and that it is converted to the v3 in-memory/storage representation.
+- [ ] Confirm a v1 backup can be validated and imported, and that it is converted to the current in-memory/storage representation.
+- [ ] With one or more recurring rules present, import a v1/v2/v3 backup. Confirm a safety snapshot is saved before a second confirmation dialog appears, and the dialog states the exact number of recurring rules that will be removed.
+- [ ] Confirm the legacy restore. Verify recurring rules are cleared, restored categories/transactions/settings match the backup, and the undo snapshot contains the pre-restore recurring rules.
+- [ ] Repeat the legacy restore and cancel at the second confirmation. Verify categories, transactions, and recurring rules remain unchanged and the temporary confirmation snapshot is discarded.
 - [ ] Try malformed JSON, unsupported version, duplicate IDs, and an expense referencing a missing category. Confirm validation rejects each file without changing the current dataset.
 
 The restore flow stores a pre-restore snapshot before writing imported data. Test both automatic rollback after a simulated failed save and the in-app Undo last restore action.

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:budget_glass/features/recurring/domain/entities/recurring_rule.dart';
 import 'package:budget_glass/features/recurring/domain/services/recurrence_engine.dart';
@@ -72,6 +74,48 @@ void main() {
       DateTime(2026, 3, 31),
       DateTime(2026, 4, 30),
     ]);
+  });
+
+  test('monthly 31st anchor returns to the original day after clamping', () {
+    final batch = engine.dueOccurrences(
+      rule: rule(
+        start: DateTime(2024, 1, 31),
+        frequency: RecurrenceFrequency.monthly,
+      ),
+      today: DateTime(2024, 4, 30),
+    );
+
+    expect(batch.occurrences, [
+      DateTime(2024, 1, 31),
+      DateTime(2024, 2, 29),
+      DateTime(2024, 3, 31),
+      DateTime(2024, 4, 30),
+    ]);
+  });
+
+  test('daily occurrences remain calendar midnights across the DST change', () {
+    final batch = engine.dueOccurrences(
+      rule: rule(
+        start: DateTime(2026, 3, 7),
+        frequency: RecurrenceFrequency.daily,
+      ),
+      today: DateTime(2026, 3, 10),
+    );
+
+    expect(batch.occurrences, [
+      DateTime(2026, 3, 7),
+      DateTime(2026, 3, 8),
+      DateTime(2026, 3, 9),
+      DateTime(2026, 3, 10),
+    ]);
+    expect(batch.occurrences.every((date) => date.hour == 0), isTrue);
+
+    // CI runs this suite with TZ=America/New_York. Assert the actual offset
+    // transition there; other local zones still exercise the calendar dates.
+    if (Platform.isLinux) {
+      expect(batch.occurrences[0].timeZoneOffset, const Duration(hours: -5));
+      expect(batch.occurrences[2].timeZoneOffset, const Duration(hours: -4));
+    }
   });
 
   test('monthly 31st clamps to leap-day in leap years', () {

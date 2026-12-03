@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:budget_glass/core/errors/failures.dart';
 import 'package:budget_glass/features/backup/domain/entities/backup_data.dart';
 import 'package:budget_glass/features/backup/presentation/providers/backup_providers.dart';
+import 'package:budget_glass/features/recurring/domain/entities/recurring_rule.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/shared/data/data_sources/budget_storage_data_source.dart';
 import 'package:budget_glass/features/shared/presentation/providers/storage_providers.dart';
@@ -96,6 +97,35 @@ void main() {
     expect(snapshot.transactions, originalState.transactions);
     expect(storage.state.categories, importedBackup.categories);
     expect(storage.state.transactions, importedBackup.transactions);
+  });
+
+  test('pre-confirmation safety snapshot includes current recurring rules',
+      () async {
+    final recurringState = originalState.copyWith(recurringRules: [
+      RecurringRule(
+        id: 'rent-rule',
+        type: TxType.expense,
+        amountMinorUnits: 500000,
+        categoryId: 'food',
+        title: 'Rent',
+        frequency: RecurrenceFrequency.monthly,
+        startDate: DateTime(2026, 12, 1),
+        lastPostedDate: DateTime(2026, 11, 30),
+      ),
+    ]);
+    await storage.saveState(recurringState);
+
+    final count = await service.savePreRestoreConfirmationSnapshot();
+    expect(count, 1);
+
+    final json = preferences.getString(
+      BackupService.pendingRestoreConfirmationSnapshotKey,
+    );
+    expect(json, isNotNull);
+    final snapshot = service.validateBackupString(json!);
+    expect(snapshot.recurringRules.single.id, 'rent-rule');
+    expect(snapshot.categories, recurringState.categories);
+    expect(snapshot.transactions, recurringState.transactions);
   });
 
   test('automatically rolls back a partially failed restore', () async {

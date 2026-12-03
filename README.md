@@ -34,11 +34,17 @@ flutter run -d chrome
 
 ## Verify and build
 
-```bash
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
-flutter test
-flutter build web --release
+Run the repository's full verification flow from PowerShell (requires Flutter, Dart, PowerShell 7, and network access for the snapshot font on first run):
+
+```powershell
+./scripts/verify.ps1
+```
+
+The script runs dependency resolution, formatting, analysis, unit/widget tests, downloads the IBM Plex Sans snapshot font when missing, runs the tagged UI snapshot regression suite with `--update-goldens` (and writes the audit reports), builds Flutter Web in release mode, and reports gzip transfer sizes. To run only the UI snapshot suite:
+
+```powershell
+./scripts/ensure_snapshot_font.ps1
+flutter test test/ui_snapshots/ui_snapshot_test.dart --tags=ui-snapshot --update-goldens --reporter expanded
 ```
 
 The production site is generated in `build/web/`.

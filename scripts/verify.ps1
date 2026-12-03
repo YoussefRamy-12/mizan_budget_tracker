@@ -4,7 +4,9 @@ $steps = @(
     @{ Name = 'flutter pub get'; File = 'flutter'; Args = @('pub', 'get') },
     @{ Name = 'dart format --set-exit-if-changed --output=none lib test'; File = 'dart'; Args = @('format', '--set-exit-if-changed', '--output=none', 'lib', 'test') },
     @{ Name = 'flutter analyze'; File = 'flutter'; Args = @('analyze') },
+    @{ Name = 'Prepare UI snapshot font'; File = 'pwsh'; Args = @('-File', './scripts/ensure_snapshot_font.ps1') },
     @{ Name = 'flutter test (excluding tagged UI snapshots)'; File = 'flutter'; Args = @('test', '--exclude-tags=ui-snapshot') },
+    @{ Name = 'flutter test UI snapshot regression suite'; File = 'flutter'; Args = @('test', 'test/ui_snapshots/ui_snapshot_test.dart', '--tags=ui-snapshot', '--update-goldens', '--reporter', 'expanded') },
     @{ Name = 'flutter build web --release --base-href /'; File = 'flutter'; Args = @('build', 'web', '--release', '--base-href', '/') },
     @{ Name = 'gzip web transfer-size report'; File = 'pwsh'; Args = @('-File', './scripts/measure_web_size.ps1', '-BuildDirectory', 'build/web', '-SummaryTitle', 'Pull request web transfer sizes') }
 )
