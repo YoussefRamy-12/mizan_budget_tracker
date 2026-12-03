@@ -195,7 +195,7 @@ class SafeToSpendBreakdownSheet extends StatelessWidget {
                       ),
                     )),
               ],
-              const SizedBox(height: 18),
+              const SizedBox(height: AppDesignTokens.space4),
               Text(AppStrings.safeToSpendUpcomingBillList,
                   style: Theme.of(context).textTheme.titleSmall),
               if (result.upcomingBills.isEmpty)
