@@ -70,8 +70,7 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
   Future<void> _export() async {
     final transactions =
         ref.read(transactionListNotifierProvider).valueOrNull ?? [];
-    final categories =
-        ref.read(categoryListNotifierProvider).valueOrNull ?? [];
+    final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
 
     if (_preset == CsvDateFilterPreset.custom &&
         (_startDate == null || _endDate == null)) {

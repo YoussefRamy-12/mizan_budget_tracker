@@ -112,12 +112,12 @@ abstract final class CsvExporter {
       case CsvDateFilterPreset.lastThreeMonths:
         return (_subtractMonthsClamped(today, 3), today);
       case CsvDateFilterPreset.custom:
-        final start = filter.startDate == null
-            ? null
-            : _dateOnly(filter.startDate!);
+        final start =
+            filter.startDate == null ? null : _dateOnly(filter.startDate!);
         final end = filter.endDate == null ? null : _dateOnly(filter.endDate!);
         if (start == null || end == null) {
-          throw ArgumentError('Both custom date range boundaries are required.');
+          throw ArgumentError(
+              'Both custom date range boundaries are required.');
         }
         if (end.isBefore(start)) {
           throw ArgumentError('The custom date range end precedes its start.');

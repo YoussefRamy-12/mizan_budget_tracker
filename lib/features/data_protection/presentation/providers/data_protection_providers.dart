@@ -72,12 +72,10 @@ class DataProtectionController extends StateNotifier<DataProtectionState> {
     DateTime? reminderSnoozedUntil,
   }) {
     state = DataProtectionState(
-      firstLaunchDismissed:
-          firstLaunchDismissed ?? state.firstLaunchDismissed,
+      firstLaunchDismissed: firstLaunchDismissed ?? state.firstLaunchDismissed,
       lastBackupAt:
           clearLastBackupAt ? null : lastBackupAt ?? state.lastBackupAt,
-      reminderSnoozedUntil:
-          reminderSnoozedUntil ?? state.reminderSnoozedUntil,
+      reminderSnoozedUntil: reminderSnoozedUntil ?? state.reminderSnoozedUntil,
       persistenceStatus: state.persistenceStatus,
     );
   }
