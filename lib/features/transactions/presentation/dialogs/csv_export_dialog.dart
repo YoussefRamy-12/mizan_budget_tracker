@@ -103,7 +103,7 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
 
       final timestamp = DateFormat('yyyy-MM-dd_HHmm').format(DateTime.now());
       await ref.read(csvDownloadCallbackProvider)(
-        fileName: 'mizan_transactions_${timestamp}.csv',
+        fileName: 'mizan_transactions_$timestamp.csv',
         content: result.content!,
       );
       if (!mounted) return;
