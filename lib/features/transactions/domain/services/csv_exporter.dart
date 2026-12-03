@@ -73,7 +73,7 @@ abstract final class CsvExporter {
 
     return CsvExportResult(
       rowCount: rows.length,
-      content: '\uFEFF' + lines.join('\r\n') + '\r\n',
+      content: '\uFEFF${lines.join('\r\n')}\r\n',
     );
   }
 
@@ -138,11 +138,9 @@ abstract final class CsvExporter {
       DateTime(value.year, value.month, value.day);
 
   static String formatDate(DateTime value) =>
-      value.year.toString().padLeft(4, '0') +
-      '-' +
-      value.month.toString().padLeft(2, '0') +
-      '-' +
-      value.day.toString().padLeft(2, '0');
+      '${value.year.toString().padLeft(4, '0')}-'
+      '${value.month.toString().padLeft(2, '0')}-'
+      '${value.day.toString().padLeft(2, '0')}';
 
   /// Formats integer piastres as EGP without floating-point arithmetic.
   static String formatAmountMinorUnits(int amountMinorUnits) {
@@ -150,14 +148,14 @@ abstract final class CsvExporter {
     final absolute = amountMinorUnits.abs();
     final pounds = absolute ~/ 100;
     final piastres = (absolute % 100).toString().padLeft(2, '0');
-    return (negative ? '-' : '') + pounds.toString() + '.' + piastres;
+    return '${negative ? '-' : ''}$pounds.$piastres';
   }
 
   /// Neutralizes spreadsheet formulas before CSV quoting is applied.
   static String protectSpreadsheetText(String value) {
     if (value.isEmpty) return value;
     const dangerousPrefixes = ['=', '+', '-', '@', '\t', '\r'];
-    return dangerousPrefixes.any(value.startsWith) ? "'" + value : value;
+    return dangerousPrefixes.any(value.startsWith) ? "'$value" : value;
   }
 
   static String encodeField(String value) {
@@ -166,7 +164,7 @@ abstract final class CsvExporter {
         value.contains('"') ||
         value.contains('\r') ||
         value.contains('\n')) {
-      return '"' + escaped + '"';
+      return '"$escaped"';
     }
     return escaped;
   }
