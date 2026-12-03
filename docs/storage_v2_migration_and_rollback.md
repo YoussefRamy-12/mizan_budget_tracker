@@ -39,3 +39,10 @@ Perform that operation only after stopping the v2 app and intentionally acceptin
 ## Multi-tab limitation
 
 Each repository mutation reloads SharedPreferences before reading and merging. A browser storage event from another tab invalidates transaction and category Riverpod state. This avoids ordinary stale-cache overwrites, but does not provide an atomic compare-and-swap. The manual two-tab checklist includes simultaneous writes; if that test demonstrates lost updates, a stronger coordination mechanism will be required.
+
+
+## Schema v3 → v4 migration
+
+Schema v4 adds the `recurringRules` array and recurring metadata on auto-posted transactions while retaining the existing primary SharedPreferences key. Before the primary payload is changed, the loader writes the exact original JSON string to `mizan_budget_state_v1_pre_v4_snapshot` (browser localStorage key: `flutter.mizan_budget_state_v1_pre_v4_snapshot`). Existing snapshots are never overwritten. If the snapshot cannot be written, migration stops and the primary payload remains unchanged.
+
+The v3 → v4 conversion preserves categories, transactions, and settings, and initializes `recurringRules` to an empty list. A failed validation or primary write leaves the pre-migration primary payload intact. The migration is idempotent: once schemaVersion is 4, subsequent loads do not run it again.

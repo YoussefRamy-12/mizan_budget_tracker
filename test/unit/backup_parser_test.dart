@@ -5,6 +5,7 @@ import 'package:budget_glass/features/backup/domain/services/backup_parser.dart'
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
+import 'package:budget_glass/features/recurring/domain/entities/recurring_rule.dart';
 
 void main() {
   group('BackupParser', () {
@@ -33,7 +34,7 @@ void main() {
       );
 
       final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
-      expect(decoded['version'], 3);
+      expect(decoded['version'], 4);
       expect(decoded['app'], 'mizan');
       expect(decoded.containsKey('exportedAt'), isTrue);
       expect(decoded.containsKey('data'), isTrue);
@@ -53,7 +54,7 @@ void main() {
       );
 
       final backup = BackupParser.parseAndValidate(jsonStr);
-      expect(backup.version, 3);
+      expect(backup.version, 4);
       expect(backup.app, 'mizan');
       expect(backup.categories.length, 1);
       expect(backup.transactions.length, 1);
@@ -69,6 +70,34 @@ void main() {
       expect(parsedTx.amount, testTx.amount);
       expect(parsedTx.categoryId, testTx.categoryId);
       expect(parsedTx.type, testTx.type);
+    });
+
+    test('v4 backup round-trips recurring rules with date-only fields', () {
+      final rule = RecurringRule(
+        id: 'rent-rule',
+        type: TxType.expense,
+        amountMinorUnits: 125000,
+        categoryId: testCategory.id,
+        title: 'Rent',
+        frequency: RecurrenceFrequency.monthly,
+        startDate: DateTime(2026, 1, 31, 15),
+        lastPostedDate: DateTime(2026, 1, 30, 9),
+      );
+      final jsonStr = BackupParser.serializeBackup(
+        categories: [testCategory],
+        transactions: [testTx],
+        recurringRules: [rule],
+      );
+
+      final payload = jsonDecode(jsonStr) as Map<String, dynamic>;
+      final data = payload['data'] as Map<String, dynamic>;
+      expect(data['recurringRules'][0]['startDate'], '2026-01-31');
+      expect(data['recurringRules'][0]['lastPostedDate'], '2026-01-30');
+
+      final backup = BackupParser.parseAndValidate(jsonStr);
+      expect(backup.recurringRules, hasLength(1));
+      expect(backup.recurringRules.single.id, 'rent-rule');
+      expect(backup.recurringRules.single.amountMinorUnits, 125000);
     });
 
     test('parseAndValidate supports legacy unversioned storage payload', () {

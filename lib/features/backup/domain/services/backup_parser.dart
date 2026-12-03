@@ -5,6 +5,7 @@ import '../../../../core/money/money_units.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
 import '../../../transactions/domain/validation/transaction_validator.dart';
+import '../../../recurring/domain/entities/recurring_rule.dart';
 import '../entities/backup_data.dart';
 
 abstract final class BackupParser {
@@ -51,7 +52,10 @@ abstract final class BackupParser {
     if (map.containsKey('version') && map.containsKey('data')) {
       final version = map['version'];
       if (version is! int ||
-          (version != 1 && version != 2 && version != currentVersion)) {
+          (version != 1 &&
+              version != 2 &&
+              version != 3 &&
+              version != currentVersion)) {
         throw ValidationFailure(
           'Unsupported backup version: $version. Supported versions are 1, 2 and $currentVersion.',
         );
@@ -89,7 +93,12 @@ abstract final class BackupParser {
     final rawCategories = data['categories'] as List;
     final rawTransactions = data['transactions'] as List;
     if (enforceImportLimits &&
-        rawCategories.length + rawTransactions.length > maximumRecordCount) {
+        rawCategories.length +
+                rawTransactions.length +
+                ((data['recurringRules'] is List)
+                    ? (data['recurringRules'] as List).length
+                    : 0) >
+            maximumRecordCount) {
       throw const ValidationFailure(
         'This backup contains too many records. Maximum supported is 50,000 records.',
       );
@@ -229,9 +238,10 @@ abstract final class BackupParser {
       transactions.add(MoneyTransaction.fromJson(row));
     }
 
-    if (sourceVersion == 3 && data['settings'] is! Map) {
+    if ((sourceVersion == 3 || sourceVersion == 4) &&
+        data['settings'] is! Map) {
       throw const ValidationFailure(
-          'Backup v3 must contain a settings object.');
+          'Backup v3 or v4 must contain a settings object.');
     }
     final importedSettings = data['settings'] is Map
         ? Map<String, dynamic>.from(data['settings'] as Map)
@@ -260,12 +270,46 @@ abstract final class BackupParser {
     importedSettings['setupStep'] = 'finish';
     importedSettings['currency'] = 'EGP';
     importedSettings['draft'] = null;
+    final recurringRules = <RecurringRule>[];
+    if (sourceVersion == 4) {
+      final rawRules = data['recurringRules'];
+      if (rawRules is! List) {
+        throw const ValidationFailure('Backup v4 must contain recurringRules.');
+      }
+      final ruleIds = <String>{};
+      for (var i = 0; i < rawRules.length; i++) {
+        final item = rawRules[i];
+        if (item is! Map) {
+          throw ValidationFailure('Recurring rule at index $i is invalid.');
+        }
+        final rule = RecurringRule.fromJson(Map<String, dynamic>.from(item));
+        if (rule.amountMinorUnits > MoneyUnits.maximumSafeMinorUnits) {
+          throw ValidationFailure(
+              'Recurring rule "${rule.id}" amount exceeds the supported value.');
+        }
+        if (!ruleIds.add(rule.id)) {
+          throw ValidationFailure(
+              'Duplicate recurring rule ID "${rule.id}" in backup.');
+        }
+        if (rule.type.name == 'expense' &&
+            !categoryIds.contains(rule.categoryId)) {
+          throw ValidationFailure(
+              'Recurring rule "${rule.id}" references an unknown category.');
+        }
+        if (rule.type.name == 'income' && rule.categoryId != incomeCategoryId) {
+          throw ValidationFailure(
+              'Recurring income "${rule.id}" must use the income category.');
+        }
+        recurringRules.add(rule);
+      }
+    }
     return BackupData(
       version: sourceVersion,
       app: app,
       exportedAt: exportedAt,
       categories: categories,
       transactions: transactions,
+      recurringRules: recurringRules,
       settings: importedSettings,
     );
   }
@@ -287,7 +331,7 @@ abstract final class BackupParser {
   }) {
     if (value is! int) {
       throw ValidationFailure(
-        '$field must be integer piastres in backup v2 or v3.',
+        '$field must be integer piastres in backup v2, v3, or v4.',
       );
     }
     if (enforceMaximum &&
@@ -300,6 +344,7 @@ abstract final class BackupParser {
   static String serializeBackup({
     required List<BudgetCategory> categories,
     required List<MoneyTransaction> transactions,
+    List<RecurringRule> recurringRules = const [],
     Map<String, dynamic> settings = const {
       'setupCompleted': true,
       'setupStep': 'finish',
@@ -315,6 +360,7 @@ abstract final class BackupParser {
       exportedAt: DateTime.now(),
       categories: categories,
       transactions: transactions,
+      recurringRules: recurringRules,
       settings: settings,
     );
     return const JsonEncoder.withIndent('  ').convert(backup.toJson());

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -17,22 +19,66 @@ import '../features/shared/presentation/providers/storage_providers.dart';
 import '../features/onboarding/presentation/quick_setup_strings.dart';
 import '../features/transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../features/transactions/presentation/pages/transactions_page.dart';
+import '../features/recurring/presentation/pages/recurring_page.dart';
+import '../features/recurring/presentation/providers/recurring_providers.dart';
 import '../features/transactions/presentation/providers/transaction_providers.dart';
 import 'theme_provider.dart';
 
 final currentTabProvider = StateProvider<int>((ref) => 0);
 
-class HomeShell extends ConsumerWidget {
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends ConsumerState<HomeShell>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref.read(recurringRulesProvider.future).then((_) {
+          if (mounted) ref.invalidate(transactionListNotifierProvider);
+        }).catchError((Object error, StackTrace stackTrace) {
+          debugPrint('Recurring startup catch-up failed: $error');
+        }),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(
+        ref.read(recurringRulesProvider.notifier).runCatchUp().catchError(
+          (Object error, StackTrace stackTrace) {
+            debugPrint('Recurring transaction catch-up failed: $error');
+          },
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final currentTab = ref.watch(currentTabProvider);
     final wide = MediaQuery.of(context).size.width >= 900;
 
     final categoriesAsync = ref.watch(categoryListNotifierProvider);
     final transactionsAsync = ref.watch(transactionListNotifierProvider);
+    ref.watch(recurringRulesProvider);
 
     if (categoriesAsync.hasError || transactionsAsync.hasError) {
       return _buildStartupError(
@@ -59,6 +105,7 @@ class HomeShell extends ConsumerWidget {
       TransactionsPage(dark: dark),
       BudgetsPage(dark: dark),
       AnalysisPage(dark: dark),
+      const RecurringPage(),
     ];
 
     return Scaffold(
@@ -125,13 +172,15 @@ class HomeShell extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => AddTransactionDialog.show(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Add transaction'),
-        backgroundColor: AppColors.violet,
-        foregroundColor: Colors.white,
-      ),
+      floatingActionButton: currentTab == 4
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => AddTransactionDialog.show(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Add transaction'),
+              backgroundColor: AppColors.violet,
+              foregroundColor: Colors.white,
+            ),
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
@@ -155,6 +204,10 @@ class HomeShell extends ConsumerWidget {
                 NavigationDestination(
                   icon: Icon(Icons.insights_rounded),
                   label: 'Analysis',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.event_repeat_outlined),
+                  label: 'Recurring',
                 ),
               ],
             ),
@@ -314,7 +367,8 @@ class HomeShell extends ConsumerWidget {
                 'Overview',
                 'Transactions',
                 'Budgets',
-                'Budget Analysis'
+                'Budget Analysis',
+                'Recurring'
               ][currentTab],
               style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
             ),
@@ -427,12 +481,19 @@ class HomeShell extends ConsumerWidget {
     bool dark,
     int currentTab,
   ) {
-    const tabs = ['Overview', 'Transactions', 'Budgets', 'Analysis'];
+    const tabs = [
+      'Overview',
+      'Transactions',
+      'Budgets',
+      'Analysis',
+      'Recurring'
+    ];
     const icons = [
       Icons.grid_view_rounded,
       Icons.receipt_long_rounded,
       Icons.account_balance_wallet_outlined,
       Icons.insights_rounded,
+      Icons.event_repeat_outlined,
     ];
 
     return Container(

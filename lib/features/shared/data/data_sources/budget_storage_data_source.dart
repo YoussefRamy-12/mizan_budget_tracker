@@ -5,12 +5,14 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/money/money_units.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
+import '../../../recurring/domain/entities/recurring_rule.dart';
 
 @immutable
 class BudgetStoredState {
   const BudgetStoredState({
     required this.categories,
     required this.transactions,
+    this.recurringRules = const [],
     this.settings = const {
       'setupCompleted': false,
       'setupStep': 'welcome',
@@ -22,16 +24,19 @@ class BudgetStoredState {
   });
   final List<BudgetCategory> categories;
   final List<MoneyTransaction> transactions;
+  final List<RecurringRule> recurringRules;
   final Map<String, dynamic> settings;
 
   BudgetStoredState copyWith({
     List<BudgetCategory>? categories,
     List<MoneyTransaction>? transactions,
+    List<RecurringRule>? recurringRules,
     Map<String, dynamic>? settings,
   }) =>
       BudgetStoredState(
         categories: categories ?? this.categories,
         transactions: transactions ?? this.transactions,
+        recurringRules: recurringRules ?? this.recurringRules,
         settings: settings ?? this.settings,
       );
 }
@@ -47,11 +52,13 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
   static const String storageKey = 'mizan_budget_state_v1';
   // SharedPreferences web prefixes keys in localStorage with "flutter.".
   static const String browserStorageKey = 'flutter.mizan_budget_state_v1';
-  static const int currentSchemaVersion = 3;
+  static const int currentSchemaVersion = 4;
   static const String recoverySnapshotKey =
       'mizan_budget_state_v1_pre_v2_snapshot';
   static const String preV3SnapshotKey =
       'mizan_budget_state_v1_pre_v3_snapshot';
+  static const String preV4SnapshotKey =
+      'mizan_budget_state_v1_pre_v4_snapshot';
 
   @override
   Future<BudgetStoredState> loadState() async {
@@ -82,6 +89,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         throw const FormatException('Stored payload must be an object');
       }
       var map = Map<String, dynamic>.from(decoded);
+      final originalRaw = raw;
+      var migrationRaw = raw;
       var version = map['schemaVersion'] ?? 1;
       if (version is! int || version < 1) {
         throw const FormatException('Invalid schemaVersion');
@@ -101,13 +110,14 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         }
         map = migratedV2;
         version = 2;
+        migrationRaw = jsonEncode(migratedV2);
       }
 
       if (version == 2) {
         _validateV2(map);
         if (_prefs.getString(preV3SnapshotKey) == null) {
           // The exact source payload is retained before the v2 -> v3 write.
-          await _saveSnapshot(preV3SnapshotKey, raw);
+          await _saveSnapshot(preV3SnapshotKey, migrationRaw);
         }
         // A payload existed before v3 migration, so this is an existing
         // installation regardless of whether its category list is empty.
@@ -117,19 +127,36 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           'settings': _defaultSettings(setupCompleted: true),
         };
         _validateV3(upgraded);
+        map = upgraded;
+        version = 3;
+        migrationRaw = jsonEncode(upgraded);
+      }
+
+      if (version == 3) {
+        _validateV3(map);
+        if (_prefs.getString(preV4SnapshotKey) == null) {
+          // Preserve the exact pre-upgrade payload before the schema v4 write.
+          await _saveSnapshot(preV4SnapshotKey, originalRaw);
+        }
+        final upgraded = <String, dynamic>{
+          ...map,
+          'schemaVersion': currentSchemaVersion,
+          'recurringRules': <Map<String, dynamic>>[],
+        };
+        _validateV4(upgraded);
         await _writePayload(upgraded);
-        return _stateFromV3(upgraded);
+        return _stateFromV4(upgraded);
       }
 
       if (version != currentSchemaVersion) {
         throw FormatException('Unsupported storage schema version: $version');
       }
-      _validateV3(map);
+      _validateV4(map);
       final settings = _normalizedSettings(map['settings']);
       if (!mapEquals(settings, map['settings'])) {
         map = {...map, 'settings': settings};
       }
-      return _stateFromV3(map);
+      return _stateFromV4(map);
     } on StorageFailure {
       rethrow;
     } catch (error) {
@@ -372,7 +399,55 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     }
   }
 
-  BudgetStoredState _stateFromV3(Map<String, dynamic> map) => BudgetStoredState(
+  void _validateV4(Map<String, dynamic> map) {
+    _validateV3(map);
+    final rawRules = map['recurringRules'];
+    if (rawRules is! List) {
+      throw const FormatException(
+          'Schema v4 payload must contain recurringRules.');
+    }
+    final categories = (map['categories'] as List)
+        .map((item) => (item as Map)['id'] as String)
+        .toSet();
+    final ids = <String>{};
+    for (final item in rawRules) {
+      if (item is! Map) {
+        throw const FormatException('Corrupted recurring rule entry');
+      }
+      final rule = RecurringRule.fromJson(Map<String, dynamic>.from(item));
+      if (!ids.add(rule.id)) {
+        throw const FormatException('Duplicate recurring rule ID');
+      }
+      if (rule.type.name == 'expense' &&
+          !categories.contains(rule.categoryId)) {
+        throw const FormatException(
+            'Recurring expense references an unknown category');
+      }
+      if (rule.type.name == 'income' && rule.categoryId != 'income') {
+        throw const FormatException(
+            'Recurring income must use the reserved income category');
+      }
+      if (rule.amountMinorUnits > MoneyUnits.maximumSafeMinorUnits) {
+        throw const FormatException(
+            'Recurring amount exceeds the supported limit');
+      }
+    }
+    for (final item in map['transactions'] as List) {
+      final row = item as Map;
+      final ruleId = row['recurringRuleId'];
+      final occurrenceDate = row['occurrenceDate'];
+      if ((ruleId != null && (ruleId is! String || ruleId.trim().isEmpty)) ||
+          (occurrenceDate != null &&
+              (occurrenceDate is! String ||
+                  !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(occurrenceDate) ||
+                  DateTime.tryParse(occurrenceDate) == null)) ||
+          ((ruleId == null) != (occurrenceDate == null))) {
+        throw const FormatException('Invalid recurring transaction metadata');
+      }
+    }
+  }
+
+  BudgetStoredState _stateFromV4(Map<String, dynamic> map) => BudgetStoredState(
         categories: (map['categories'] as List)
             .map((item) =>
                 BudgetCategory.fromJson(Map<String, dynamic>.from(item as Map)))
@@ -380,6 +455,10 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         transactions: (map['transactions'] as List)
             .map((item) => MoneyTransaction.fromJson(
                 Map<String, dynamic>.from(item as Map)))
+            .toList(),
+        recurringRules: (map['recurringRules'] as List)
+            .map((item) =>
+                RecurringRule.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList(),
         settings: _normalizedSettings(map['settings']),
       );
@@ -425,9 +504,10 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       'schemaVersion': currentSchemaVersion,
       'categories': state.categories.map((e) => e.toJson()).toList(),
       'transactions': state.transactions.map((e) => e.toJson()).toList(),
+      'recurringRules': state.recurringRules.map((e) => e.toJson()).toList(),
       'settings': _normalizedSettings(state.settings),
     };
-    _validateV3(payload);
+    _validateV4(payload);
     await _writePayload(payload);
   }
 }

@@ -9,7 +9,7 @@ Mizan is a responsive, local-first personal budget tracker built with Flutter We
 - Income and expense transactions with EGP amounts
 - Customizable expense categories and per-category budget limits
 - Mandatory first-launch Quick Setup with resumable local draft progress and budget plans
-- JSON backup export and validated restore (backup formats v1, v2, and v3)
+- JSON backup export and validated restore (backup formats v1, v2, v3, and v4)
 - About screen showing the app version and local-data privacy statement
 - Local persistence with SharedPreferences (browser local storage on Flutter Web)
 - Multi-tab change notifications within the same browser profile and origin
@@ -57,9 +57,9 @@ For Netlify, Cloudflare Pages, or another static host, use the same Flutter buil
 
 ## Important data model behavior
 
-- The SharedPreferences key remains `mizan_budget_state_v1`; the payload itself is now storage schema v3 and includes setup settings.
+- The SharedPreferences key remains `mizan_budget_state_v1`; the payload itself is now storage schema v4 and includes setup settings and recurring rules.
 - Schema v2 stores transaction `amount` and category `monthlyLimit` as integer piastres (100 piastres = EGP 1).
-- Existing v1 payloads without `schemaVersion` are migrated from EGP numeric values; existing v2 payloads are migrated to v3. Snapshots are retained before each migration. Existing payload presence auto-completes setup only during v2 → v3 migration.
+- Existing v1 payloads without `schemaVersion` are migrated from EGP numeric values; existing v2 payloads are upgraded through v3 to v4, and existing v3 payloads are migrated to v4. A pre-v4 snapshot is written before the primary payload is changed. Existing payload presence auto-completes setup only during v2 → v3 migration.
 - Budget limits belong to categories, not individual months. A category has one current limit; historical months are compared against that same current limit. Limits are not snapshotted per month.
 - Each browser tab uses the same origin/profile storage. Other tabs receive storage-change notifications and reload state, but simultaneous writes are not protected by an atomic cross-tab lock.
 
@@ -76,6 +76,6 @@ See [Architecture](docs/ARCHITECTURE.md), [storage migration and rollback](docs/
 
 ## Quick Setup
 
-A new browser starts with no demo records and must complete Quick Setup before reaching the dashboard. Setup is local to that browser profile; there is no login or backend. The wizard stores draft progress between steps and writes categories, category limits, the selected plan, and setup completion in one final state save. Existing v2 installations are marked complete during the one-time v2 → v3 migration; after migration, `settings.setupCompleted` alone controls the first-launch gate.
+A new browser starts with no demo records and must complete Quick Setup before reaching the dashboard. Setup is local to that browser profile; there is no login or backend. The wizard stores draft progress between steps and writes categories, category limits, the selected plan, and setup completion in one final state save. Existing v2 installations are marked complete during the one-time v2 → v3 migration; v3 → v4 preserves existing settings and adds an empty recurring-rule list. After migration, `settings.setupCompleted` alone controls the first-launch gate.
 
 Budget plans can be exported separately from full backups. Saving and Investments buckets are classified as saving contributions for analytics; Needs, Wants, and Giving are spending allocations.

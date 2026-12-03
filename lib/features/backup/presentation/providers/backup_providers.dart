@@ -6,6 +6,7 @@ import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../shared/data/data_sources/budget_storage_data_source.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../../recurring/presentation/providers/recurring_providers.dart';
 import '../../data/services/file_handler.dart';
 import '../../domain/entities/backup_data.dart';
 import '../../domain/services/backup_parser.dart';
@@ -37,6 +38,7 @@ class BackupService {
       exportedAt: DateTime.now(),
       categories: state.categories,
       transactions: state.transactions,
+      recurringRules: state.recurringRules,
       settings: state.settings,
     );
   }
@@ -46,6 +48,7 @@ class BackupService {
     return BackupParser.serializeBackup(
       categories: state.categories,
       transactions: state.transactions,
+      recurringRules: state.recurringRules,
       settings: state.settings,
     );
   }
@@ -72,6 +75,7 @@ class BackupService {
     final snapshotJson = BackupParser.serializeBackup(
       categories: previousState.categories,
       transactions: previousState.transactions,
+      recurringRules: previousState.recurringRules,
       settings: previousState.settings,
     );
 
@@ -104,6 +108,7 @@ class BackupService {
     final newState = BudgetStoredState(
       categories: backup.categories,
       transactions: backup.transactions,
+      recurringRules: backup.recurringRules,
       settings: restoredSettings,
     );
 
@@ -146,6 +151,7 @@ class BackupService {
     final previousState = BudgetStoredState(
       categories: snapshot.categories,
       transactions: snapshot.transactions,
+      recurringRules: snapshot.recurringRules,
       settings: snapshot.settings,
     );
 
@@ -165,5 +171,6 @@ class BackupService {
   void _invalidateDataProviders() {
     _ref.invalidate(categoryListNotifierProvider);
     _ref.invalidate(transactionListNotifierProvider);
+    _ref.invalidate(recurringRulesProvider);
   }
 }

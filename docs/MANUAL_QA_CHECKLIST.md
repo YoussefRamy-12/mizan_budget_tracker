@@ -149,7 +149,7 @@ Test transaction entry and display using the exact values below. Use the locale/
 - [ ] Complete one transaction and one backup restore at 200% scaling.
 
 
-## 11. Mandatory Quick Setup and schema v3
+## 11. Mandatory Quick Setup and schema v4
 
 Use a disposable browser profile for every first-launch and migration case.
 
@@ -161,7 +161,7 @@ Use a disposable browser profile for every first-launch and migration case.
 - [ ] Create a custom plan. Add/remove/rename buckets and categories. Confirm the total percentage updates and Continue is disabled unless percentages are whole integers totaling exactly 100%.
 - [ ] Edit category amounts on Review. Confirm each bucket's category amounts must sum exactly to its calculated amount and the full plan totals monthly income in integer piastres.
 - [ ] Simulate a failed storage write on the final step. Confirm categories, limits, and setupCompleted are not partially committed; a visible error remains on the wizard.
-- [ ] Complete setup successfully. Inspect the single schema v3 payload and confirm categories, limits, plan settings, and setupCompleted=true were committed together.
+- [ ] Complete setup successfully. Inspect the single schema v4 payload and confirm categories, limits, plan settings, and setupCompleted=true were committed together.
 - [ ] Restore a valid backup from the first welcome screen. Confirm the existing validation, 10 MB limit, pre-restore snapshot, and rollback protection remain active; successful restore completes setup.
 - [ ] Re-run Budget plan from the app menu with existing transactions. Confirm the preview offers merge/replace and that neither choice deletes transactions or leaves their category references invalid.
 - [ ] Export a plan JSON and confirm it contains only planVersion, name, buckets, percentages, and optional suggested category names. Confirm it contains no income or transaction data.
@@ -173,3 +173,21 @@ Use a disposable browser profile for every first-launch and migration case.
 - [ ] From Budget plan, choose Recalculate limits from plan. Confirm old and proposed amounts are previewed, Cancel makes no changes, and Confirm applies the proposed limits in one save.
 - [ ] Confirm backup v1 and v2 files still import; newly exported full backups use v3 and include settings.
 - [ ] Record the Analytics savings rate before and after recording a transaction against a saving-classified category. Confirm planned limits alone do not increase the savings rate.
+
+
+## 12. Recurring transactions
+
+- [ ] Create a daily expense rule and confirm it posts one transaction per due calendar date when the app opens.
+- [ ] Create weekly, monthly, and yearly rules; verify their anchors and intervals.
+- [ ] Create a monthly rule starting on the 31st. Verify February clamps to its final day and March returns to the 31st. Repeat across leap and non-leap years.
+- [ ] Close the app for several days, reopen, and confirm catch-up creates every missing occurrence up to today.
+- [ ] Trigger catch-up twice and verify the deterministic rule/date transaction IDs prevent duplicates.
+- [ ] Pause a rule, leave it paused across several due dates, resume it, and confirm only today's/future occurrences are posted; no paused-period backfill occurs.
+- [ ] Set an end date and verify no occurrence is posted after it. Set a future start date and verify no early posting.
+- [ ] Edit a rule after it has posted transactions. Confirm historical transactions remain unchanged and only future occurrences use the new values.
+- [ ] Delete a rule and accept the default keep-posted-transactions action. Verify posted transactions remain. Repeat and choose to delete posted transactions.
+- [ ] Verify the due-soon indicator appears only when the next occurrence is within the next seven calendar days.
+- [ ] Open two tabs and trigger catch-up around the same time. Confirm deterministic occurrence IDs avoid duplicate rows; record any unrelated concurrent-write race because browser storage has no atomic cross-tab lock.
+- [ ] Export a backup with recurring rules, restore it, and confirm rules and posted transaction metadata are retained. Import a v3 backup and confirm it remains valid with no recurring rules.
+- [ ] Migrate a schema v3 payload. Confirm the exact pre-v4 snapshot is written before the primary payload changes, the new recurringRules array is empty, and repeated loads do not migrate again.
+- [ ] Create more than 366 due occurrences for a rule. Confirm one run processes no more than 366 and a later run continues from the saved progress date.

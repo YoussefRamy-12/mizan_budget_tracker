@@ -451,7 +451,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Export all transactions, categories, and budgets stored on this device into a standardized JSON backup file.',
+                          'Export all transactions, recurring rules, categories, and budgets stored on this device into a standardized JSON backup file.',
                           style: TextStyle(
                             fontSize: 13,
                             color:
@@ -487,7 +487,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               const SizedBox(height: 6),
                               Text('• Categories: ${categories.length}'),
                               Text('• Transactions: ${transactions.length}'),
-                              const Text('• Format: Mizan Backup v2 (JSON)'),
+                              const Text('• Format: Mizan Backup v4 (JSON)'),
                             ],
                           ),
                         ),
@@ -554,7 +554,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             controller: _pasteCtrl,
                             maxLines: 4,
                             decoration: const InputDecoration(
-                              hintText: 'Paste {"version": 2, ...} here',
+                              hintText: 'Paste {"version": 4, ...} here',
                               contentPadding: EdgeInsets.all(10),
                             ),
                           ),
