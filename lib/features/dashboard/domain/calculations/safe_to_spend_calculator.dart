@@ -104,11 +104,12 @@ class SafeToSpendCalculator {
             .where(byId.containsKey)
             .toSet()
             .toList();
-        if (ids.isNotEmpty)
+        if (ids.isNotEmpty) {
           buckets.add(_BucketInput(
               id: bucket['id'] as String? ?? 'spending_${buckets.length}',
               name: bucket['name'] as String? ?? 'Spending',
               categoryIds: ids));
+        }
       }
     }
     final spendIds = buckets.expand((bucket) => bucket.categoryIds).toSet();
@@ -173,21 +174,26 @@ class SafeToSpendCalculator {
       List<MoneyTransaction> transactions, DateTime today, DateTime end) {
     final posted = <String>{};
     for (final t in transactions) {
-      if (t.recurringRuleId != null && t.occurrenceDate != null)
+      if (t.recurringRuleId != null && t.occurrenceDate != null) {
         posted.add('${t.recurringRuleId}:${_key(t.occurrenceDate!)}');
+      }
     }
     final result = <UpcomingSafeBill>[];
     for (final rule in rules) {
       if (rule.isPaused ||
           rule.type != TxType.expense ||
-          !spendIds.contains(rule.categoryId)) continue;
+          !spendIds.contains(rule.categoryId)) {
+        continue;
+      }
       var cursor = _dateOnly(rule.lastPostedDate);
       if (cursor.isBefore(today)) cursor = today;
       while (true) {
         final occurrence = recurrenceEngine.nextOccurrence(rule, after: cursor);
         if (occurrence == null ||
             occurrence.isAfter(end) ||
-            !occurrence.isAfter(today)) break;
+            !occurrence.isAfter(today)) {
+          break;
+        }
         if (!posted.contains('${rule.id}:${_key(occurrence)}')) {
           result.add(UpcomingSafeBill(
               ruleId: rule.id,
