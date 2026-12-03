@@ -53,6 +53,7 @@ class _SafeToSpendCardContent extends StatelessWidget {
           child: GlassCard(
             dark: dark,
             padding: const EdgeInsets.all(AppDesignTokens.space5),
+            borderRadius: AppDesignTokens.radiusHero,
             child: Row(
               children: [
                 Container(
@@ -178,7 +179,7 @@ class SafeToSpendBreakdownSheet extends StatelessWidget {
                 text: result.daysLeft.toString(),
               ),
               if (result.buckets.isNotEmpty) ...[
-                const SizedBox(height: 18),
+                const SizedBox(height: AppDesignTokens.space4),
                 Text(AppStrings.safeToSpendBucketRemaining,
                     style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: AppDesignTokens.space2),
@@ -199,7 +200,7 @@ class SafeToSpendBreakdownSheet extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleSmall),
               if (result.upcomingBills.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.only(top: AppDesignTokens.space2),
                   child: Text(
                     AppStrings.safeToSpendNoUpcomingBills,
                     style: TextStyle(color: colors.onSurfaceVariant),
