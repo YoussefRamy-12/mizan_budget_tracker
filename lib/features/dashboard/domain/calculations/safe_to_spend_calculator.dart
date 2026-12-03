@@ -43,7 +43,14 @@ class SafeToSpendResult {
   final int spendablePool;
   final int spentBeforeToday;
   final List<SafeToSpendBucket> buckets;
-  int get upcomingBillsTotal => upcomingBills.fold(0, (sum, bill) => sum + bill.amountMinorUnits);
+  int get upcomingBillsTotal {
+    final total = upcomingBills.fold<BigInt>(
+      BigInt.zero,
+      (sum, bill) => sum + BigInt.from(bill.amountMinorUnits),
+    );
+    final maximum = BigInt.from(MoneyUnits.maximumSafeMinorUnits);
+    return total > maximum ? MoneyUnits.maximumSafeMinorUnits : total.toInt();
+  }
   static const int tightThresholdNumerator = 20;
   static const int tightThresholdDenominator = 100;
 }
