@@ -20,6 +20,7 @@ class BudgetStoredState {
       'currency': 'EGP',
       'plan': null,
       'draft': null,
+      'lastBackupExportedAt': null,
     },
   });
   final List<BudgetCategory> categories;
@@ -75,6 +76,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           'currency': 'EGP',
           'plan': null,
           'draft': null,
+          'lastBackupExportedAt': null,
         },
       );
       // Keep an empty browser genuinely uninitialized until the user saves a
@@ -174,10 +176,12 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         'currency': 'EGP',
         'plan': null,
         'draft': null,
+        'lastBackupExportedAt': null,
       };
 
   Map<String, dynamic> _normalizedSettings(dynamic value) {
     final settings = Map<String, dynamic>.from(value as Map);
+    settings.putIfAbsent('lastBackupExportedAt', () => null);
     const steps = {
       'welcome',
       'currency',
@@ -338,6 +342,12 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         (value['monthlyIncomeMinor'] as int) >
             MoneyUnits.maximumSafeMinorUnits ||
         value['currency'] != 'EGP' ||
+        (value['lastBackupExportedAt'] != null &&
+            (value['lastBackupExportedAt'] is! String ||
+                DateTime.tryParse(
+                      value['lastBackupExportedAt'] as String,
+                    ) ==
+                    null)) ||
         (value['plan'] != null && value['plan'] is! Map) ||
         (value['draft'] != null && value['draft'] is! Map)) {
       throw const FormatException('Invalid settings in schema v3.');

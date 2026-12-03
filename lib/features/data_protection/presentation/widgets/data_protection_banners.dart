@@ -3,7 +3,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/strings/app_strings.dart';
 import '../providers/data_protection_providers.dart';
+
+class BackupStatusText extends ConsumerWidget {
+  const BackupStatusText({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final backupAt = ref.watch(dataProtectionControllerProvider).lastBackupAt;
+    final label = backupAt == null
+        ? AppStrings.neverBackedUp
+        : AppStrings.lastBackupLabel(
+            DateFormat('d MMM yyyy, HH:mm').format(backupAt),
+          );
+    return Text(
+      label,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+    );
+  }
+}
 
 class DataProtectionBanners extends ConsumerWidget {
   const DataProtectionBanners({
@@ -51,7 +72,9 @@ class DataProtectionBanners extends ConsumerWidget {
               title: 'It’s time to back up your data',
               message: protection.lastBackupAt == null
                   ? 'You have transactions but have not exported a backup yet.'
-                  : 'Your last successful backup was ${DateFormat('d MMM yyyy').format(protection.lastBackupAt!)}. Export a fresh copy to protect recent changes.',
+                  : AppStrings.backupReminderLastExported(
+                      DateFormat('d MMM yyyy').format(protection.lastBackupAt!),
+                    ),
               actionLabel: 'Back up now',
               onAction: onOpenBackup,
               onDismiss: controller.snoozeBackupReminder,
@@ -109,8 +132,10 @@ class _ProtectionBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   message,

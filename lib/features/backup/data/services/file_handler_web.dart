@@ -8,10 +8,31 @@ import '../../domain/services/backup_parser.dart';
 Future<void> downloadFileImpl({
   required String fileName,
   required String content,
+}) =>
+    _downloadTextFile(
+      fileName: fileName,
+      content: content,
+      mimeType: 'application/json;charset=utf-8',
+    );
+
+Future<void> downloadCsvFileImpl({
+  required String fileName,
+  required String content,
+}) =>
+    _downloadTextFile(
+      fileName: fileName,
+      content: content,
+      mimeType: 'text/csv;charset=utf-8',
+    );
+
+Future<void> _downloadTextFile({
+  required String fileName,
+  required String content,
+  required String mimeType,
 }) async {
   final blob = web.Blob(
     [content.toJS].toJS,
-    web.BlobPropertyBag(type: 'application/json;charset=utf-8'),
+    web.BlobPropertyBag(type: mimeType),
   );
   final url = web.URL.createObjectURL(blob);
   final anchor = web.HTMLAnchorElement()
@@ -24,7 +45,6 @@ Future<void> downloadFileImpl({
     anchor.click();
   } finally {
     anchor.remove();
-    // Allow the browser to start reading the Blob before releasing its URL.
     await Future<void>.delayed(const Duration(seconds: 1));
     web.URL.revokeObjectURL(url);
   }
@@ -44,8 +64,6 @@ Future<String?> pickFileImpl() async {
   final changeListener = ((web.Event _) => finish()).toJS;
   final cancelListener = ((web.Event _) => finish()).toJS;
   final focusListener = ((web.Event _) {
-    // Some browsers do not dispatch the input's "cancel" event. Returning
-    // focus means the native picker has closed; wait briefly for "change".
     Future<void>.delayed(const Duration(milliseconds: 300), finish);
   }).toJS;
 
@@ -57,7 +75,6 @@ Future<String?> pickFileImpl() async {
     web.document.body?.append(input);
     input.click();
     await completed.future;
-
     final file = input.files?.item(0);
     if (file == null) return null;
     if (file.size > BackupParser.maximumFileSizeBytes) {
@@ -65,7 +82,6 @@ Future<String?> pickFileImpl() async {
         'Backup file is too large. Maximum supported size is 10 MB.',
       );
     }
-
     return (await file.text().toDart).toDart;
   } finally {
     input.removeEventListener('change', changeListener);

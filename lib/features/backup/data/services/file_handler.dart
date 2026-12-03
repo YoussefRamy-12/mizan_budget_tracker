@@ -8,5 +8,11 @@ abstract final class FileHandler {
   }) =>
       downloadFileImpl(fileName: fileName, content: content);
 
+  static Future<void> downloadCsv({
+    required String fileName,
+    required String content,
+  }) =>
+      downloadCsvFileImpl(fileName: fileName, content: content);
+
   static Future<String?> pickJsonFile() => pickFileImpl();
 }
