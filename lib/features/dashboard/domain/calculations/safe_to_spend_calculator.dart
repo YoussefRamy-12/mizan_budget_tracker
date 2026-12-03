@@ -65,7 +65,7 @@ class SafeToSpendCalculator {
         final bucket = Map<String, dynamic>.from(raw);
         if (bucket['type'] != 'spending') continue;
         final ids = (bucket['categoryIds'] as List? ?? const []).whereType<String>().where(byId.containsKey).toSet().toList();
-        if (ids.isNotEmpty) buckets.add(_BucketInput(id: bucket['id'] as String? ?? 'spending_\${buckets.length}', name: bucket['name'] as String? ?? 'Spending', categoryIds: ids));
+        if (ids.isNotEmpty) buckets.add(_BucketInput(id: bucket['id'] as String? ?? 'spending_${buckets.length}', name: bucket['name'] as String? ?? 'Spending', categoryIds: ids));
       }
     }
     final spendIds = buckets.expand((bucket) => bucket.categoryIds).toSet();
@@ -97,7 +97,7 @@ class SafeToSpendCalculator {
   List<UpcomingSafeBill> _bills(List<RecurringRule> rules, Set<String> spendIds, List<MoneyTransaction> transactions, DateTime today, DateTime end) {
     final posted = <String>{};
     for (final t in transactions) {
-      if (t.recurringRuleId != null && t.occurrenceDate != null) posted.add('\${t.recurringRuleId}:\${_key(t.occurrenceDate!)}');
+      if (t.recurringRuleId != null && t.occurrenceDate != null) posted.add('${t.recurringRuleId}:${_key(t.occurrenceDate!)}');
     }
     final result = <UpcomingSafeBill>[];
     for (final rule in rules) {
@@ -107,7 +107,7 @@ class SafeToSpendCalculator {
       while (true) {
         final occurrence = recurrenceEngine.nextOccurrence(rule, after: cursor);
         if (occurrence == null || occurrence.isAfter(end) || !occurrence.isAfter(today)) break;
-        if (!posted.contains('\${rule.id}:\${_key(occurrence)}')) {
+        if (!posted.contains('${rule.id}:${_key(occurrence)}')) {
           result.add(UpcomingSafeBill(ruleId: rule.id, title: rule.title, categoryId: rule.categoryId, amountMinorUnits: rule.amountMinorUnits, date: occurrence));
         }
         cursor = occurrence;
@@ -118,7 +118,7 @@ class SafeToSpendCalculator {
   }
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
-  static String _key(DateTime d) => '\${d.year.toString().padLeft(4, '0')}-\${d.month.toString().padLeft(2, '0')}-\${d.day.toString().padLeft(2, '0')}';
+  static String _key(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   static BigInt _floorDivide(BigInt n, int d) {
     final divisor = BigInt.from(d);
     final q = n ~/ divisor;
