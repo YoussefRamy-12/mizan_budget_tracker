@@ -6,7 +6,7 @@ import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../backup/data/services/file_handler.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
-import '../domain/services/csv_exporter.dart';
+import '../../domain/services/csv_exporter.dart';
 import '../providers/transaction_providers.dart';
 
 typedef CsvDownloadCallback = Future<void> Function({
@@ -103,7 +103,7 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
 
       final timestamp = DateFormat('yyyy-MM-dd_HHmm').format(DateTime.now());
       await ref.read(csvDownloadCallbackProvider)(
-        fileName: 'mizan_transactions_' + timestamp + '.csv',
+        fileName: 'mizan_transactions_${timestamp}.csv',
         content: result.content!,
       );
       if (!mounted) return;
