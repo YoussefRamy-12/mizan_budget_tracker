@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/formatting/currency_formatters.dart';
+import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/strings/app_strings.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../domain/calculations/safe_to_spend_calculator.dart';
@@ -41,28 +42,28 @@ class _SafeToSpendCardContent extends StatelessWidget {
     final daily = result.dailyAllowance < 0 ? 0 : result.dailyAllowance;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: AppDesignTokens.space5),
       child: Material(
-        color: Colors.transparent,
+        type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppDesignTokens.radiusHero),
           onTap: result.status == SafeToSpendStatus.noBudget
               ? null
               : () => showSafeToSpendBreakdown(context, result),
           child: GlassCard(
             dark: dark,
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppDesignTokens.space5),
             child: Row(
               children: [
                 Container(
-                  width: 4,
-                  height: 76,
+                  width: AppDesignTokens.space1,
+                  constraints: const BoxConstraints(minHeight: AppDesignTokens.space8 * 2),
                   decoration: BoxDecoration(
                     color: tint,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppDesignTokens.radiusSmall),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppDesignTokens.space4),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +79,7 @@ class _SafeToSpendCardContent extends StatelessWidget {
                               color: colors.onSurface,
                             ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppDesignTokens.space2),
                       Text(
                         result.status == SafeToSpendStatus.noBudget
                             ? AppStrings.safeToSpendNoBudgetDescription
@@ -94,7 +95,7 @@ class _SafeToSpendCardContent extends StatelessWidget {
                             ),
                       ),
                       if (result.status != SafeToSpendStatus.noBudget) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppDesignTokens.space2),
                         Text(
                           _statusLabel(result.status),
                           style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -144,7 +145,7 @@ class SafeToSpendBreakdownSheet extends StatelessWidget {
     final dateFormat = DateFormat('MMM d');
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: const EdgeInsets.fromLTRB(AppDesignTokens.space5, AppDesignTokens.space2, AppDesignTokens.space5, AppDesignTokens.space6),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,7 +153,7 @@ class SafeToSpendBreakdownSheet extends StatelessWidget {
             children: [
               Text(AppStrings.safeToSpendBreakdown,
                   style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppDesignTokens.space4),
               _BreakdownRow(
                 label: AppStrings.safeToSpendPool,
                 value: result.spendablePool,
@@ -173,9 +174,9 @@ class SafeToSpendBreakdownSheet extends StatelessWidget {
                 const SizedBox(height: 18),
                 Text(AppStrings.safeToSpendBucketRemaining,
                     style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppDesignTokens.space2),
                 ...result.buckets.map((bucket) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      padding: const EdgeInsets.symmetric(vertical: AppDesignTokens.space1),
                       child: Row(
                         children: [
                           Expanded(child: Text(bucket.name)),
@@ -223,7 +224,7 @@ class _BreakdownRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.symmetric(vertical: AppDesignTokens.space1),
         child: Row(
           children: [
             Expanded(child: Text(label)),
