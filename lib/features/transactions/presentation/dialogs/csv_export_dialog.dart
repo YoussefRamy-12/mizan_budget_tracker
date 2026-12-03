@@ -129,6 +129,10 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final transactionsState = ref.watch(transactionListNotifierProvider);
+    final categoriesState = ref.watch(categoryListNotifierProvider);
+    final isDataLoading =
+        transactionsState.isLoading || categoriesState.isLoading;
     final colors = Theme.of(context).colorScheme;
     return AlertDialog(
       title: const Text(AppStrings.csvExportTitle),
@@ -205,8 +209,8 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
           child: const Text(AppStrings.csvCancel),
         ),
         FilledButton.icon(
-          onPressed: _isExporting ? null : _export,
-          icon: _isExporting
+          onPressed: _isExporting || isDataLoading ? null : _export,
+          icon: _isExporting || isDataLoading
               ? const SizedBox.square(
                   dimension: AppDesignTokens.space4,
                   child: CircularProgressIndicator(strokeWidth: 2),
