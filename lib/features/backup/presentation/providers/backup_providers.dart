@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
+import '../../../data_protection/presentation/providers/data_protection_providers.dart';
 import '../../../shared/data/data_sources/budget_storage_data_source.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
@@ -175,6 +176,7 @@ class BackupService {
     }
 
     await _preferences.remove(pendingRestoreConfirmationSnapshotKey);
+    await _syncBackupTimestamp(restoredSettings);
     _invalidateDataProviders();
     _ref.invalidate(restoreSnapshotExistsProvider);
   }
@@ -206,8 +208,19 @@ class BackupService {
       );
     }
 
+    await _syncBackupTimestamp(previousState.settings);
     _invalidateDataProviders();
     _ref.invalidate(restoreSnapshotExistsProvider);
+  }
+
+  Future<void> _syncBackupTimestamp(Map<String, dynamic> settings) async {
+    final raw = settings['lastBackupExportedAt'];
+    if (raw is String) {
+      await _preferences.setString(lastSuccessfulBackupKey, raw);
+    } else {
+      await _preferences.remove(lastSuccessfulBackupKey);
+    }
+    _ref.invalidate(dataProtectionControllerProvider);
   }
 
   void _invalidateDataProviders() {

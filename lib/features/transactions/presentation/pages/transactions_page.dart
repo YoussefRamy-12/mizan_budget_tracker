@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/strings/app_strings.dart';
+import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../dialogs/add_transaction_dialog.dart';
+import '../dialogs/csv_export_dialog.dart';
 import '../providers/transaction_providers.dart';
 import '../widgets/transaction_tile.dart';
 
@@ -29,9 +32,20 @@ class TransactionsPage extends ConsumerWidget {
         SectionHeader(
           title: 'Your activity',
           subtitle: '${filtered.length} transactions',
-          trailing: IconButton(
-            onPressed: () => AddTransactionDialog.show(context),
-            icon: const Icon(Icons.add_circle_outline),
+          trailing: Wrap(
+            spacing: AppDesignTokens.space2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: () => CsvExportDialog.show(context),
+                icon: const Icon(Icons.download_outlined),
+                label: const Text(AppStrings.exportCsv),
+              ),
+              IconButton(
+                onPressed: () => AddTransactionDialog.show(context),
+                icon: const Icon(Icons.add_circle_outline),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 14),

@@ -73,18 +73,21 @@ void main() {
     await prefs.setBool(firstLaunchDismissedKey, true);
     await tester.pumpWidget(createHarness(prefs, transactions: 1));
 
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(DataProtectionBanners)),
-    );
-    await container
-        .read(dataProtectionControllerProvider.notifier)
-        .snoozeBackupReminder(now: now);
+    await tester.tap(find.text('Remind me in 7 days'));
     await tester.pumpAndSettle();
 
     expect(find.text('It’s time to back up your data'), findsNothing);
+    final snoozedUntil =
+        DateTime.parse(prefs.getString(backupReminderSnoozedUntilKey)!);
     expect(
-      DateTime.parse(prefs.getString(backupReminderSnoozedUntilKey)!),
-      now.add(backupReminderSnoozeDuration),
+      snoozedUntil.isAfter(now.add(backupReminderSnoozeDuration)),
+      isTrue,
+    );
+    expect(
+      snoozedUntil.isBefore(
+        now.add(backupReminderSnoozeDuration).add(const Duration(seconds: 1)),
+      ),
+      isTrue,
     );
   });
 
@@ -101,13 +104,13 @@ void main() {
     expect(find.text('It’s time to back up your data'), findsNothing);
   });
 
-  testWidgets('does not remind before fourteen days', (tester) async {
+  testWidgets('does not remind before thirty days', (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(firstLaunchDismissedKey, true);
     await prefs.setString(
       lastSuccessfulBackupKey,
       DateTime.now()
-          .subtract(const Duration(days: 14))
+          .subtract(const Duration(days: 30))
           .add(const Duration(minutes: 1))
           .toIso8601String(),
     );
@@ -116,18 +119,33 @@ void main() {
     expect(find.text('It’s time to back up your data'), findsNothing);
   });
 
-  testWidgets('reminds when the last backup is older than fourteen days',
+  testWidgets('reminds when the last backup is older than thirty days',
       (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(firstLaunchDismissedKey, true);
     await prefs.setString(
       lastSuccessfulBackupKey,
-      DateTime.now().subtract(const Duration(days: 15)).toIso8601String(),
+      DateTime.now().subtract(const Duration(days: 31)).toIso8601String(),
     );
-    await tester.pumpWidget(createHarness(prefs));
+    await tester.pumpWidget(createHarness(prefs, transactions: 1));
 
     expect(find.text('It’s time to back up your data'), findsOneWidget);
   });
+
+  testWidgets(
+    'does not remind about an old backup when there are no transactions',
+    (tester) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(firstLaunchDismissedKey, true);
+      await prefs.setString(
+        lastSuccessfulBackupKey,
+        DateTime.now().subtract(const Duration(days: 60)).toIso8601String(),
+      );
+      await tester.pumpWidget(createHarness(prefs, transactions: 0));
+
+      expect(find.text('It’s time to back up your data'), findsNothing);
+    },
+  );
 
   testWidgets('records the timestamp after a successful export',
       (tester) async {
@@ -147,6 +165,12 @@ void main() {
     expect(find.text('It’s time to back up your data'), findsNothing);
     expect(
       DateTime.parse(prefs.getString(lastSuccessfulBackupKey)!),
+      exportedAt,
+    );
+    final stored =
+        await container.read(budgetStorageDataSourceProvider).loadState();
+    expect(
+      DateTime.parse(stored.settings['lastBackupExportedAt'] as String),
       exportedAt,
     );
   });

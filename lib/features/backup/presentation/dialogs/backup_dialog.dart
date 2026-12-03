@@ -7,6 +7,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../data_protection/data/storage_persistence_status.dart';
 import '../../../data_protection/presentation/providers/data_protection_providers.dart';
+import '../../../data_protection/presentation/widgets/data_protection_banners.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../data/services/file_handler.dart';
 import '../../domain/entities/backup_data.dart';
@@ -324,9 +325,6 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       StoragePersistenceStatus.error =>
         'Could not determine browser storage protection',
     };
-    final lastBackupLabel = protection.lastBackupAt == null
-        ? 'No successful backup export recorded'
-        : 'Last backup: ${DateFormat('d MMM yyyy, HH:mm').format(protection.lastBackupAt!)}';
 
     return AlertDialog(
       scrollable: true,
@@ -404,11 +402,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    lastBackupLabel,
-                    style: const TextStyle(
-                        fontSize: 11, fontWeight: FontWeight.w600),
-                  ),
+                  const BackupStatusText(),
                 ],
               ),
             ),
