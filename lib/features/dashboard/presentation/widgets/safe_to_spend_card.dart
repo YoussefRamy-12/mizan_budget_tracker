@@ -57,10 +57,12 @@ class _SafeToSpendCardContent extends StatelessWidget {
               children: [
                 Container(
                   width: AppDesignTokens.space1,
-                  constraints: const BoxConstraints(minHeight: AppDesignTokens.space8 * 2),
+                  constraints: const BoxConstraints(
+                      minHeight: AppDesignTokens.space8 * 2),
                   decoration: BoxDecoration(
                     color: tint,
-                    borderRadius: BorderRadius.circular(AppDesignTokens.radiusSmall),
+                    borderRadius:
+                        BorderRadius.circular(AppDesignTokens.radiusSmall),
                   ),
                 ),
                 const SizedBox(width: AppDesignTokens.space4),
@@ -98,10 +100,11 @@ class _SafeToSpendCardContent extends StatelessWidget {
                         const SizedBox(height: AppDesignTokens.space2),
                         Text(
                           _statusLabel(result.status),
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                color: tint,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
+                                    color: tint,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                         ),
                       ],
                     ],
@@ -145,7 +148,11 @@ class SafeToSpendBreakdownSheet extends StatelessWidget {
     final dateFormat = DateFormat('MMM d');
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppDesignTokens.space5, AppDesignTokens.space2, AppDesignTokens.space5, AppDesignTokens.space6),
+        padding: const EdgeInsets.fromLTRB(
+            AppDesignTokens.space5,
+            AppDesignTokens.space2,
+            AppDesignTokens.space5,
+            AppDesignTokens.space6),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,7 +183,8 @@ class SafeToSpendBreakdownSheet extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: AppDesignTokens.space2),
                 ...result.buckets.map((bucket) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppDesignTokens.space1),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: AppDesignTokens.space1),
                       child: Row(
                         children: [
                           Expanded(child: Text(bucket.name)),

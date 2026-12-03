@@ -6,7 +6,8 @@ import '../../domain/calculations/safe_to_spend_calculator.dart';
 final safeToSpendClockProvider =
     Provider<DateTime Function()>((ref) => DateTime.now);
 
-final safeToSpendResultProvider = FutureProvider<SafeToSpendResult>((ref) async {
+final safeToSpendResultProvider =
+    FutureProvider<SafeToSpendResult>((ref) async {
   ref.watch(storageChangesProvider);
   final state = await ref.watch(budgetStorageDataSourceProvider).loadState();
   return SafeToSpendCalculator(

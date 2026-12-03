@@ -6,37 +6,75 @@ import 'package:budget_glass/features/dashboard/domain/calculations/safe_to_spen
 import 'package:budget_glass/features/dashboard/presentation/providers/safe_to_spend_providers.dart';
 import 'package:budget_glass/features/dashboard/presentation/widgets/safe_to_spend_card.dart';
 
-SafeToSpendResult result({SafeToSpendStatus status=SafeToSpendStatus.onTrack,int safe=5000,int daily=7000,List<UpcomingSafeBill> bills=const[]}) => SafeToSpendResult(
- dailyAllowance:daily,safeToSpendToday:safe,spendingToday:1000,remainingAtStartOfToday:100000,
- upcomingBills:bills,daysLeft:10,status:status,spendablePool:150000,spentBeforeToday:50000,buckets:const[],
-);
+SafeToSpendResult result(
+        {SafeToSpendStatus status = SafeToSpendStatus.onTrack,
+        int safe = 5000,
+        int daily = 7000,
+        List<UpcomingSafeBill> bills = const []}) =>
+    SafeToSpendResult(
+      dailyAllowance: daily,
+      safeToSpendToday: safe,
+      spendingToday: 1000,
+      remainingAtStartOfToday: 100000,
+      upcomingBills: bills,
+      daysLeft: 10,
+      status: status,
+      spendablePool: 150000,
+      spentBeforeToday: 50000,
+      buckets: const [],
+    );
 
-void main(){
- testWidgets('shows safe-to-spend amount, daily line and status', (tester) async {
-  final value=result(bills:[UpcomingSafeBill(ruleId:'rent',title:'Rent',categoryId:'home',amountMinorUnits:2000,date:DateTime(2026,12,20))]);
-  await tester.pumpWidget(ProviderScope(overrides:[safeToSpendResultProvider.overrideWith((ref)=>Future.value(value))],child:const MaterialApp(home:Scaffold(body:SafeToSpendCard()))));
-  await tester.pumpAndSettle();
-  expect(find.text(AppStrings.safeToSpendHeadline('EGP 50')),findsOneWidget);
-  expect(find.text(AppStrings.safeToSpendSummary('EGP 70',10,'EGP 20')),findsOneWidget);
-  expect(find.text(AppStrings.safeToSpendOnTrack),findsOneWidget);
- });
+void main() {
+  testWidgets('shows safe-to-spend amount, daily line and status',
+      (tester) async {
+    final value = result(bills: [
+      UpcomingSafeBill(
+          ruleId: 'rent',
+          title: 'Rent',
+          categoryId: 'home',
+          amountMinorUnits: 2000,
+          date: DateTime(2026, 12, 20))
+    ]);
+    await tester.pumpWidget(ProviderScope(overrides: [
+      safeToSpendResultProvider.overrideWith((ref) => Future.value(value))
+    ], child: const MaterialApp(home: Scaffold(body: SafeToSpendCard()))));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.safeToSpendHeadline('EGP 50')), findsOneWidget);
+    expect(find.text(AppStrings.safeToSpendSummary('EGP 70', 10, 'EGP 20')),
+        findsOneWidget);
+    expect(find.text(AppStrings.safeToSpendOnTrack), findsOneWidget);
+  });
 
- testWidgets('no budget shows setup prompt instead of a negative amount', (tester) async {
-  final value=result(status:SafeToSpendStatus.noBudget,safe:-5000,daily:-4000);
-  await tester.pumpWidget(ProviderScope(overrides:[safeToSpendResultProvider.overrideWith((ref)=>Future.value(value))],child:const MaterialApp(home:Scaffold(body:SafeToSpendCard()))));
-  await tester.pumpAndSettle();
-  expect(find.text(AppStrings.safeToSpendSetupPrompt),findsOneWidget);
-  expect(find.textContaining('EGP -'),findsNothing);
- });
+  testWidgets('no budget shows setup prompt instead of a negative amount',
+      (tester) async {
+    final value =
+        result(status: SafeToSpendStatus.noBudget, safe: -5000, daily: -4000);
+    await tester.pumpWidget(ProviderScope(overrides: [
+      safeToSpendResultProvider.overrideWith((ref) => Future.value(value))
+    ], child: const MaterialApp(home: Scaffold(body: SafeToSpendCard()))));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.safeToSpendSetupPrompt), findsOneWidget);
+    expect(find.textContaining('EGP -'), findsNothing);
+  });
 
- testWidgets('tap opens breakdown with upcoming bill names and dates', (tester) async {
-  final value=result(bills:[UpcomingSafeBill(ruleId:'rent',title:'Rent payment',categoryId:'home',amountMinorUnits:2000,date:DateTime(2026,12,20))]);
-  await tester.pumpWidget(ProviderScope(overrides:[safeToSpendResultProvider.overrideWith((ref)=>Future.value(value))],child:const MaterialApp(home:Scaffold(body:SafeToSpendCard()))));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(AppStrings.safeToSpendOnTrack));
-  await tester.pumpAndSettle();
-  expect(find.text(AppStrings.safeToSpendBreakdown),findsOneWidget);
-  expect(find.text('Rent payment'),findsOneWidget);
-  expect(find.text('Dec 20'),findsOneWidget);
- });
+  testWidgets('tap opens breakdown with upcoming bill names and dates',
+      (tester) async {
+    final value = result(bills: [
+      UpcomingSafeBill(
+          ruleId: 'rent',
+          title: 'Rent payment',
+          categoryId: 'home',
+          amountMinorUnits: 2000,
+          date: DateTime(2026, 12, 20))
+    ]);
+    await tester.pumpWidget(ProviderScope(overrides: [
+      safeToSpendResultProvider.overrideWith((ref) => Future.value(value))
+    ], child: const MaterialApp(home: Scaffold(body: SafeToSpendCard()))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.safeToSpendOnTrack));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.safeToSpendBreakdown), findsOneWidget);
+    expect(find.text('Rent payment'), findsOneWidget);
+    expect(find.text('Dec 20'), findsOneWidget);
+  });
 }
