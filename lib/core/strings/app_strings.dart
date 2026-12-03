@@ -30,6 +30,5 @@ abstract final class AppStrings {
   static const neverBackedUp = 'Never backed up';
   static String lastBackupLabel(String date) => 'Last backup: $date';
   static String backupReminderLastExported(String date) =>
-      'Your last successful backup was $date. '
-      'Export a fresh copy to protect recent changes.';
+      'Your last successful backup was $date. Export a fresh copy to protect recent changes.';
 }
