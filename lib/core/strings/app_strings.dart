@@ -52,4 +52,52 @@ abstract final class AppStrings {
   static const safeToSpendBucketRemaining = 'Bucket remaining';
   static const safeToSpendUpcomingBillList = 'Upcoming bill details';
   static const safeToSpendNoUpcomingBills = 'No upcoming bills this period.';
+
+  static const planHealthTitle = 'Plan health';
+  static const planHealthHealthy = 'Healthy';
+  static const planHealthAttention = 'Needs attention';
+  static const planHealthOffTrack = 'Off track';
+  static const planHealthHealthyDescription =
+      'Your spending is within its expected pace.';
+  static const planHealthAttentionDescription =
+      'Some categories are moving ahead of their expected pace.';
+  static const planHealthOffTrackDescription =
+      'Your plan is off track. Review the categories and shared spending balance.';
+  static const planHealthCategoriesHeading = 'Categories to review';
+  static const planHealthBucketHeading = 'Spending bucket pace';
+  static const planHealthSavingsHeading = 'Savings contributions';
+  static const planHealthNoDrivers = 'No category needs attention right now.';
+  static const planHealthSharedPoolWarning =
+      'The shared safe-to-spend pool is overspent.';
+  static const planHealthSavingsNoTargetMessage =
+      'No contribution target is set for this savings bucket.';
+  static const paceOnTrack = 'On track';
+  static const paceWatch = 'Watch';
+  static const paceOverPace = 'Ahead of pace';
+  static const paceExceeded = 'Over budget';
+  static const paceNoLimit = 'No limit';
+  static const paceExpectedByToday = 'Expected by today';
+  static String paceProgressSemantics(String status) =>
+      'Category spending pace: $status. The vertical marker shows expected spending by today.';
+  static String planHealthAheadDriver(String category, String amount) =>
+      '$category is ahead of pace by $amount.';
+  static String planHealthExceededDriver(String category, String amount) =>
+      '$category is over its limit by $amount.';
+  static String planHealthSharedPoolDriver(String category) =>
+      '$category is within its category limit; the shared spending pool is overspent.';
+  static String planHealthBucketSummary(
+    String bucket,
+    String status,
+    String spent,
+    String limit,
+  ) =>
+      '$bucket: $status — $spent of $limit spent.';
+  static String planHealthSavingsSummary(
+    String bucket,
+    String contributed,
+    String target,
+  ) =>
+      '$bucket: $contributed contributed of $target target.';
+  static String planHealthSavingsNoTarget(String bucket) =>
+      '$bucket: $planHealthSavingsNoTargetMessage';
 }
