@@ -481,11 +481,11 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                             (_direction == TxType.expense && _category == null)
                         ? null
                         : _confirm,
-                    child: Text(_parsedMessages.length > 1 &&
-                            _currentIndex + 1 < _parsedMessages.length
-                        ? AppStrings.pasteSaveAndContinue
-                        : _direction == TxType.income &&
-                                _parsedMessages.length == 1
+                    child: Text(_parsedMessages.length > 1
+                        ? _currentIndex + 1 < _parsedMessages.length
+                            ? AppStrings.pasteSaveAndContinue
+                            : AppStrings.pasteConfirmSaveTransaction
+                        : _direction == TxType.income
                             ? AppStrings.pasteContinueIncome
                             : AppStrings.pasteConfirmSave),
                   ),
