@@ -221,7 +221,8 @@ class DashboardPage extends ConsumerWidget {
                                       CategoryPaceIndicator(
                                         categoryId: cat.id,
                                         fallback: ClipRRect(
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
                                           child: LinearProgressIndicator(
                                             value: pct,
                                             minHeight: 5,

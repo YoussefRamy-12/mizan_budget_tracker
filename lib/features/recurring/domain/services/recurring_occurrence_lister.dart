@@ -125,6 +125,5 @@ class RecurringOccurrenceLister {
     return List.unmodifiable(result);
   }
 
-  String _key(String ruleId, DateTime date) =>
-      '$ruleId:${dateOnlyKey(date)}';
+  String _key(String ruleId, DateTime date) => '$ruleId:${dateOnlyKey(date)}';
 }

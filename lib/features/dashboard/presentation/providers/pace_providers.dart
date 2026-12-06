@@ -28,7 +28,6 @@ final paceResultProvider = FutureProvider<PaceResult>((ref) async {
     transactions: state.transactions,
     recurringRules: state.recurringRules,
     plan: plan,
-    safeToSpendOverspent:
-        safeToSpend.status == SafeToSpendStatus.overspent,
+    safeToSpendOverspent: safeToSpend.status == SafeToSpendStatus.overspent,
   );
 });

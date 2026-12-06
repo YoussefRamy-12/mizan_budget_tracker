@@ -39,8 +39,8 @@ class PaceCategoryResult {
   /// Null means the category has no positive monthly limit.
   final PaceStatus? status;
 
-  int get aheadOfPaceMinorUnits =>
-      _positiveDifference(flexibleSpentMinorUnits, expectedFlexibleSpentMinorUnits);
+  int get aheadOfPaceMinorUnits => _positiveDifference(
+      flexibleSpentMinorUnits, expectedFlexibleSpentMinorUnits);
 
   int get overLimitMinorUnits =>
       _positiveDifference(spentMinorUnits, limitMinorUnits);
@@ -81,8 +81,8 @@ class PaceBucketResult {
   final int contributionTargetMinorUnits;
   final double? contributionProgress;
 
-  int get aheadOfPaceMinorUnits =>
-      _positiveDifference(flexibleSpentMinorUnits, expectedFlexibleSpentMinorUnits);
+  int get aheadOfPaceMinorUnits => _positiveDifference(
+      flexibleSpentMinorUnits, expectedFlexibleSpentMinorUnits);
 
   int get overLimitMinorUnits =>
       _positiveDifference(spentMinorUnits, limitMinorUnits);
@@ -213,8 +213,7 @@ class PaceCalculator {
       if (!spendingCategoryIds.contains(category.id)) continue;
       final limit = BigInt.from(category.monthlyLimitMinorUnits);
       final spent = spentByCategory[category.id] ?? BigInt.zero;
-      final fixedBudget =
-          fixedBudgetByCategory[category.id] ?? BigInt.zero;
+      final fixedBudget = fixedBudgetByCategory[category.id] ?? BigInt.zero;
       final fixedSpent = fixedSpentByCategory[category.id] ?? BigInt.zero;
       final values = _calculateValues(
         limit: limit,
@@ -295,8 +294,7 @@ class PaceCalculator {
           fixedSpentMinorUnits: _toInt(fixedSpent),
           flexibleLimitMinorUnits: _toInt(values.flexibleLimit),
           flexibleSpentMinorUnits: _toInt(values.flexibleSpent),
-          expectedFlexibleSpentMinorUnits:
-              _toInt(values.expectedFlexibleSpent),
+          expectedFlexibleSpentMinorUnits: _toInt(values.expectedFlexibleSpent),
           expectedTotalSpentByNowMinorUnits:
               _toInt(values.fixedBudget + values.expectedFlexibleSpent),
           status: values.status,
@@ -333,8 +331,7 @@ class PaceCalculator {
   }) {
     final flexibleLimit =
         limit > fixedBudget ? limit - fixedBudget : BigInt.zero;
-    final flexibleSpent =
-        spent > fixedSpent ? spent - fixedSpent : BigInt.zero;
+    final flexibleSpent = spent > fixedSpent ? spent - fixedSpent : BigInt.zero;
     final expectedFlexibleSpent =
         flexibleLimit * BigInt.from(elapsedDays) ~/ BigInt.from(totalDays);
 

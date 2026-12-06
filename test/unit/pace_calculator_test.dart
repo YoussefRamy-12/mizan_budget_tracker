@@ -215,7 +215,8 @@ void main() {
       expect(food.status, PaceStatus.overPace);
     });
 
-    test('paused rules keep progressed occurrences but add no paused dates', () {
+    test('paused rules keep progressed occurrences but add no paused dates',
+        () {
       final result = calculate(
         DateTime(2026, 12, 10),
         categories: [category('food', 10000)],
@@ -253,7 +254,9 @@ void main() {
             type: TxType.income,
           ),
         ],
-        transactions: [income('salary-payment', 250000, DateTime(2026, 12, 10))],
+        transactions: [
+          income('salary-payment', 250000, DateTime(2026, 12, 10))
+        ],
       );
 
       expect(result.categories.single.fixedBudgetMinorUnits, 0);
@@ -336,7 +339,8 @@ void main() {
       expect(aboveBoundary.status, PaceStatus.overPace);
     });
 
-    test('early-period damping caps over pace at watch for days one to three', () {
+    test('early-period damping caps over pace at watch for days one to three',
+        () {
       final result = calculate(
         DateTime(2026, 12, 2),
         categories: [category('food', 31000)],
@@ -428,7 +432,8 @@ void main() {
       expect(result.planHealth.drivers.single.name, 'food');
     });
 
-    test('exceeded categories make plan off track and drivers sort worst first', () {
+    test('exceeded categories make plan off track and drivers sort worst first',
+        () {
       final result = calculate(
         DateTime(2026, 12, 10),
         categories: [
@@ -451,7 +456,9 @@ void main() {
       );
     });
 
-    test('safe-to-spend overspend makes plan off track without category overpace', () {
+    test(
+        'safe-to-spend overspend makes plan off track without category overpace',
+        () {
       final result = calculate(
         DateTime(2026, 12, 10),
         categories: [category('food', 31000)],
