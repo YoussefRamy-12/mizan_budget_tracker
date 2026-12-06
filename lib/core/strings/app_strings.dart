@@ -150,6 +150,7 @@ abstract final class AppStrings {
   static String pasteReviewProgress(int count, int current) =>
       '$count transactions found. Reviewing $current of $count.';
   static const pasteSaveAndContinue = 'Save and continue';
+  static const pasteConfirmSaveTransaction = 'Confirm and save transaction';
   static const pasteDiscardTitle = 'Discard remaining transactions?';
   static const pasteKeepReviewing = 'Keep reviewing';
   static const pasteDiscard = 'Discard';
