@@ -4,8 +4,6 @@ import '../../../categories/domain/entities/budget_category.dart';
 import '../../../dashboard/domain/calculations/safe_to_spend_calculator.dart';
 import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
-import '../../domain/entities/money_transaction.dart';
-import '../../domain/entities/tx_type.dart';
 import '../../domain/services/quick_add_category_suggester.dart';
 import '../../domain/services/quick_add_preview_calculator.dart';
 
