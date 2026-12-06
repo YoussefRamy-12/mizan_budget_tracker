@@ -94,14 +94,14 @@ void main() {
   }
 
 
-  testWidgets('plan health chip stays hidden before a spending plan exists',
+  testWidgets('plan health chip stays hidden without a positive spending limit',
       (tester) async {
     final value = PaceResult(
       periodStart: DateTime(2026, 12, 1),
       periodEnd: DateTime(2026, 12, 31),
       elapsedDays: 1,
       totalDays: 31,
-      categories: const [],
+      categories: [categoryResult(null)],
       buckets: const [],
       planHealth: PlanHealthResult(
         status: PlanHealthStatus.healthy,
