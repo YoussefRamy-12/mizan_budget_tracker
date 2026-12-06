@@ -235,7 +235,7 @@ class PaceCalculator {
           flexibleSpentMinorUnits: _toInt(values.flexibleSpent),
           expectedFlexibleSpentMinorUnits: _toInt(values.expectedFlexibleSpent),
           expectedTotalSpentByNowMinorUnits:
-              _toInt(values.fixedBudget + values.expectedFlexibleSpent),
+              _toInt(fixedBudget + values.expectedFlexibleSpent),
           status: values.status,
         ),
       );
@@ -296,7 +296,7 @@ class PaceCalculator {
           flexibleSpentMinorUnits: _toInt(values.flexibleSpent),
           expectedFlexibleSpentMinorUnits: _toInt(values.expectedFlexibleSpent),
           expectedTotalSpentByNowMinorUnits:
-              _toInt(values.fixedBudget + values.expectedFlexibleSpent),
+              _toInt(fixedBudget + values.expectedFlexibleSpent),
           status: values.status,
           contributedMinorUnits: 0,
           contributionTargetMinorUnits: 0,
