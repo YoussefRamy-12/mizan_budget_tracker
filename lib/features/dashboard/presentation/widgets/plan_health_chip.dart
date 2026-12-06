@@ -229,7 +229,9 @@ class PlanHealthSheet extends StatelessWidget {
         CurrencyFormatters.formatMinorUnits(category.overLimitMinorUnits),
       );
     }
-    if (category.aheadOfPaceMinorUnits > 0) {
+    if ((category.status == PaceStatus.watch ||
+            category.status == PaceStatus.overPace) &&
+        category.aheadOfPaceMinorUnits > 0) {
       return AppStrings.planHealthAheadDriver(
         category.name,
         CurrencyFormatters.formatMinorUnits(
