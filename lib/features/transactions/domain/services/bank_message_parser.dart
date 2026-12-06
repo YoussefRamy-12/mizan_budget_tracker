@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 enum ParsedDirection { expense, income, unknown }
+
 enum ParseConfidence { low, medium, high }
+
 enum ParsedKind { atm, pos, instapay, cardTransfer, unknown }
 
 @immutable
@@ -55,7 +57,10 @@ abstract final class BankMessageParser {
       }
       return [_parseOne(normalized, clock())];
     } catch (_) {
-      return [_empty('The message could not be read safely. Enter the details manually.')];
+      return [
+        _empty(
+            'The message could not be read safely. Enter the details manually.')
+      ];
     }
   }
 
@@ -64,7 +69,8 @@ abstract final class BankMessageParser {
   static ParsedMessage parse(
     String input, {
     required DateTime Function() clock,
-  }) => parseMessages(input, clock: clock).first;
+  }) =>
+      parseMessages(input, clock: clock).first;
 
   static bool _looksLikeTransaction(String text) {
     final direction = _direction(text);
@@ -79,7 +85,8 @@ abstract final class BankMessageParser {
       final safe = _redactLongNumbers(normalized);
       final reasons = <String>[];
       if (safe != normalized) {
-        reasons.add('Long card, account, terminal, or reference digits were excluded for privacy.');
+        reasons.add(
+            'Long card, account, terminal, or reference digits were excluded for privacy.');
       }
       final lower = safe.toLowerCase();
 
@@ -109,7 +116,8 @@ abstract final class BankMessageParser {
 
       final direction = _direction(lower);
       if (direction == ParsedDirection.unknown) {
-        reasons.add('The message does not clearly identify money going out or coming in.');
+        reasons.add(
+            'The message does not clearly identify money going out or coming in.');
       }
       final currency = _currency(safe);
       final date = _extractDate(safe, today);
@@ -117,16 +125,20 @@ abstract final class BankMessageParser {
 
       final ranked = <_Candidate>[];
       for (final candidate in _findAmounts(safe, date.start, date.end)) {
-        if (_isBalanceAmount(safe, candidate) || _isHotlineAmount(safe, candidate)) continue;
+        if (_isBalanceAmount(safe, candidate) ||
+            _isHotlineAmount(safe, candidate)) continue;
         final from = (candidate.start - 64).clamp(0, safe.length);
         final to = (candidate.end + 24).clamp(0, safe.length);
         final context = lower.substring(from, to);
         final before = lower.substring(from, candidate.start);
         final currencyNear = _hasCurrencyMarker(context);
-        final amountKeyword = RegExp(r'\b(?:amount|for)\b|بمبلغ|مبلغ').hasMatch(before);
+        final amountKeyword =
+            RegExp(r'\b(?:amount|for)\b|بمبلغ|مبلغ').hasMatch(before);
         final transactionNear = _hasTransactionVerb(context);
         final bareShort = candidate.digitsOnly.length <= 5 &&
-            !candidate.hasDecimal && !currencyNear && !amountKeyword;
+            !candidate.hasDecimal &&
+            !currencyNear &&
+            !amountKeyword;
         if (bareShort) continue;
         final score = (transactionNear ? 4 : 0) +
             (currencyNear ? 3 : 0) +
@@ -144,28 +156,34 @@ abstract final class BankMessageParser {
             ranked[1].score == best.score &&
             ranked[1].value != best.value;
         if (ambiguous) {
-          reasons.add('Several amounts look equally plausible; enter the transaction amount manually.');
+          reasons.add(
+              'Several amounts look equally plausible; enter the transaction amount manually.');
         } else {
           amount = _toPiastres(best.value);
-          if (amount == null) reasons.add('The amount is outside the supported EGP range; enter it manually.');
+          if (amount == null)
+            reasons.add(
+                'The amount is outside the supported EGP range; enter it manually.');
         }
       } else {
         reasons.add('No unambiguous transaction amount was found.');
       }
       if (currency != 'EGP' && amount != null) {
         amount = null;
-        reasons.add('The message uses $currency. Enter the EGP amount yourself; no conversion was made.');
+        reasons.add(
+            'The message uses $currency. Enter the EGP amount yourself; no conversion was made.');
       }
 
       final merchant = _extractMerchant(safe, direction);
       if (merchant == null) {
-        reasons.add('Merchant or counterparty could not be identified; you can enter a note.');
+        reasons.add(
+            'Merchant or counterparty could not be identified; you can enter a note.');
       }
-      final confidence = direction == ParsedDirection.unknown || ambiguous || amount == null
-          ? ParseConfidence.low
-          : date.warning != null || currency != 'EGP'
-              ? ParseConfidence.medium
-              : ParseConfidence.high;
+      final confidence =
+          direction == ParsedDirection.unknown || ambiguous || amount == null
+              ? ParseConfidence.low
+              : date.warning != null || currency != 'EGP'
+                  ? ParseConfidence.medium
+                  : ParseConfidence.high;
 
       return ParsedMessage(
         direction: direction,
@@ -178,7 +196,8 @@ abstract final class BankMessageParser {
         reasons: reasons,
       );
     } catch (_) {
-      return _empty('The message could not be read safely. Enter the details manually.');
+      return _empty(
+          'The message could not be read safely. Enter the details manually.');
     }
   }
 
@@ -219,7 +238,8 @@ abstract final class BankMessageParser {
       } else if (current >= 0x06F0 && current <= 0x06F9) {
         current = 0x30 + current - 0x06F0;
       }
-      if ((current >= 0x064B && current <= 0x065F) || current == 0x0640) continue;
+      if ((current >= 0x064B && current <= 0x065F) || current == 0x0640)
+        continue;
       switch (current) {
         case 0x0623:
         case 0x0625:
@@ -242,7 +262,8 @@ abstract final class BankMessageParser {
     final pattern = RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)');
     return text.replaceAllMapped(pattern, (match) {
       final run = match.group(0)!;
-      final date = RegExp(r'^(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2})$').hasMatch(run);
+      final date = RegExp(r'^(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2})$')
+          .hasMatch(run);
       return date ? run : ' ';
     });
   }
@@ -260,15 +281,21 @@ abstract final class BankMessageParser {
       'CNY': r'\bCNY\b|\bRMB\b|\brenminbi\b',
       'CHF': r'\bCHF\b|swiss\s*francs?',
       'INR': r'\bINR\b|₹|\brupees?\b',
-      'BHD': r'\bBHD\b', 'OMR': r'\bOMR\b', 'JOD': r'\bJOD\b',
-      'TND': r'\bTND\b', 'MAD': r'\bMAD\b', 'TRY': r'\bTRY\b|₺',
+      'BHD': r'\bBHD\b',
+      'OMR': r'\bOMR\b',
+      'JOD': r'\bJOD\b',
+      'TND': r'\bTND\b',
+      'MAD': r'\bMAD\b',
+      'TRY': r'\bTRY\b|₺',
       'SAR': r'\bSAR\b|ر\.س|ريال\s*سعودي',
       'AED': r'\bAED\b|د\.إ|درهم\s*إماراتي',
       'GBP': r'\bGBP\b|£|\bpounds?\b',
-      'KWD': r'\bKWD\b|د\.ك', 'QAR': r'\bQAR\b|ر\.ق',
+      'KWD': r'\bKWD\b|د\.ك',
+      'QAR': r'\bQAR\b|ر\.ق',
     };
     for (final entry in rules.entries) {
-      if (RegExp(entry.value, caseSensitive: false).hasMatch(text)) return entry.key;
+      if (RegExp(entry.value, caseSensitive: false).hasMatch(text))
+        return entry.key;
     }
     return 'EGP';
   }
@@ -282,8 +309,10 @@ abstract final class BankMessageParser {
     final keywords = RegExp(
       r'account\s+available\s+balance|available\s+balance|balance|available\s+now|available|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد|المتاح',
     );
-    final before = keywords.allMatches(text.substring(0, candidate.start)).toList();
-    if (before.isNotEmpty && candidate.start - before.last.end <= 64) return true;
+    final before =
+        keywords.allMatches(text.substring(0, candidate.start)).toList();
+    if (before.isNotEmpty && candidate.start - before.last.end <= 64)
+      return true;
     final after = keywords.firstMatch(text.substring(candidate.end));
     return after != null && after.start <= 12;
   }
@@ -311,12 +340,21 @@ abstract final class BankMessageParser {
           ? int.parse(m.group(1)!)
           : i == 4
               ? today.year
-              : int.parse(m.group(3)!) + (i == 3 ? (int.parse(m.group(3)!) <= 69 ? 2000 : 1900) - int.parse(m.group(3)!) : 0);
+              : int.parse(m.group(3)!) +
+                  (i == 3
+                      ? (int.parse(m.group(3)!) <= 69 ? 2000 : 1900) -
+                          int.parse(m.group(3)!)
+                      : 0);
       var parsed = DateTime(year, month, day);
       if (parsed.year != year || parsed.month != month || parsed.day != day) {
-        return _DateValue(_day(today), 'The message date is invalid; today is selected instead.', m.start, m.end);
+        return _DateValue(
+            _day(today),
+            'The message date is invalid; today is selected instead.',
+            m.start,
+            m.end);
       }
-      if (i == 4 && parsed.isAfter(today)) parsed = DateTime(today.year - 1, month, day);
+      if (i == 4 && parsed.isAfter(today))
+        parsed = DateTime(today.year - 1, month, day);
       final age = _day(today).difference(parsed).inDays;
       if (parsed.isAfter(today) || age > 365 * 5) {
         return _DateValue(
@@ -333,20 +371,30 @@ abstract final class BankMessageParser {
     return const _DateValue(null, null, null, null);
   }
 
-  static List<_Candidate> _findAmounts(String text, int? dateStart, int? dateEnd) {
+  static List<_Candidate> _findAmounts(
+      String text, int? dateStart, int? dateEnd) {
     final pattern = RegExp(
       r'(?<![\dA-Za-z*])\d{1,3}(?:[,٬.]\d{3})+(?:[.,٫]\d{1,2})?(?![\dA-Za-z])|(?<![\dA-Za-z*])\d+(?:[.,٫]\d{1,2})?(?![\dA-Za-z])',
     );
     final time = RegExp(r'\b\d{1,2}:\d{2}(?::\d{2})?\b');
     final result = <_Candidate>[];
     for (final m in pattern.allMatches(text)) {
-      if (dateStart != null && dateEnd != null && m.start < dateEnd && m.end > dateStart) continue;
-      if (time.allMatches(text).any((t) => m.start < t.end && m.end > t.start)) continue;
+      if (dateStart != null &&
+          dateEnd != null &&
+          m.start < dateEnd &&
+          m.end > dateStart) continue;
+      if (time.allMatches(text).any((t) => m.start < t.end && m.end > t.start))
+        continue;
       final raw = m.group(0)!;
       final normalized = _normalizeAmount(raw);
       if (normalized != null) {
-        result.add(_Candidate(m.start, m.end, normalized, 0,
-            raw.replaceAll(RegExp(r'\D'), ''), RegExp(r'[.,٫٬]').hasMatch(raw)));
+        result.add(_Candidate(
+            m.start,
+            m.end,
+            normalized,
+            0,
+            raw.replaceAll(RegExp(r'\D'), ''),
+            RegExp(r'[.,٫٬]').hasMatch(raw)));
       }
     }
     return result;
@@ -365,7 +413,11 @@ abstract final class BankMessageParser {
       if (fraction.isEmpty || fraction.length > 2) return null;
       return whole + '.' + fraction.padRight(2, '0');
     }
-    final separator = comma >= 0 ? ',' : dot >= 0 ? '.' : null;
+    final separator = comma >= 0
+        ? ','
+        : dot >= 0
+            ? '.'
+            : null;
     if (separator == null) return value;
     final parts = value.split(separator);
     if (parts.length > 2) {
@@ -380,7 +432,8 @@ abstract final class BankMessageParser {
     try {
       final parts = value.split('.');
       final whole = BigInt.parse(parts[0]);
-      final fraction = BigInt.parse((parts.length > 1 ? parts[1] : '0').padRight(2, '0'));
+      final fraction =
+          BigInt.parse((parts.length > 1 ? parts[1] : '0').padRight(2, '0'));
       final total = whole * BigInt.from(100) + fraction;
       if (total <= BigInt.zero || total > BigInt.from(100000000)) return null;
       return total.toInt();
@@ -392,15 +445,22 @@ abstract final class BankMessageParser {
   static String? _extractMerchant(String text, ParsedDirection direction) {
     final markers = direction == ParsedDirection.income
         ? RegExp(r'\bfrom\s+|من\s*', caseSensitive: false)
-        : RegExp(r'\b(?:to|at)\s+|لدى\s*|الي\s*|عند\s*|\bon\s+', caseSensitive: false);
+        : RegExp(r'\b(?:to|at)\s+|لدى\s*|الي\s*|عند\s*|\bon\s+',
+            caseSensitive: false);
     for (final marker in markers.allMatches(text)) {
       var value = text.substring(marker.end);
-      if (RegExp(r'^(?:your\s+account|your\s+card|account|card|بطاقه|بطاقتكم|حساب)')
+      if (RegExp(
+              r'^(?:your\s+account|your\s+card|account|card|بطاقه|بطاقتكم|حساب)')
           .hasMatch(value.toLowerCase())) continue;
       final stops = <RegExp>[
-        RegExp(r'رقم\s*مرجعي|\bref(?:erence)?\b|\bday\b|يوم|الساعه|account\s+available\s+balance|للمزيد|for\s+more\s+info|\bcall\b|hotline', caseSensitive: false),
-        RegExp(r'\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|\b\d{1,2}-\d{1,2}-\d{2,4}\b|\b\d{4}-\d{1,2}-\d{1,2}\b'),
-        RegExp(r'\b(?:balance|available\s+now|available)\b|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد|المتاح', caseSensitive: false),
+        RegExp(
+            r'رقم\s*مرجعي|\bref(?:erence)?\b|\bday\b|يوم|الساعه|account\s+available\s+balance|للمزيد|for\s+more\s+info|\bcall\b|hotline',
+            caseSensitive: false),
+        RegExp(
+            r'\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|\b\d{1,2}-\d{1,2}-\d{2,4}\b|\b\d{4}-\d{1,2}-\d{1,2}\b'),
+        RegExp(
+            r'\b(?:balance|available\s+now|available)\b|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد|المتاح',
+            caseSensitive: false),
       ];
       var stop = value.length;
       for (final pattern in stops) {
@@ -408,42 +468,55 @@ abstract final class BankMessageParser {
         if (match != null && match.start < stop) stop = match.start;
       }
       value = value.substring(0, stop);
-      value = value.replaceAll(RegExp(r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b.*$', caseSensitive: false), '');
+      value = value.replaceAll(
+          RegExp(
+              r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b.*$',
+              caseSensitive: false),
+          '');
       value = value.replaceAll(RegExp(r'(?:جنيه|ج\.م|جم).*$'), '');
       value = value.trim().replaceAll(RegExp(r'\s+'), ' ');
-      if (value.indexOf('*') >= 0 && value.indexOf('*') == value.lastIndexOf('*')) {
+      if (value.indexOf('*') >= 0 &&
+          value.indexOf('*') == value.lastIndexOf('*')) {
         final star = value.indexOf('*');
-        if (star > 0 && star < value.length - 1) value = value.substring(star + 1);
+        if (star > 0 && star < value.length - 1)
+          value = value.substring(star + 1);
       }
       value = value.replaceAll(RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)'), ' ');
       value = value.replaceAll(RegExp(r'\s+[A-Z]{2}\.?$'), '');
       value = value.replaceAll(RegExp(r'\s+'), ' ').trim();
       value = value.replaceAll(RegExp(r'^[\s:,-]+|[\s:,.!;-]+$'), '').trim();
       if (value.isEmpty) return null;
-      if (value.length > maximumMerchantLength) value = value.substring(0, maximumMerchantLength).trimRight();
+      if (value.length > maximumMerchantLength)
+        value = value.substring(0, maximumMerchantLength).trimRight();
       return value.isEmpty ? null : value;
     }
     return null;
   }
 
   static ParsedKind _kind(String text) {
-    if (RegExp(r'\bATM\b', caseSensitive: false).hasMatch(text)) return ParsedKind.atm;
-    if (RegExp(r'\bIPN\b|instapay', caseSensitive: false).hasMatch(text)) return ParsedKind.instapay;
-    if (RegExp(r'بطاقه|بطاقتكم').hasMatch(text) && RegExp(r'تحويل').hasMatch(text)) return ParsedKind.cardTransfer;
-    if (RegExp(r'\bPOS\b|purchase|debit\s+card', caseSensitive: false).hasMatch(text)) return ParsedKind.pos;
+    if (RegExp(r'\bATM\b', caseSensitive: false).hasMatch(text))
+      return ParsedKind.atm;
+    if (RegExp(r'\bIPN\b|instapay', caseSensitive: false).hasMatch(text))
+      return ParsedKind.instapay;
+    if (RegExp(r'بطاقه|بطاقتكم').hasMatch(text) &&
+        RegExp(r'تحويل').hasMatch(text)) return ParsedKind.cardTransfer;
+    if (RegExp(r'\bPOS\b|purchase|debit\s+card', caseSensitive: false)
+        .hasMatch(text)) return ParsedKind.pos;
     return ParsedKind.unknown;
   }
 }
 
 class _Candidate {
-  const _Candidate(this.start, this.end, this.value, this.score, this.digitsOnly, this.hasDecimal);
+  const _Candidate(this.start, this.end, this.value, this.score,
+      this.digitsOnly, this.hasDecimal);
   final int start;
   final int end;
   final int score;
   final String value;
   final String digitsOnly;
   final bool hasDecimal;
-  _Candidate withScore(int score) => _Candidate(start, end, value, score, digitsOnly, hasDecimal);
+  _Candidate withScore(int score) =>
+      _Candidate(start, end, value, score, digitsOnly, hasDecimal);
 }
 
 class _DateValue {
