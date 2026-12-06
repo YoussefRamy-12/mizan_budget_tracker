@@ -220,7 +220,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           alignment: Alignment.bottomCenter,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * .9,
+              maxHeight: MediaQuery.sizeOf(context).height * AppDesignTokens.sheetMaxHeightFactor,
             ),
             child: Material(
               color: colors.surface,
@@ -298,7 +298,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                                   preview.isOverAllowance
                                       ? Icons.info_outline
                                       : Icons.account_balance_wallet_outlined,
-                                  size: 18,
+                                  size: AppDesignTokens.iconSmall,
                                   color: colors.onSurfaceVariant,
                                 ),
                                 const SizedBox(width: AppDesignTokens.space2),
