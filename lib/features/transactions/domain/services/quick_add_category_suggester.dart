@@ -1,6 +1,6 @@
 import '../entities/budget_category.dart';
-import '../../../transactions/domain/entities/money_transaction.dart';
-import '../../../transactions/domain/entities/tx_type.dart';
+import '../entities/money_transaction.dart';
+import '../entities/tx_type.dart';
 
 /// Ranks currently available categories using expense activity in the
 /// inclusive 60-calendar-day window ending today.
