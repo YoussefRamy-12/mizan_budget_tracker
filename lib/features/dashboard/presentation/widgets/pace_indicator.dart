@@ -63,44 +63,51 @@ class PaceIndicator extends StatelessWidget {
           Semantics(
             label: AppStrings.paceProgressSemantics(label),
             child: LayoutBuilder(
-              builder: (context, constraints) => SizedBox(
-                height: 9,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(
-                      child: ClipRRect(
-                        borderRadius:
-                            BorderRadius.circular(AppDesignTokens.radiusSmall),
-                        child: LinearProgressIndicator(
-                          value: actualFraction,
-                          minHeight: 5,
-                          color: statusColor,
-                          backgroundColor:
-                              colors.onSurface.withValues(alpha: .07),
-                        ),
-                      ),
-                    ),
-                    if (result.limitMinorUnits > 0)
-                      PositionedDirectional(
-                        start: (constraints.maxWidth * expectedFraction - 1)
-                            .clamp(0.0, constraints.maxWidth - 2)
-                            .toDouble(),
-                        top: 0,
-                        bottom: 0,
-                        child: Tooltip(
-                          message: AppStrings.paceExpectedByToday,
-                          child: Container(
-                          width: 2,
-                          decoration: BoxDecoration(
-                            color: colors.onSurface,
-                            borderRadius: BorderRadius.circular(2),
+              builder: (context, constraints) {
+                final maxMarkerStart = constraints.maxWidth > 2
+                    ? constraints.maxWidth - 2
+                    : 0.0;
+                return SizedBox(
+                  height: 9,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            AppDesignTokens.radiusSmall,
+                          ),
+                          child: LinearProgressIndicator(
+                            value: actualFraction,
+                            minHeight: 5,
+                            color: statusColor,
+                            backgroundColor:
+                                colors.onSurface.withValues(alpha: .07),
                           ),
                         ),
                       ),
-                  ],
-                ),
-              ),
+                      if (result.limitMinorUnits > 0)
+                        PositionedDirectional(
+                          start: (constraints.maxWidth * expectedFraction - 1)
+                              .clamp(0.0, maxMarkerStart)
+                              .toDouble(),
+                          top: 0,
+                          bottom: 0,
+                          child: Tooltip(
+                            message: AppStrings.paceExpectedByToday,
+                            child: Container(
+                              width: 2,
+                              decoration: BoxDecoration(
+                                color: colors.onSurface,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: AppDesignTokens.space1),
