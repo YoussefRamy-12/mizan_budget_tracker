@@ -654,7 +654,9 @@ void main() {
     ),
   ];
 
-  expect(cases.length, 58);
+  test('legacy parser corpus contains all 58 identified cases', () {
+    expect(cases.length, 58);
+  });
 
   for (final c in cases) {
     test('case ${c.id}: ${c.name}', () {
