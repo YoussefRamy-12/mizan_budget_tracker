@@ -186,10 +186,12 @@ abstract final class BankMessageParser {
       }
 
       int? amount;
+      var amountOutOfRange = false;
       var ambiguous = false;
       if (eligible.length == 1) {
         // One eligible amount is definitive after balance/hotline exclusion.
         amount = _toPiastres(eligible.single.value);
+        amountOutOfRange = amount == null;
       } else if (eligible.length > 1) {
         // Multiple candidates need a unique local transaction/currency signal.
         eligible.sort((a, b) => b.score.compareTo(a.score));
@@ -200,6 +202,7 @@ abstract final class BankMessageParser {
               'Several amounts look equally plausible; enter the transaction amount manually.');
         } else {
           amount = _toPiastres(best.value);
+          amountOutOfRange = amount == null;
         }
       }
       if (amount == null && !ambiguous) {
@@ -224,11 +227,19 @@ abstract final class BankMessageParser {
             'Merchant or counterparty could not be identified; you can enter a note.');
       }
       final hasAmountCandidate = eligible.isNotEmpty;
+      final cardDigitsWereRedacted = RegExp(
+        r'\bcard\b[^.!?]{0,32}(?:\d[ -]?){7,}\d',
+        caseSensitive: false,
+      ).hasMatch(normalized);
       final confidence = direction == ParsedDirection.unknown ||
               ambiguous ||
               !hasAmountCandidate
           ? ParseConfidence.low
-          : reasons.isNotEmpty || currency != 'EGP' || merchant == null
+          : date.warning != null ||
+                  currency != 'EGP' ||
+                  amountOutOfRange ||
+                  (kind == ParsedKind.pos && merchant == null) ||
+                  cardDigitsWereRedacted
               ? ParseConfidence.medium
               : ParseConfidence.high;
 
