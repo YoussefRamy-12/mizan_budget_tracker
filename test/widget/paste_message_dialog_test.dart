@@ -116,7 +116,8 @@ void main() {
 
     await tester
         .ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
-    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
 
@@ -220,7 +221,8 @@ void main() {
     );
     expect(transactions.saved, isEmpty);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
 
@@ -236,7 +238,8 @@ void main() {
       '5005.00',
     );
 
-    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
 
@@ -251,7 +254,8 @@ void main() {
     await openPaste(tester);
     await parseText(tester, twoIpnMessages);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
     expect(transactions.saved, hasLength(1));
