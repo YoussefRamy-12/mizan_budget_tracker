@@ -6,7 +6,7 @@ Paste-to-Parse is an on-device convenience parser, not a bank integration. It ha
 
 - Input is limited to 2,000 characters. Empty and over-limit inputs return a low-confidence result without throwing.
 - Latin, Arabic-Indic (٠١٢٣٤٥٦٧٨٩), and Eastern Arabic/Persian (۰۱۲۳۴۵۶۷۸۹) digits are normalized before parsing.
-- A sequence of eight or more digits separated only by optional spaces or hyphens is removed before extraction. It cannot become a merchant, amount, date, or note.
+- A sequence of eight or more digits separated only by optional spaces or hyphens is removed before extraction, except supported hyphenated date patterns (dd-MM-yyyy and yyyy-MM-dd), which are preserved for date parsing. A redacted number cannot become a merchant, amount, date, or note.
 - Integer piastres are calculated with BigInt; no floating-point amount arithmetic or currency conversion is used. The supported EGP transaction amount is capped at EGP 1,000,000; larger candidates are rejected with a manual-entry reason.
 - If both comma and dot occur, the final separator is decimal: 1,500.00 and 1.500,00 both mean EGP 1,500.00. With one separator, exactly three trailing digits means thousands (1,500 = 1500); one or two trailing digits means decimal (12,50 = 12.50). Arabic ٬ is thousands and ٫ is decimal.
 - EGP is the default when no foreign currency is detected. EGP markers include EGP, LE, جنيه, ج.م, and جم. USD, EUR, SAR, AED, GBP, KWD, QAR, CAD, AUD, SGD, HKD, NZD, JPY, CNY, CHF, INR, BHD, OMR, JOD, TND, MAD, and TRY are recognized as foreign; their numeric amount is intentionally cleared and the user must enter the EGP equivalent. A bare dollar sign is treated as USD after more specific dollar-prefixed codes are checked.
