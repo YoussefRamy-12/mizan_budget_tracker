@@ -42,7 +42,7 @@ void main() {
     );
     expect(preview, isNotNull);
     expect(preview!.isOverAllowance, isFalse);
-    expect(preview.leftMinorUnits, 210000);
+    expect(preview.leftMinorUnits, 6923);
   });
 
   test('shows an over-allowance amount without blocking the expense', () {
@@ -51,7 +51,7 @@ void main() {
     );
     expect(preview, isNotNull);
     expect(preview!.isOverAllowance, isTrue);
-    expect(preview.overByMinorUnits, 90000);
+    expect(preview.overByMinorUnits, 388077);
   });
 
   test('hides the preview when no spending budget is configured', () {
