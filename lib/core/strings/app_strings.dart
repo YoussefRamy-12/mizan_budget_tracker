@@ -147,8 +147,16 @@ abstract final class AppStrings {
       'Clipboard access was not allowed. You can still paste into the text field.';
   static const pasteClipboardEmpty = 'The clipboard is empty.';
   static const pasteParseAction = 'Parse message';
-  static const pasteMultipleMessagesNotSupported =
-      'We detected multiple transaction messages. The parser can separate them, but batch review and one-step Undo are not available yet. Paste one message at a time for now.';
+  static String pasteReviewProgress(int count, int current) =>
+      '$count transactions found. Reviewing $current of $count.';
+  static const pasteSaveAndContinue = 'Save and continue';
+  static const pasteDiscardTitle = 'Discard remaining transactions?';
+  static const pasteKeepReviewing = 'Keep reviewing';
+  static const pasteDiscard = 'Discard';
+  static String pasteDiscardWarning(int count) =>
+      '$count ${count == 1 ? 'transaction remains' : 'transactions remain'} in this paste. If you cancel, they will be discarded. Nothing else will be saved.';
+  static String pasteBatchSaved(int count) =>
+      '$count transactions saved.';
   static const pasteNothingParsed =
       'We could not identify transaction details. Nothing has been saved. Continue with an empty form and enter the details yourself.';
   static const pasteContinueManually = 'Continue manually';
