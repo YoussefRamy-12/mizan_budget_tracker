@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../categories/domain/entities/budget_category.dart';
-import '../dialogs/quick_add_dialog.dart';
+import '../../../transactions/presentation/dialogs/quick_add_sheet.dart';
 
 class QuickAddTile extends StatelessWidget {
   const QuickAddTile({
@@ -16,7 +16,10 @@ class QuickAddTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => QuickAddDialog.show(context, category),
+      onTap: () => QuickAddSheet.show(
+        context,
+        preferredCategoryId: category.id,
+      ),
       borderRadius: BorderRadius.circular(20),
       child: GlassCard(
         dark: dark,
