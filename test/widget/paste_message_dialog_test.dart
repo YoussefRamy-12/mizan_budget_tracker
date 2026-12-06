@@ -220,6 +220,7 @@ void main() {
     );
     expect(transactions.saved, isEmpty);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
 
