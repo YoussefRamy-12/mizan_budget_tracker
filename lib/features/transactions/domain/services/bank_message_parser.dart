@@ -508,7 +508,7 @@ abstract final class BankMessageParser {
     ParsedKind kind,
   ) {
     final markers = direction == ParsedDirection.income
-        ? RegExp(r'\bfrom\s+|من\s*', caseSensitive: false)
+        ? RegExp(r'\bfrom\s+|\bat\s+|من\s*|لدى\s*', caseSensitive: false)
         : kind == ParsedKind.atm
             ? RegExp(
                 r'\b(?:to|at)\s+|from\s+(?=ATM\b)|من\s*(?=ATM\b)|لدى\s*|إلى\s*|الي\s*|عند\s*|\bon\s+',
