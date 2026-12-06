@@ -64,7 +64,10 @@ final dailyAverageExpenseProvider = Provider<double>((ref) {
 final projectedMonthlySpendProvider = Provider<double>((ref) {
   final month = ref.watch(selectedMonthProvider);
   final transactions = ref.watch(monthTransactionsProvider);
-  final elapsed = AnalyticsCalculator.elapsedDays(month);
+  final elapsed = AnalyticsCalculator.elapsedDays(
+    month,
+    ref.watch(safeToSpendClockProvider)(),
+  );
   final days = AnalyticsCalculator.daysInMonth(month);
   final minor = AnalyticsCalculator.calculateProjectedSpendMinorUnits(
       BudgetCalculator.calculateTotalExpensesMinorUnits(transactions),
