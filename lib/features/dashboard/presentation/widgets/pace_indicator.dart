@@ -10,15 +10,17 @@ class CategoryPaceIndicator extends ConsumerWidget {
   const CategoryPaceIndicator({
     super.key,
     required this.categoryId,
+    this.fallback,
   });
 
   final String categoryId;
+  final Widget? fallback;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(paceResultProvider).valueOrNull;
     final category = result?.categoriesById[categoryId];
-    if (category == null) return const SizedBox.shrink();
+    if (category == null) return fallback ?? const SizedBox.shrink();
     return PaceIndicator(result: category);
   }
 }
