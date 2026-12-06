@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/presentation/providers/storage_providers.dart';
+import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../data/repositories/recurring_repository_impl.dart';
 import '../../domain/entities/recurring_rule.dart';
 import '../../domain/repositories/recurring_repository.dart';
 
-final recurringClockProvider =
-    Provider<DateTime Function()>((ref) => DateTime.now);
+final recurringClockProvider = safeToSpendClockProvider;
 
 final recurringRepositoryProvider =
     Provider<RecurringRepository>((ref) => RecurringRepositoryImpl(
