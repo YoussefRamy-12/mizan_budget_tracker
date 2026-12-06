@@ -107,7 +107,8 @@ abstract final class AppStrings {
   static const quickAddSuggestedCategories = 'Suggested categories';
   static const quickAddAllCategories = 'All categories';
   static const quickAddShowSuggested = 'Show suggested';
-  static const quickAddNoCategories = 'Add a category before recording an expense.';
+  static const quickAddNoCategories =
+      'Add a category before recording an expense.';
   static const quickAddMore = 'More';
   static const quickAddLess = 'Less';
   static const quickAddNote = 'Note (optional)';
@@ -116,14 +117,19 @@ abstract final class AppStrings {
   static String quickAddDateValue(String date) => '$quickAddDate: $date';
   static const quickAddOpenFullForm = 'Open full form';
   static const quickAddUndo = 'Undo';
-  static const quickAddChooseCategory = 'Choose a category to save this expense.';
+  static const quickAddChooseCategory =
+      'Choose a category to save this expense.';
   static const quickAddAmountRequired = 'Enter an amount to continue.';
   static const quickAddInvalidAmount =
       'Enter a positive amount with up to two decimal places.';
-  static const quickAddAmountTooLarge = 'The maximum quick-add amount is EGP 1,000,000.';
-  static const quickAddSaveFailed = 'Could not save this expense. Please try again.';
-  static const quickAddUndoFailed = 'Could not undo this expense. Please try again.';
-  static const quickAddPreviewUnavailable = 'Safe-to-spend preview is unavailable.';
+  static const quickAddAmountTooLarge =
+      'The maximum quick-add amount is EGP 1,000,000.';
+  static const quickAddSaveFailed =
+      'Could not save this expense. Please try again.';
+  static const quickAddUndoFailed =
+      'Could not undo this expense. Please try again.';
+  static const quickAddPreviewUnavailable =
+      'Safe-to-spend preview is unavailable.';
   static String quickAddSaved(String amount, String category) =>
       '$amount added to $category.';
   static String quickAddLeftToday(String amount) =>

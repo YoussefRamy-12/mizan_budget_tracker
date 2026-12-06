@@ -30,7 +30,9 @@ MoneyTransaction expense(
 void main() {
   const plan = <String, dynamic>{
     'buckets': [
-      {'categoryIds': ['b', 'a']},
+      {
+        'categoryIds': ['b', 'a']
+      },
     ],
   };
 

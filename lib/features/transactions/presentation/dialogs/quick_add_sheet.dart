@@ -15,12 +15,14 @@ import '../providers/quick_add_providers.dart';
 import '../providers/transaction_providers.dart';
 
 class QuickAddSheet extends ConsumerStatefulWidget {
-  const QuickAddSheet({super.key, required this.parentContext, this.preferredCategoryId});
+  const QuickAddSheet(
+      {super.key, required this.parentContext, this.preferredCategoryId});
 
   final BuildContext parentContext;
   final String? preferredCategoryId;
 
-  static Future<void> show(BuildContext context, {String? preferredCategoryId}) {
+  static Future<void> show(BuildContext context,
+      {String? preferredCategoryId}) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -106,14 +108,14 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     try {
       final note = _noteController.text.trim();
       await notifier.addTransaction(
-            type: TxType.expense,
-            categoryId: category.id,
-            amountMinorUnits: amount,
-            title: note.isEmpty ? category.name : note,
-            note: note,
-            date: _date,
-            id: transactionId,
-          );
+        type: TxType.expense,
+        categoryId: category.id,
+        amountMinorUnits: amount,
+        title: note.isEmpty ? category.name : note,
+        note: note,
+        date: _date,
+        id: transactionId,
+      );
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(widget.parentContext).showSnackBar(
@@ -163,7 +165,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       lastDate: DateTime(2100),
     );
     if (selected != null && mounted) {
-      setState(() => _date = DateTime(selected.year, selected.month, selected.day));
+      setState(
+          () => _date = DateTime(selected.year, selected.month, selected.day));
     }
   }
 
@@ -189,7 +192,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     String? preferredId,
   ) {
     if (preferredId == null) return categories;
-    final index = categories.indexWhere((category) => category.id == preferredId);
+    final index =
+        categories.indexWhere((category) => category.id == preferredId);
     if (index <= 0) return categories;
     return [categories[index], ...categories.where((c) => c.id != preferredId)];
   }
@@ -220,7 +224,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           alignment: Alignment.bottomCenter,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * AppDesignTokens.sheetMaxHeightFactor,
+              maxHeight: MediaQuery.sizeOf(context).height *
+                  AppDesignTokens.sheetMaxHeightFactor,
             ),
             child: Material(
               color: colors.surface,
@@ -305,7 +310,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                                 Expanded(
                                   child: Text(
                                     message,
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
                                   ),
                                 ),
                               ],
@@ -336,10 +342,13 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                         children: [
                           ...visibleCategories.map(
                             (category) => ActionChip(
-                              key: ValueKey('quick-add-category-${category.id}'),
-                              avatar: Icon(category.icon, color: category.color),
+                              key:
+                                  ValueKey('quick-add-category-${category.id}'),
+                              avatar:
+                                  Icon(category.icon, color: category.color),
                               label: Text(category.name),
-                              onPressed: _isSaving ? null : () => _save(category),
+                              onPressed:
+                                  _isSaving ? null : () => _save(category),
                             ),
                           ),
                           ActionChip(
@@ -371,9 +380,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                         onPressed: _isSaving
                             ? null
                             : () => setState(() => _showMore = !_showMore),
-                        icon: Icon(_showMore
-                            ? Icons.expand_less
-                            : Icons.expand_more),
+                        icon: Icon(
+                            _showMore ? Icons.expand_less : Icons.expand_more),
                         label: Text(
                           _showMore
                               ? AppStrings.quickAddLess
@@ -394,11 +402,13 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                       const SizedBox(height: AppDesignTokens.space2),
                       Row(
                         children: [
-                          const Icon(Icons.calendar_today_outlined, size: AppDesignTokens.iconSmall),
+                          const Icon(Icons.calendar_today_outlined,
+                              size: AppDesignTokens.iconSmall),
                           const SizedBox(width: AppDesignTokens.space2),
                           Expanded(
                             child: Text(
-                              AppStrings.quickAddDateValue(DateFormat.yMMMd().format(_date)),
+                              AppStrings.quickAddDateValue(
+                                  DateFormat.yMMMd().format(_date)),
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ),

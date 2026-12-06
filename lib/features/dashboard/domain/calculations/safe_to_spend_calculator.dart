@@ -128,8 +128,8 @@ class SafeToSpendCalculator {
             BigInt.zero, (sum, t) => sum + BigInt.from(t.amountMinorUnits));
     final todaySpent = periodExpenses
             .where((t) => _dateOnly(t.date) == today)
-            .fold<BigInt>(
-                BigInt.zero, (sum, t) => sum + BigInt.from(t.amountMinorUnits)) +
+            .fold<BigInt>(BigInt.zero,
+                (sum, t) => sum + BigInt.from(t.amountMinorUnits)) +
         BigInt.from(hypotheticalExpenseMinorUnits);
     final remaining = pool - before;
     final bills = _bills(recurringRules, spendIds, transactions, today, end);

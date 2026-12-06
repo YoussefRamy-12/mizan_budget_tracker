@@ -21,8 +21,8 @@ final quickAddSuggestedCategoriesProvider =
   );
 });
 
-final quickAddPreviewProvider =
-    FutureProvider.autoDispose.family<QuickAddPreview?, int>((ref, amountMinorUnits) async {
+final quickAddPreviewProvider = FutureProvider.autoDispose
+    .family<QuickAddPreview?, int>((ref, amountMinorUnits) async {
   ref.watch(storageChangesProvider);
   final state = await ref.watch(budgetStorageDataSourceProvider).loadState();
   final result = SafeToSpendCalculator(

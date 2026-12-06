@@ -68,7 +68,8 @@ class FakeTransactionNotifier extends TransactionListNotifier {
   }
 }
 
-Widget testHost(FakeTransactionNotifier notifier, {
+Widget testHost(
+  FakeTransactionNotifier notifier, {
   QuickAddPreview? preview,
   bool hidePreview = false,
 }) {
@@ -81,10 +82,10 @@ Widget testHost(FakeTransactionNotifier notifier, {
         (ref, amount) async => hidePreview
             ? null
             : preview ??
-            QuickAddPreview(
-              leftMinorUnits: amount < 10000 ? 7500 : 0,
-              overByMinorUnits: amount < 10000 ? 0 : amount - 7500,
-            ),
+                QuickAddPreview(
+                  leftMinorUnits: amount < 10000 ? 7500 : 0,
+                  overByMinorUnits: amount < 10000 ? 0 : amount - 7500,
+                ),
       ),
       transactionListNotifierProvider.overrideWith(() => notifier),
     ],
@@ -111,7 +112,8 @@ void main() {
     await tester.tap(find.text('Open quick add'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const ValueKey('quick-add-amount')), '125.50');
+    await tester.enterText(
+        find.byKey(const ValueKey('quick-add-amount')), '125.50');
     await tester.tap(find.byKey(const ValueKey('quick-add-category-food')));
     await tester.pumpAndSettle();
 
@@ -132,7 +134,8 @@ void main() {
     await tester.tap(find.text('Open quick add'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const ValueKey('quick-add-amount')), '1.239');
+    await tester.enterText(
+        find.byKey(const ValueKey('quick-add-amount')), '1.239');
     await tester.tap(find.byKey(const ValueKey('quick-add-category-food')));
     await tester.pumpAndSettle();
 
@@ -153,14 +156,16 @@ void main() {
     await tester.tap(find.text('Open quick add'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const ValueKey('quick-add-amount')), '10');
+    await tester.enterText(
+        find.byKey(const ValueKey('quick-add-amount')), '10');
     await tester.pumpAndSettle();
     expect(
       find.text(AppStrings.quickAddLeftToday('EGP 75')),
       findsOneWidget,
     );
 
-    await tester.enterText(find.byKey(const ValueKey('quick-add-amount')), '100');
+    await tester.enterText(
+        find.byKey(const ValueKey('quick-add-amount')), '100');
     await tester.pumpAndSettle();
     expect(
       find.text(AppStrings.quickAddOverAllowance('EGP 25')),
@@ -174,7 +179,8 @@ void main() {
     await tester.pumpWidget(testHost(notifier, hidePreview: true));
     await tester.tap(find.text('Open quick add'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('quick-add-amount')), '10');
+    await tester.enterText(
+        find.byKey(const ValueKey('quick-add-amount')), '10');
     await tester.pumpAndSettle();
     expect(find.textContaining('left today after this'), findsNothing);
   });

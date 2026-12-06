@@ -22,7 +22,9 @@ abstract final class QuickAddCategorySuggester {
   }) {
     if (categories.isEmpty || limit <= 0) return const [];
 
-    final activeById = {for (final category in categories) category.id: category};
+    final activeById = {
+      for (final category in categories) category.id: category
+    };
     final today = DateTime(now.year, now.month, now.day);
     final firstDay = today.subtract(const Duration(days: lookbackDays - 1));
     final frequency = <String, int>{};
@@ -42,7 +44,8 @@ abstract final class QuickAddCategorySuggester {
       final age = today.difference(date).inDays;
       frequency.update(transaction.categoryId, (value) => value + 1,
           ifAbsent: () => 1);
-      recency.update(transaction.categoryId, (value) => value + lookbackDays - age,
+      recency.update(
+          transaction.categoryId, (value) => value + lookbackDays - age,
           ifAbsent: () => lookbackDays - age);
     }
 
@@ -54,8 +57,10 @@ abstract final class QuickAddCategorySuggester {
     final maxRecency = recency.values.reduce((a, b) => a > b ? a : b);
     final ranked = categories.toList()
       ..sort((a, b) {
-        final aScore = _score(a.id, frequency, recency, maxFrequency, maxRecency);
-        final bScore = _score(b.id, frequency, recency, maxFrequency, maxRecency);
+        final aScore =
+            _score(a.id, frequency, recency, maxFrequency, maxRecency);
+        final bScore =
+            _score(b.id, frequency, recency, maxFrequency, maxRecency);
         final scoreOrder = bScore.compareTo(aScore);
         if (scoreOrder != 0) return scoreOrder;
         final nameOrder = a.name.toLowerCase().compareTo(b.name.toLowerCase());
