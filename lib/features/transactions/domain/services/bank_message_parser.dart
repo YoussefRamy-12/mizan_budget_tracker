@@ -392,7 +392,7 @@ abstract final class BankMessageParser {
     // Permit only a label/value bridge, optionally including "is", a
     // currency marker, or punctuation. Intervening prose ends the link.
     return RegExp(
-      r'^\s*(?:(?:is|now)\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\s*)?(?:[:=–-]\s*)?$',
+      r'^\s*(?:(?:is|now)\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY|جنيه|ج\.م|جم|[$€£¥₹])\s*)?(?:[:=–-]\s*)?$',
       caseSensitive: false,
     ).hasMatch(between);
   }
