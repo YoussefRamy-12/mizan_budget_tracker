@@ -85,7 +85,8 @@ class PaceIndicator extends StatelessWidget {
                     if (result.limitMinorUnits > 0)
                       PositionedDirectional(
                         start: (constraints.maxWidth * expectedFraction - 1)
-                            .clamp(0.0, constraints.maxWidth - 2),
+                            .clamp(0.0, constraints.maxWidth - 2)
+                            .toDouble(),
                         top: 0,
                         bottom: 0,
                         child: Container(
