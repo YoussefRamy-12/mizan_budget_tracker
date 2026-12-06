@@ -224,14 +224,13 @@ abstract final class BankMessageParser {
             'Merchant or counterparty could not be identified; you can enter a note.');
       }
       final hasAmountCandidate = eligible.isNotEmpty;
-      final confidence =
-          direction == ParsedDirection.unknown ||
-                  ambiguous ||
-                  !hasAmountCandidate
-              ? ParseConfidence.low
-              : reasons.isNotEmpty || currency != 'EGP' || merchant == null
-                  ? ParseConfidence.medium
-                  : ParseConfidence.high;
+      final confidence = direction == ParsedDirection.unknown ||
+              ambiguous ||
+              !hasAmountCandidate
+          ? ParseConfidence.low
+          : reasons.isNotEmpty || currency != 'EGP' || merchant == null
+              ? ParseConfidence.medium
+              : ParseConfidence.high;
 
       return ParsedMessage(
         direction: direction,
