@@ -13,7 +13,9 @@ class PlanHealthChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(paceResultProvider).valueOrNull;
-    if (result == null) return const SizedBox.shrink();
+    if (result == null || result.categories.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     final health = result.planHealth;
     final colors = Theme.of(context).colorScheme;
