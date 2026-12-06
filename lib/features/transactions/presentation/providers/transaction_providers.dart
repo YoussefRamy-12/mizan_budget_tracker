@@ -29,13 +29,14 @@ class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
       required int amountMinorUnits,
       required String title,
       String note = '',
-      DateTime? date}) async {
+      DateTime? date,
+      String? id}) async {
     final repo = ref.read(transactionRepositoryProvider);
     final resolvedTitle = title.trim().isEmpty
         ? (type == TxType.income ? 'Income' : 'Expense')
         : title.trim();
     final tx = MoneyTransaction.minorUnits(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        id: id ?? DateTime.now().microsecondsSinceEpoch.toString(),
         title: resolvedTitle,
         categoryId: type == TxType.income ? 'income' : (categoryId ?? 'other'),
         amountMinorUnits: amountMinorUnits,
