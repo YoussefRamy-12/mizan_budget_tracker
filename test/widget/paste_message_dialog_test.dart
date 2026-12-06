@@ -197,18 +197,65 @@ void main() {
     expect(find.byKey(const ValueKey('paste-message-input')), findsOneWidget);
   });
 
-  testWidgets('multiple messages are detected without silently saving only one',
+  const twoIpnMessages =
+      'Transfer of EGP 35.50 has been instantly debited from your account XXX123 through IPN on 30-11-2026 14:00 with Ref. a1b2c3d4.\\n'
+      'Transfer of EGP 5005.00 has been instantly debited from your account XXX123 through IPN on 30-11-2026 20:03 with Ref. e5f6a7b8.';
+
+  testWidgets('multi-message review saves each IPN transfer in order',
       (tester) async {
-    await tester.pumpWidget(host(FakeTransactions()));
+    final transactions = FakeTransactions();
+    await tester.pumpWidget(host(transactions));
     await openPaste(tester);
-    await parseText(
-      tester,
-      'Transfer of EGP 35.50 has been instantly debited from your account XXX123 through IPN on 30-11-2026 14:00 with Ref. a1b2c3d4.\n'
-      'Transfer of EGP 5005.00 has been instantly debited from your account XXX123 through IPN on 30-11-2026 20:03 with Ref. e5f6a7b8.',
+    await parseText(tester, twoIpnMessages);
+
+    expect(find.text('2 transactions found. Reviewing 1 of 2.'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount')))
+          .controller!.text,
+      '35.50',
     );
-    expect(find.text(AppStrings.pasteMultipleMessagesNotSupported),
-        findsOneWidget);
-    expect(find.byKey(const ValueKey('paste-confirm-save')), findsNothing);
+    expect(transactions.saved, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester.pumpAndSettle();
+
+    expect(transactions.saved, hasLength(1));
+    expect(transactions.saved.first.amountMinorUnits, 3550);
+    expect(find.text('2 transactions found. Reviewing 2 of 2.'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount')))
+          .controller!.text,
+      '5005.00',
+    );
+
+    await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester.pumpAndSettle();
+
+    expect(transactions.saved, hasLength(2));
+    expect(transactions.saved.map((tx) => tx.amountMinorUnits), [3550, 500500]);
+  });
+
+  testWidgets('cancel mid-flow confirms discard and never saves remaining item',
+      (tester) async {
+    final transactions = FakeTransactions();
+    await tester.pumpWidget(host(transactions));
+    await openPaste(tester);
+    await parseText(tester, twoIpnMessages);
+
+    await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester.pumpAndSettle();
+    expect(transactions.saved, hasLength(1));
+    expect(transactions.saved.single.amountMinorUnits, 3550);
+
+    await tester.tap(find.text(AppStrings.csvCancel));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 transaction remains'), findsOneWidget);
+    expect(find.byKey(const ValueKey('paste-discard-remaining')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('paste-discard-remaining')));
+    await tester.pumpAndSettle();
+    expect(transactions.saved, hasLength(1));
+    expect(transactions.saved.single.amountMinorUnits, 3550);
   });
 
   testWidgets('nothing parsed offers an empty manual transaction form',
