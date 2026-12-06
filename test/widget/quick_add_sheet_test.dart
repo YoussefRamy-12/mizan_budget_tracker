@@ -192,6 +192,7 @@ void main() {
     await tester.pumpWidget(testHost(notifier));
     await tester.tap(find.text('Open quick add'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(AppStrings.quickAddMore));
     await tester.tap(find.text(AppStrings.quickAddMore));
     await tester.pumpAndSettle();
 
