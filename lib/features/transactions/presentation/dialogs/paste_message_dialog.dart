@@ -188,8 +188,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     }
   }
 
-  int? _parseAmount(String value) =>
-      QuickAddAmountParser.tryParse(value);
+  int? _parseAmount(String value) => QuickAddAmountParser.tryParse(value);
 
   bool get _duplicate {
     final amount = _parseAmount(_amountController.text);

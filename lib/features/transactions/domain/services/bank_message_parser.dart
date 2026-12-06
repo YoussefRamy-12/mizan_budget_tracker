@@ -153,7 +153,8 @@ abstract final class BankMessageParser {
 
       if (currency != 'EGP' && amount != null) {
         amount = null;
-        reasons.add('The message uses $currency. Enter the EGP amount yourself; no conversion was made.');
+        reasons.add(
+            'The message uses $currency. Enter the EGP amount yourself; no conversion was made.');
       }
 
       final merchant = _extractMerchant(safe);
