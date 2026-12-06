@@ -6,45 +6,75 @@ void main() {
   final fixtures = <_Fixture>[
     _Fixture(
       name: 'credited EGP prefix with a balance suffix',
-      text: 'Your account 101XXX99XXX01 has been credited with EGP 9,500.00 on 28/11/2026. Account available balance is 9,780.25 EGP',
-      direction: ParsedDirection.income, amount: 950000, currency: 'EGP',
-      merchant: null, date: DateTime(2026, 11, 28), kind: ParsedKind.unknown,
+      text:
+          'Your account 101XXX99XXX01 has been credited with EGP 9,500.00 on 28/11/2026. Account available balance is 9,780.25 EGP',
+      direction: ParsedDirection.income,
+      amount: 950000,
+      currency: 'EGP',
+      merchant: null,
+      date: DateTime(2026, 11, 28),
+      kind: ParsedKind.unknown,
       confidence: ParseConfidence.high,
     ),
     _Fixture(
       name: 'POS processor prefix, country code, and implicit today',
-      text: 'You have made a purchase for EGP 184.50 with your debit card at GEIDEAE*Example Market Giza EG. Account available balance is 9,595.75 EGP',
-      direction: ParsedDirection.expense, amount: 18450, currency: 'EGP',
-      merchant: 'Example Market Giza', date: DateTime(2026, 12, 6),
-      kind: ParsedKind.pos, confidence: ParseConfidence.high,
+      text:
+          'You have made a purchase for EGP 184.50 with your debit card at GEIDEAE*Example Market Giza EG. Account available balance is 9,595.75 EGP',
+      direction: ParsedDirection.expense,
+      amount: 18450,
+      currency: 'EGP',
+      merchant: 'Example Market Giza',
+      date: DateTime(2026, 12, 6),
+      kind: ParsedKind.pos,
+      confidence: ParseConfidence.high,
     ),
     _Fixture(
       name: 'IPN debit source account is not a counterparty',
-      text: 'Transfer of EGP 35.50 has been instantly debited from your account XXX123 through IPN on 30-11-2026 14:00 with Ref. a1b2c3d4.',
-      direction: ParsedDirection.expense, amount: 3550, currency: 'EGP',
-      merchant: null, date: DateTime(2026, 11, 30), kind: ParsedKind.instapay,
+      text:
+          'Transfer of EGP 35.50 has been instantly debited from your account XXX123 through IPN on 30-11-2026 14:00 with Ref. a1b2c3d4.',
+      direction: ParsedDirection.expense,
+      amount: 3550,
+      currency: 'EGP',
+      merchant: null,
+      date: DateTime(2026, 11, 30),
+      kind: ParsedKind.instapay,
       confidence: ParseConfidence.high,
     ),
     _Fixture(
       name: 'outgoing Arabic card transfer and masked counterparty',
-      text: 'تم تنفيذ تحويل لحظي من بطاقتكم رقم xxx1234 بمبلغ 70 جم إلى AHMED S********* M**** رقم مرجعي 123456789012 يوم 2026-11-25 الساعه 13:27 للمزيد اتصل ب 19888',
-      direction: ParsedDirection.expense, amount: 7000, currency: 'EGP',
-      merchant: 'AHMED S********* M****', date: DateTime(2026, 11, 25),
-      kind: ParsedKind.cardTransfer, confidence: ParseConfidence.high,
+      text:
+          'تم تنفيذ تحويل لحظي من بطاقتكم رقم xxx1234 بمبلغ 70 جم إلى AHMED S********* M**** رقم مرجعي 123456789012 يوم 2026-11-25 الساعه 13:27 للمزيد اتصل ب 19888',
+      direction: ParsedDirection.expense,
+      amount: 7000,
+      currency: 'EGP',
+      merchant: 'AHMED S********* M****',
+      date: DateTime(2026, 11, 25),
+      kind: ParsedKind.cardTransfer,
+      confidence: ParseConfidence.high,
     ),
     _Fixture(
       name: 'incoming Arabic card transfer uses sender not destination card',
-      text: 'تم إضافة تحويل لحظي الي بطاقة رقم xxx1234 بمبلغ 1000 جم من منى احمد سالم رقم مرجعي 210987654321 يوم 2026-11-23 الساعه 07:31 للمزيد اتصل علي 19888',
-      direction: ParsedDirection.income, amount: 100000, currency: 'EGP',
-      merchant: 'منى احمد سالم', date: DateTime(2026, 11, 23),
-      kind: ParsedKind.cardTransfer, confidence: ParseConfidence.high,
+      text:
+          'تم إضافة تحويل لحظي الي بطاقة رقم xxx1234 بمبلغ 1000 جم من منى احمد سالم رقم مرجعي 210987654321 يوم 2026-11-23 الساعه 07:31 للمزيد اتصل علي 19888',
+      direction: ParsedDirection.income,
+      amount: 100000,
+      currency: 'EGP',
+      merchant: 'منى احمد سالم',
+      date: DateTime(2026, 11, 23),
+      kind: ParsedKind.cardTransfer,
+      confidence: ParseConfidence.high,
     ),
     _Fixture(
       name: 'ATM debited by, balance, terminal, hotline, and yearless date',
-      text: 'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.',
-      direction: ParsedDirection.expense, amount: 20000, currency: 'EGP',
-      merchant: 'BM NEW EXAMPLE ATM-No', date: DateTime(2026, 10, 29),
-      kind: ParsedKind.atm, confidence: ParseConfidence.high,
+      text:
+          'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.',
+      direction: ParsedDirection.expense,
+      amount: 20000,
+      currency: 'EGP',
+      merchant: 'BM NEW EXAMPLE ATM-No',
+      date: DateTime(2026, 10, 29),
+      kind: ParsedKind.atm,
+      confidence: ParseConfidence.high,
     ),
   ];
 
@@ -180,7 +210,6 @@ void main() {
     expect(output, isNot(contains('19888')));
   });
 }
-
 
 class _Fixture {
   const _Fixture({

@@ -392,7 +392,9 @@ abstract final class BankMessageParser {
           m.end > dateStart) {
         continue;
       }
-      if (time.allMatches(text).any((t) => m.start < t.end && m.end > t.start)) {
+      if (time
+          .allMatches(text)
+          .any((t) => m.start < t.end && m.end > t.start)) {
         continue;
       }
       final raw = m.group(0)!;
@@ -487,8 +489,7 @@ abstract final class BankMessageParser {
           '');
       value = value.replaceAll(RegExp(r'(?:جنيه|ج\.م|جم).*$'), '');
       value = value.trim().replaceAll(RegExp(r'\s+'), ' ');
-      if (value.contains('*') &&
-          value.indexOf('*') == value.lastIndexOf('*')) {
+      if (value.contains('*') && value.indexOf('*') == value.lastIndexOf('*')) {
         final star = value.indexOf('*');
         if (star > 0 && star < value.length - 1) {
           value = value.substring(star + 1);
