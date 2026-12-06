@@ -40,10 +40,14 @@ abstract final class BankMessageParser {
       final today = _day(clock());
       final normalized = _normalizeDigits(input);
       // Remove 8+ digit card/account-like runs before any extraction.
-      final safe = normalized.replaceAll(
-        RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)'),
-        ' ',
-      );
+      final cardRun = RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)');
+      final safe = normalized.replaceAllMapped(cardRun, (match) {
+        final run = match.group(0)!;
+        final isDate = RegExp(
+          r'^(?:[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})$',
+        ).hasMatch(run);
+        return isDate ? run : ' ';
+      });
       final reasons = <String>[];
       if (safe != normalized) {
         reasons.add('A long card or account number was excluded for privacy.');

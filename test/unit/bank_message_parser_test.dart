@@ -583,6 +583,16 @@ void main() {
       date: null,
       confidence: ParseConfidence.medium
     ),
+    (
+      name: 'hyphenated card number is excluded',
+      text: 'Card 4111-2222-3333-4444 purchase at SafeShop EGP 42.00',
+      direction: ParsedDirection.expense,
+      amount: 4200,
+      currency: 'EGP',
+      merchant: 'SafeShop',
+      date: null,
+      confidence: ParseConfidence.medium
+    ),
   ];
 
   test('synthetic message corpus: every output field is asserted', () {
