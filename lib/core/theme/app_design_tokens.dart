@@ -31,6 +31,9 @@ abstract final class AppDesignTokens {
   static const space8 = 32.0;
   static const space10 = 40.0;
 
+  static const iconSmall = 18.0;
+  static const sheetMaxHeightFactor = 0.9;
+
   static const radiusSmall = 12.0;
   static const radiusMedium = 16.0;
   static const radiusLarge = 20.0;
