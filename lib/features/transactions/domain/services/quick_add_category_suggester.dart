@@ -1,4 +1,4 @@
-import '../entities/budget_category.dart';
+import '../../../categories/domain/entities/budget_category.dart';
 import '../entities/money_transaction.dart';
 import '../entities/tx_type.dart';
 
