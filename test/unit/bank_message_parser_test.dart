@@ -295,7 +295,7 @@ void main() {
     ),
     (
       name: 'two plausible transaction amounts',
-      text: 'Purchase at Shop EGP 100.00 and EGP 200.00',
+      text: 'Purchase at Shop EGP 100.00; purchase at Shop EGP 200.00',
       direction: ParsedDirection.expense,
       amount: null,
       currency: 'EGP',
