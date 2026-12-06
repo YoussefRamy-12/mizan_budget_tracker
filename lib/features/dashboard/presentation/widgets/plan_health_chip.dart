@@ -176,6 +176,7 @@ class PlanHealthSheet extends StatelessWidget {
                 const SizedBox(height: AppDesignTokens.space2),
                 ...savingsBuckets.map((bucket) {
                   final target = bucket.contributionTargetMinorUnits;
+                  final progress = bucket.contributionProgress;
                   return Padding(
                     padding: const EdgeInsets.only(
                       bottom: AppDesignTokens.space3,
@@ -196,10 +197,10 @@ class PlanHealthSheet extends StatelessWidget {
                                   bucket.name,
                                 ),
                         ),
-                        if (bucket.contributionProgress != null) ...[
+                        if (progress != null) ...[
                           const SizedBox(height: AppDesignTokens.space1),
                           LinearProgressIndicator(
-                            value: bucket.contributionProgress,
+                            value: progress,
                             minHeight: 6,
                             backgroundColor:
                                 colors.onSurface.withValues(alpha: .08),
