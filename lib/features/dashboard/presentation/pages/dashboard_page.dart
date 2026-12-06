@@ -16,6 +16,8 @@ import '../../../transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
 import '../widgets/quick_add_tile.dart';
+import '../widgets/pace_indicator.dart';
+import '../widgets/plan_health_chip.dart';
 import '../widgets/safe_to_spend_card.dart';
 
 class DashboardPage extends ConsumerWidget {
@@ -51,6 +53,7 @@ class DashboardPage extends ConsumerWidget {
         _buildWelcome(context),
         const SizedBox(height: 20),
         const SafeToSpendCard(),
+        const PlanHealthChip(),
         LayoutBuilder(
           builder: (ctx, c) => GridView.count(
             shrinkWrap: true,
@@ -215,18 +218,21 @@ class DashboardPage extends ConsumerWidget {
                                             fontWeight: FontWeight.w600),
                                       ),
                                       const SizedBox(height: 5),
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: LinearProgressIndicator(
-                                          value: pct,
-                                          minHeight: 5,
-                                          backgroundColor: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface
-                                              .withValues(alpha: .07),
-                                          color: pct > .9
-                                              ? AppColors.coral
-                                              : cat.color,
+                                      CategoryPaceIndicator(
+                                        categoryId: cat.id,
+                                        fallback: ClipRRect(
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: LinearProgressIndicator(
+                                            value: pct,
+                                            minHeight: 5,
+                                            backgroundColor: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface
+                                                .withValues(alpha: .07),
+                                            color: pct > .9
+                                                ? AppColors.coral
+                                                : cat.color,
+                                          ),
                                         ),
                                       ),
                                     ],
