@@ -535,6 +535,9 @@ abstract final class BankMessageParser {
             r'\bfor\s+(?=(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|جنيه|ج\.م|جم|\d))',
             caseSensitive: false),
         RegExp(r'بمبلغ\s*\d|مبلغ\s*\d'),
+        RegExp(
+            r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\s*\d|\d+(?:[.,]\d{1,3})?\s*(?:EGP|LE|جنيه|ج\.م|جم)\b',
+            caseSensitive: false),
         RegExp(r'[.!?;،](?:\s|$)'),
       ];
       var stop = value.length;
