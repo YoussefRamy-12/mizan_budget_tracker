@@ -13,6 +13,7 @@ import '../../../categories/presentation/dialogs/manage_categories_dialog.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../transactions/domain/entities/tx_type.dart';
 import '../../../transactions/presentation/dialogs/add_transaction_dialog.dart';
+import '../../../transactions/presentation/dialogs/quick_add_sheet.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
 import '../widgets/quick_add_tile.dart';
@@ -393,10 +394,7 @@ class DashboardPage extends ConsumerWidget {
                   runSpacing: 8,
                   children: [
                     FilledButton.icon(
-                      onPressed: () => AddTransactionDialog.show(
-                        context,
-                        initialType: TxType.expense,
-                      ),
+                      onPressed: () => QuickAddSheet.show(context),
                       icon: const Icon(Icons.add, size: 18),
                       label: const Text('Add expense'),
                       style: FilledButton.styleFrom(
