@@ -76,32 +76,127 @@ final transactions = <MoneyTransaction>[
 ];
 
 const bucketCategories = <BudgetCategory>[
-  BudgetCategory.minorUnits(id: 'food', name: 'Food · on track', iconCode: 0xe25a, colorValue: 0xFFEF8B55, monthlyLimitMinorUnits: 500000),
-  BudgetCategory.minorUnits(id: 'transport', name: 'Transport · watch', iconCode: 0xe1d7, colorValue: 0xFF55A99C, monthlyLimitMinorUnits: 150000),
-  BudgetCategory.minorUnits(id: 'utilities', name: 'Utilities · over pace', iconCode: 0xe0b0, colorValue: 0xFF8E7FFF, monthlyLimitMinorUnits: 400000),
-  BudgetCategory.minorUnits(id: 'shopping', name: 'Shopping · exceeded', iconCode: 0xe59c, colorValue: 0xFF6C9EEB, monthlyLimitMinorUnits: 200000),
-  BudgetCategory.minorUnits(id: 'entertainment', name: 'Entertainment', iconCode: 0xe40f, colorValue: 0xFFB58AD9, monthlyLimitMinorUnits: 200000),
-  BudgetCategory.minorUnits(id: 'flex-zero', name: 'Zero flexible limit', iconCode: 0xe8b2, colorValue: 0xFF9AA0A6, monthlyLimitMinorUnits: 0),
-  BudgetCategory.minorUnits(id: 'savings', name: 'Savings goal', iconCode: 0xe8e5, colorValue: 0xFF45C7A5, monthlyLimitMinorUnits: 500000),
+  BudgetCategory.minorUnits(
+      id: 'food',
+      name: 'Food · on track',
+      iconCode: 0xe25a,
+      colorValue: 0xFFEF8B55,
+      monthlyLimitMinorUnits: 500000),
+  BudgetCategory.minorUnits(
+      id: 'transport',
+      name: 'Transport · watch',
+      iconCode: 0xe1d7,
+      colorValue: 0xFF55A99C,
+      monthlyLimitMinorUnits: 150000),
+  BudgetCategory.minorUnits(
+      id: 'utilities',
+      name: 'Utilities · over pace',
+      iconCode: 0xe0b0,
+      colorValue: 0xFF8E7FFF,
+      monthlyLimitMinorUnits: 400000),
+  BudgetCategory.minorUnits(
+      id: 'shopping',
+      name: 'Shopping · exceeded',
+      iconCode: 0xe59c,
+      colorValue: 0xFF6C9EEB,
+      monthlyLimitMinorUnits: 200000),
+  BudgetCategory.minorUnits(
+      id: 'entertainment',
+      name: 'Entertainment',
+      iconCode: 0xe40f,
+      colorValue: 0xFFB58AD9,
+      monthlyLimitMinorUnits: 200000),
+  BudgetCategory.minorUnits(
+      id: 'flex-zero',
+      name: 'Zero flexible limit',
+      iconCode: 0xe8b2,
+      colorValue: 0xFF9AA0A6,
+      monthlyLimitMinorUnits: 0),
+  BudgetCategory.minorUnits(
+      id: 'savings',
+      name: 'Savings goal',
+      iconCode: 0xe8e5,
+      colorValue: 0xFF45C7A5,
+      monthlyLimitMinorUnits: 500000),
 ];
 
 const bucketPlan = <String, dynamic>{
   'name': 'Needs / Wants / Savings',
   'buckets': [
-    {'id': 'needs', 'name': 'Needs', 'type': 'spending', 'percentage': 50, 'categoryIds': ['food', 'transport', 'utilities', 'flex-zero']},
-    {'id': 'wants', 'name': 'Wants', 'type': 'spending', 'percentage': 30, 'categoryIds': ['shopping', 'entertainment']},
-    {'id': 'savings', 'name': 'Savings', 'type': 'saving', 'percentage': 20, 'categoryIds': ['savings']},
+    {
+      'id': 'needs',
+      'name': 'Needs',
+      'type': 'spending',
+      'percentage': 50,
+      'categoryIds': ['food', 'transport', 'utilities', 'flex-zero']
+    },
+    {
+      'id': 'wants',
+      'name': 'Wants',
+      'type': 'spending',
+      'percentage': 30,
+      'categoryIds': ['shopping', 'entertainment']
+    },
+    {
+      'id': 'savings',
+      'name': 'Savings',
+      'type': 'saving',
+      'percentage': 20,
+      'categoryIds': ['savings']
+    },
   ],
 };
 
 final bucketTransactions = <MoneyTransaction>[
-  MoneyTransaction.minorUnits(id: 'bucket-food', title: 'Groceries', categoryId: 'food', amountMinorUnits: 100000, type: TxType.expense, date: DateTime(2026, 3, 5)),
-  MoneyTransaction.minorUnits(id: 'bucket-transport', title: 'Transport pass', categoryId: 'transport', amountMinorUnits: 90000, type: TxType.expense, date: DateTime(2026, 3, 8)),
-  MoneyTransaction.minorUnits(id: 'bucket-utilities', title: 'Electricity', categoryId: 'utilities', amountMinorUnits: 320000, type: TxType.expense, date: DateTime(2026, 3, 12)),
-  MoneyTransaction.minorUnits(id: 'bucket-shopping', title: 'Shopping', categoryId: 'shopping', amountMinorUnits: 240000, type: TxType.expense, date: DateTime(2026, 3, 10)),
-  MoneyTransaction.minorUnits(id: 'bucket-entertainment', title: 'Cinema', categoryId: 'entertainment', amountMinorUnits: 10000, type: TxType.expense, date: DateTime(2026, 3, 11)),
-  MoneyTransaction.minorUnits(id: 'bucket-savings', title: 'Savings contribution', categoryId: 'savings', amountMinorUnits: 75000, type: TxType.expense, date: DateTime(2026, 3, 13)),
-  MoneyTransaction.minorUnits(id: 'bucket-income', title: 'Monthly salary', categoryId: 'income', amountMinorUnits: 2500000, type: TxType.income, date: DateTime(2026, 3, 1)),
+  MoneyTransaction.minorUnits(
+      id: 'bucket-food',
+      title: 'Groceries',
+      categoryId: 'food',
+      amountMinorUnits: 100000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 5)),
+  MoneyTransaction.minorUnits(
+      id: 'bucket-transport',
+      title: 'Transport pass',
+      categoryId: 'transport',
+      amountMinorUnits: 90000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 8)),
+  MoneyTransaction.minorUnits(
+      id: 'bucket-utilities',
+      title: 'Electricity',
+      categoryId: 'utilities',
+      amountMinorUnits: 320000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 12)),
+  MoneyTransaction.minorUnits(
+      id: 'bucket-shopping',
+      title: 'Shopping',
+      categoryId: 'shopping',
+      amountMinorUnits: 240000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 10)),
+  MoneyTransaction.minorUnits(
+      id: 'bucket-entertainment',
+      title: 'Cinema',
+      categoryId: 'entertainment',
+      amountMinorUnits: 10000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 11)),
+  MoneyTransaction.minorUnits(
+      id: 'bucket-savings',
+      title: 'Savings contribution',
+      categoryId: 'savings',
+      amountMinorUnits: 75000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 13)),
+  MoneyTransaction.minorUnits(
+      id: 'bucket-income',
+      title: 'Monthly salary',
+      categoryId: 'income',
+      amountMinorUnits: 2500000,
+      type: TxType.income,
+      date: DateTime(2026, 3, 1)),
 ];
 
 final bucketRecurringRules = <RecurringRule>[
@@ -605,8 +700,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       final rowRect = t.getRect(headerRow);
       b.writeln(
           '- Header Row: ${rowRect.width.toStringAsFixed(1)}×${rowRect.height.toStringAsFixed(1)}; right edge=${rowRect.right.toStringAsFixed(1)}');
-      final monthLabel =
-          find.text(DateFormat('MMM yyyy').format(snapshotDate));
+      final monthLabel = find.text(DateFormat('MMM yyyy').format(snapshotDate));
       final widgets = <String, Finder>{
         'brand title Text (mizan)': find.text('mizan'),
         'previous month IconButton': previousMonth,
