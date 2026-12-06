@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../domain/entities/money_transaction.dart';
@@ -45,7 +46,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
   final _amountCtrl = TextEditingController();
   final _titleCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
-  DateTime _date = DateTime.now();
+  late DateTime _date;
 
   String? _amountError;
   String? _categoryError;
@@ -57,6 +58,7 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
   @override
   void initState() {
     super.initState();
+    _date = ref.read(safeToSpendClockProvider)();
     final editTx = widget.transactionToEdit;
     if (editTx != null) {
       _type = editTx.type;
