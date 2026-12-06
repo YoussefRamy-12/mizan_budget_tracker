@@ -16,6 +16,7 @@ import '../../../transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
 import '../widgets/quick_add_tile.dart';
+import '../widgets/safe_to_spend_card.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({
@@ -49,6 +50,7 @@ class DashboardPage extends ConsumerWidget {
       children: [
         _buildWelcome(context),
         const SizedBox(height: 20),
+        const SafeToSpendCard(),
         LayoutBuilder(
           builder: (ctx, c) => GridView.count(
             shrinkWrap: true,
