@@ -147,8 +147,7 @@ abstract final class BankMessageParser {
         } else {
           amount = _toPiastres(best.value);
           if (amount == null) {
-            reasons.add(
-                'The amount is outside the supported EGP range; enter it manually.');
+            reasons.add('The amount is outside the supported EGP range; enter it manually.');
           }
         }
       } else {
@@ -382,40 +381,12 @@ abstract final class BankMessageParser {
       '',
     );
     value = value.replaceAll(
-      RegExp(
-          r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b.*$|(?:جنيه|ج\.م|جم).*$',
-          caseSensitive: false),
+      RegExp(r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b.*$|(?:جنيه|ج\.م|جم).*$', caseSensitive: false),
       '',
     );
-    value = value.replaceAll(RegExp(r'\s+[0-9]+(?:[.,][0-9]{1,2})?\s*
-    value = value
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .replaceAll(RegExp(r'^[\s:,-]+|[\s:,.!-]+$'), '')
-        .trim();
-    if (value.isEmpty) return null;
-    if (value.length > maximumMerchantLength) {
-      value = value.substring(0, maximumMerchantLength).trimRight();
-    }
-    return value.isEmpty ? null : value;
-  }
-}
-
-class _Candidate {
-  const _Candidate(this.start, this.end, this.value, this.score);
-  final int start, end, score;
-  final String value;
-  _Candidate withScore(int value) => _Candidate(start, end, this.value, value);
-}
-
-class _DateValue {
-  const _DateValue(this.date, this.warning, this.start, this.end);
-  final DateTime? date;
-  final String? warning;
-  final int? start, end;
-}
-), '');
-    value = value
-        .replaceAll(RegExp(r'\s+'), ' ')
+    value = value.trim();
+    value = value.replaceAll(RegExp(r'\s+[0-9]+(?:[.,][0-9]{1,2})?$'), '');
+    value = value.replaceAll(RegExp(r'\s+'), ' ')
         .replaceAll(RegExp(r'^[\s:,-]+|[\s:,.!-]+$'), '')
         .trim();
     if (value.isEmpty) return null;
