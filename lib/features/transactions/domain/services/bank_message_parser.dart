@@ -511,7 +511,7 @@ abstract final class BankMessageParser {
         ? RegExp(r'\bfrom\s+|من\s*', caseSensitive: false)
         : kind == ParsedKind.atm
             ? RegExp(
-                r'\b(?:to|at)\s+|from\s+(?=ATM\b)|لدى\s*|إلى\s*|الي\s*|عند\s*|\bon\s+',
+                r'\b(?:to|at)\s+|from\s+(?=ATM\b)|من\s*(?=ATM\b)|لدى\s*|إلى\s*|الي\s*|عند\s*|\bon\s+',
                 caseSensitive: false)
             : RegExp(r'\b(?:to|at)\s+|لدى\s*|إلى\s*|الي\s*|عند\s*',
                 caseSensitive: false);
