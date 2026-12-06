@@ -70,6 +70,7 @@ class FakeTransactionNotifier extends TransactionListNotifier {
 
 Widget testHost(FakeTransactionNotifier notifier, {
   QuickAddPreview? preview,
+  bool hidePreview = false,
 }) {
   return ProviderScope(
     overrides: [
@@ -77,7 +78,9 @@ Widget testHost(FakeTransactionNotifier notifier, {
       quickAddSuggestedCategoriesProvider
           .overrideWith((ref) async => testCategories),
       quickAddPreviewProvider.overrideWith(
-        (ref, amount) async => preview ??
+        (ref, amount) async => hidePreview
+            ? null
+            : preview ??
             QuickAddPreview(
               leftMinorUnits: amount < 10000 ? 7500 : 0,
               overByMinorUnits: amount < 10000 ? 0 : amount - 7500,
@@ -168,7 +171,7 @@ void main() {
   testWidgets('hides preview when the provider reports no configured budget',
       (tester) async {
     final notifier = FakeTransactionNotifier();
-    await tester.pumpWidget(testHost(notifier, preview: null));
+    await tester.pumpWidget(testHost(notifier, hidePreview: true));
     await tester.tap(find.text('Open quick add'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('quick-add-amount')), '10');
