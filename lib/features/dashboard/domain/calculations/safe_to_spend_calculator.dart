@@ -5,6 +5,7 @@ import '../../../../core/money/money_units.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../recurring/domain/entities/recurring_rule.dart';
 import '../../../recurring/domain/services/recurrence_engine.dart';
+import '../../../recurring/domain/services/recurring_occurrence_lister.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
 import '../../../transactions/domain/entities/tx_type.dart';
 
@@ -170,46 +171,35 @@ class SafeToSpendCalculator {
         buckets: List.unmodifiable(bucketResults));
   }
 
-  List<UpcomingSafeBill> _bills(List<RecurringRule> rules, Set<String> spendIds,
-      List<MoneyTransaction> transactions, DateTime today, DateTime end) {
-    final posted = <String>{};
-    for (final t in transactions) {
-      if (t.recurringRuleId != null && t.occurrenceDate != null) {
-        posted.add('${t.recurringRuleId}:${_key(t.occurrenceDate!)}');
-      }
-    }
-    final result = <UpcomingSafeBill>[];
-    for (final rule in rules) {
-      if (rule.isPaused ||
-          rule.type != TxType.expense ||
-          !spendIds.contains(rule.categoryId)) {
-        continue;
-      }
-      var cursor = _dateOnly(rule.lastPostedDate);
-      if (cursor.isBefore(today)) cursor = today;
-      while (true) {
-        final occurrence = recurrenceEngine.nextOccurrence(rule, after: cursor);
-        if (occurrence == null ||
-            occurrence.isAfter(end) ||
-            !occurrence.isAfter(today)) {
-          break;
-        }
-        if (!posted.contains('${rule.id}:${_key(occurrence)}')) {
-          result.add(UpcomingSafeBill(
-              ruleId: rule.id,
-              title: rule.title,
-              categoryId: rule.categoryId,
-              amountMinorUnits: rule.amountMinorUnits,
-              date: occurrence));
-        }
-        cursor = occurrence;
-      }
-    }
-    result.sort((a, b) {
-      final date = a.date.compareTo(b.date);
-      return date != 0 ? date : a.title.compareTo(b.title);
-    });
-    return result;
+  List<UpcomingSafeBill> _bills(
+    List<RecurringRule> rules,
+    Set<String> spendIds,
+    List<MoneyTransaction> transactions,
+    DateTime today,
+    DateTime end,
+  ) {
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
+    final occurrences = RecurringOccurrenceLister(
+      recurrenceEngine: recurrenceEngine,
+    ).listOccurrences(
+      rules: rules,
+      transactions: transactions,
+      startDate: tomorrow,
+      endDate: end,
+    );
+    return occurrences
+        .where((occurrence) =>
+            !occurrence.isPosted && spendIds.contains(occurrence.categoryId))
+        .map(
+          (occurrence) => UpcomingSafeBill(
+            ruleId: occurrence.ruleId,
+            title: occurrence.title,
+            categoryId: occurrence.categoryId,
+            amountMinorUnits: occurrence.amountMinorUnits,
+            date: occurrence.date,
+          ),
+        )
+        .toList(growable: false);
   }
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
