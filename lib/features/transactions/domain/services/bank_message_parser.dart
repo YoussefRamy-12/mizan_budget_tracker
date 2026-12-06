@@ -203,11 +203,11 @@ abstract final class BankMessageParser {
         }
       }
       if (amount == null && !ambiguous) {
-        reasons.add('No unambiguous transaction amount was found.');
-      }
-      if (amount == null && eligible.isNotEmpty && !ambiguous) {
         reasons.add(
-            'The amount is outside the supported EGP range; enter it manually.');
+          eligible.isEmpty
+              ? 'No unambiguous transaction amount was found.'
+              : 'The amount is outside the supported EGP range; enter it manually.',
+        );
       }
       if (currency != 'EGP' && amount != null) {
         amount = null;
@@ -216,6 +216,8 @@ abstract final class BankMessageParser {
       }
 
       final kind = _kind(safe);
+      // Merchant cleanup is presentation-only; it never changes the amount
+      // candidate set or the selection decisions made above.
       final merchant = _extractMerchant(displaySafe, direction, kind);
       if (merchant == null) {
         reasons.add(
