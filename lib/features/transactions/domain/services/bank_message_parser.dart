@@ -123,7 +123,7 @@ abstract final class BankMessageParser {
           caseSensitive: false,
         ).hasMatch(context);
         final hasCurrencyMarker = RegExp(
-          r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|جنيه|ج\.م|جم)\b',
+          r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR)\b|جنيه|ج\.م|جم',
           caseSensitive: false,
         ).hasMatch(context);
         ranked.add(candidate.withScore(
@@ -333,10 +333,10 @@ abstract final class BankMessageParser {
       '',
     );
     value = value.replaceAll(
-      RegExp(r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|جنيه|ج\.م|جم)\b.*$', caseSensitive: false),
+      RegExp(r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR)\b.*$|(?:جنيه|ج\.م|جم).*$', caseSensitive: false),
       '',
     );
-    value = value.replaceAll(RegExp(r'\s+\d+(?:[.,]\d{1,2})?$'), '');
+    value = value.replaceAll(RegExp(r'\s+[0-9]+(?:[.,][0-9]{1,2})?$'), '');
     value = value.replaceAll(RegExp(r'\s+'), ' ')
         .replaceAll(RegExp(r'^[\s:,-]+|[\s:,.!-]+$'), '')
         .trim();
