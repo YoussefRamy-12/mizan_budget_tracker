@@ -394,7 +394,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                       const SizedBox(height: AppDesignTokens.space2),
                       Row(
                         children: [
-                          const Icon(Icons.calendar_today_outlined, size: 18),
+                          const Icon(Icons.calendar_today_outlined, size: AppDesignTokens.iconSmall),
                           const SizedBox(width: AppDesignTokens.space2),
                           Expanded(
                             child: Text(
