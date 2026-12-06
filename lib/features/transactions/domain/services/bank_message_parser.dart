@@ -110,6 +110,7 @@ abstract final class BankMessageParser {
   static ParsedMessage _parseOne(String input, DateTime clockValue) {
     try {
       final today = _day(clockValue);
+      final displaySafe = _redactLongNumbers(_normalize(input, foldArabic: false));
       final normalized = _normalize(input);
       final safe = _redactLongNumbers(normalized);
       final reasons = <String>[];
@@ -208,7 +209,8 @@ abstract final class BankMessageParser {
             'The message uses $currency. Enter the EGP amount yourself; no conversion was made.');
       }
 
-      final merchant = _extractMerchant(safe, direction);
+      final kind = _kind(safe);
+      final merchant = _extractMerchant(displaySafe, direction, kind);
       if (merchant == null) {
         reasons.add(
             'Merchant or counterparty could not be identified; you can enter a note.');
@@ -225,9 +227,9 @@ abstract final class BankMessageParser {
         amountPiastres: amount,
         currency: currency,
         merchant: merchant,
-        date: date.date ?? (_kind(safe) == ParsedKind.pos ? today : null),
+        date: date.date ?? (kind == ParsedKind.pos ? today : null),
         confidence: confidence,
-        kind: _kind(safe),
+        kind: kind,
         reasons: reasons,
       );
     } catch (_) {
@@ -264,7 +266,7 @@ abstract final class BankMessageParser {
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  static String _normalize(String value) {
+  static String _normalize(String value, {bool foldArabic = true}) {
     final out = StringBuffer();
     for (final rune in value.runes) {
       var current = rune;
@@ -276,18 +278,20 @@ abstract final class BankMessageParser {
       if ((current >= 0x064B && current <= 0x065F) || current == 0x0640) {
         continue;
       }
-      switch (current) {
-        case 0x0623:
-        case 0x0625:
-        case 0x0622:
-          current = 0x0627;
-          break;
-        case 0x0649:
-          current = 0x064A;
-          break;
-        case 0x0629:
-          current = 0x0647;
-          break;
+      if (foldArabic) {
+        switch (current) {
+          case 0x0623:
+          case 0x0625:
+          case 0x0622:
+            current = 0x0627;
+            break;
+          case 0x0649:
+            current = 0x064A;
+            break;
+          case 0x0629:
+            current = 0x0647;
+            break;
+        }
       }
       out.writeCharCode(current);
     }
@@ -486,27 +490,33 @@ abstract final class BankMessageParser {
     }
   }
 
-  static String? _extractMerchant(String text, ParsedDirection direction) {
+  static String? _extractMerchant(
+    String text,
+    ParsedDirection direction,
+    ParsedKind kind,
+  ) {
     final markers = direction == ParsedDirection.income
         ? RegExp(r'\bfrom\s+|من\s*', caseSensitive: false)
-        : RegExp(r'\b(?:to|at)\s+|لدى\s*|الي\s*|عند\s*|\bon\s+',
-            caseSensitive: false);
+        : kind == ParsedKind.atm
+            ? RegExp(r'\b(?:to|at)\s+|from\s+(?=ATM\b)|لدى\s*|إلى\s*|الي\s*|عند\s*|\bon\s+', caseSensitive: false)
+            : RegExp(r'\b(?:to|at)\s+|لدى\s*|إلى\s*|الي\s*|عند\s*', caseSensitive: false);
     for (final marker in markers.allMatches(text)) {
       var value = text.substring(marker.end);
       if (RegExp(
-              r'^(?:your\s+account|your\s+card|account|card|بطاقه|بطاقتكم|حساب)')
+              r'^(?:your\s+account|your\s+card|account|card|بطاقة|بطاقه|بطاقتكم|حساب)')
           .hasMatch(value.toLowerCase())) {
         continue;
       }
       final stops = <RegExp>[
         RegExp(
-            r'رقم\s*مرجعي|\bref(?:erence)?\b|\bday\b|يوم|الساعه|account\s+available\s+balance|للمزيد|for\s+more\s+info|\bcall\b|hotline',
+            r'رقم\s*مرجعي|\bref(?:erence)?\b|\bday\b|يوم|الساعه|الساعة|account\s+available\s+balance|للمزيد|for\s+more\s+info|\bcall\b|hotline',
             caseSensitive: false),
         RegExp(
-            r'\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|\b\d{1,2}-\d{1,2}-\d{2,4}\b|\b\d{4}-\d{1,2}-\d{1,2}\b'),
+            r'\bon\s+(?=\d{1,2}[/.-]\d{1,2})|\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|\b\d{1,2}-\d{1,2}-\d{2,4}\b|\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b'),
         RegExp(
             r'\b(?:balance|available\s+now|available)\b|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد|المتاح',
             caseSensitive: false),
+        RegExp(r'[.!?;،](?:\s|$)'),
       ];
       var stop = value.length;
       for (final pattern in stops) {
