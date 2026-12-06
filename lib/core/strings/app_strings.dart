@@ -113,6 +113,7 @@ abstract final class AppStrings {
   static const quickAddNote = 'Note (optional)';
   static const quickAddDate = 'Expense date';
   static const quickAddChangeDate = 'Change date';
+  static String quickAddDateValue(String date) => '$quickAddDate: $date';
   static const quickAddOpenFullForm = 'Open full form';
   static const quickAddUndo = 'Undo';
   static const quickAddChooseCategory = 'Choose a category to save this expense.';
