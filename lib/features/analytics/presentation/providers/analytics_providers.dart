@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../budgets/domain/calculations/budget_calculator.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../onboarding/presentation/providers/quick_setup_providers.dart';
+import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../domain/calculations/analytics_calculator.dart';
 
 final rankedCategoryExpensesProvider =
@@ -51,7 +52,10 @@ final savingsRateProvider = Provider<double>((ref) {
 final dailyAverageExpenseProvider = Provider<double>((ref) {
   final month = ref.watch(selectedMonthProvider);
   final transactions = ref.watch(monthTransactionsProvider);
-  final elapsed = AnalyticsCalculator.elapsedDays(month);
+  final elapsed = AnalyticsCalculator.elapsedDays(
+    month,
+    ref.watch(safeToSpendClockProvider)(),
+  );
   final minor = AnalyticsCalculator.calculateDailyAverageMinorUnits(
       BudgetCalculator.calculateTotalExpensesMinorUnits(transactions), elapsed);
   return minor / 100;
