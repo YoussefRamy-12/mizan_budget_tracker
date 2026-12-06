@@ -114,7 +114,8 @@ void main() {
     expect(find.text('Metro'), findsOneWidget);
     expect(transactions.saved, isEmpty);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
 
