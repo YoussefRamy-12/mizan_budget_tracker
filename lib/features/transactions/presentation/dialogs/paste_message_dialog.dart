@@ -75,13 +75,21 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
   }
 
   void _parse() {
-    final result = BankMessageParser.parse(
+    final results = BankMessageParser.parseMessages(
       _rawController.text,
       clock: ref.read(safeToSpendClockProvider),
     );
     // Discard the source immediately after parsing. Only safe extracted fields
     // remain in widget state; the source is never sent to storage or logs.
     _rawController.clear();
+    if (results.length > 1) {
+      setState(() {
+        _parsed = null;
+        _clipboardMessage = AppStrings.pasteMultipleMessagesNotSupported;
+      });
+      return;
+    }
+    final result = results.single;
     final now = ref.read(safeToSpendClockProvider)();
     final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
     final ranked =

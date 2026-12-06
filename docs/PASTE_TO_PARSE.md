@@ -1,30 +1,39 @@
 # Paste-to-Parse message rules
 
-Paste-to-Parse is an on-device convenience parser, not a bank integration. It has no network, AI, API, telemetry, or persistence path for source text. The raw input is cleared as soon as parsing completes and is never included in an exception, log, analytics event, or transaction field.
+Paste-to-Parse is a deterministic, on-device convenience parser, not a bank integration. It makes no network calls and uses no AI/API, telemetry, or source-text persistence. The raw input is cleared after parsing; it is never stored in a transaction, logged, emitted in analytics, copied into a parser reason, or included in a snapshot.
 
-## Implemented assumptions
+## Implemented rules and assumptions
 
-- Input is limited to 2,000 characters. Empty and over-limit inputs return a low-confidence result without throwing.
-- Latin, Arabic-Indic (٠١٢٣٤٥٦٧٨٩), and Eastern Arabic/Persian (۰۱۲۳۴۵۶۷۸۹) digits are normalized before parsing.
-- A sequence of eight or more digits separated only by optional spaces or hyphens is removed before extraction, except supported hyphenated date patterns (dd-MM-yyyy and yyyy-MM-dd), which are preserved for date parsing. A redacted number cannot become a merchant, amount, date, or note.
-- Integer piastres are calculated with BigInt; no floating-point amount arithmetic or currency conversion is used. The supported EGP transaction amount is capped at EGP 1,000,000; larger candidates are rejected with a manual-entry reason.
-- If both comma and dot occur, the final separator is decimal: 1,500.00 and 1.500,00 both mean EGP 1,500.00. With one separator, exactly three trailing digits means thousands (1,500 = 1500); one or two trailing digits means decimal (12,50 = 12.50). Arabic ٬ is thousands and ٫ is decimal.
-- EGP is the default when no foreign currency is detected. EGP markers include EGP, LE, جنيه, ج.م, and جم. USD, EUR, SAR, AED, GBP, KWD, QAR, CAD, AUD, SGD, HKD, NZD, JPY, CNY, CHF, INR, BHD, OMR, JOD, TND, MAD, and TRY are recognized as foreign; their numeric amount is intentionally cleared and the user must enter the EGP equivalent. A bare dollar sign is treated as USD after more specific dollar-prefixed codes are checked.
-- Debit terms include debited/debit, purchase/purchased, paid/payment, withdrawal/withdrawn, spent, charged, تم خصم, خصم من حسابك, شراء, سحب, and دفع.
-- Credit terms include credited/credit, received, deposited/deposit, incoming transfer, تم إضافة, إيداع, استلام, and تحويل وارد.
-- If both or neither direction groups match, direction is unknown and confidence is low. Promotion wording (percent signs, promo/offer/discount/coupon, عرض, كوبون, خصم 20%, or 20% خصم) is rejected before debit detection. OTP, verification, login-alert, and related Arabic security wording are also rejected.
-- Amount candidates within 32 characters after balance/available/رصيد/الرصيد المتاح/المتاح are excluded; a balance phrase within 12 characters after a candidate also excludes it unless transaction wording precedes that candidate. A candidate with equally strong competing amounts is not guessed; amount remains empty and confidence is low. Transaction/currency association is scored in a 34-character context.
-- Date formats are dd/MM/yyyy, dd-MM-yyyy, yyyy-MM-dd, and dd/MM/yy. Numeric day/month dates are day-first. For two-digit years, 00–69 map to 2000–2069 and 70–99 to 1970–1999. Time is ignored. Missing dates remain null in the parse result and the confirmation UI uses today. Invalid, future, and more-than-five-year-old dates default to today with a warning.
-- Merchant extraction uses text after at, to, from, لدى, إلى, من, or عند; it stops at known date/time and balance markers, removes amount/currency tails, collapses whitespace, and caps output at 64 characters. If the marker or result is unclear, merchant is null.
+- Input is limited to 2,000 characters. Empty and over-limit inputs return one low-confidence result without throwing.
+- The canonical parser API is `BankMessageParser.parseMessages`, returning an immutable list of `ParsedMessage` results. It splits newline-separated messages only when every non-empty line independently has a transaction direction verb and an amount candidate. Otherwise it treats the paste as one message. The legacy `parse` accessor returns the first result for compatibility.
+- The confirmation dialog currently handles one message at a time. When multiple independent messages are detected, it does not silently select or save the first: it tells the user to paste one message at a time. Per-item selection/editing, duplicate checks between items, batch save, and one batch Undo are deferred to a follow-up UI PR.
+- Arabic text normalization occurs before keyword matching and merchant extraction: أ/إ/آ become ا, ى becomes ي, ة becomes ه, Arabic diacritics and tatweel are removed, and Arabic-Indic/Eastern Arabic digits become Latin digits. Extracted Arabic merchant names therefore use normalized spelling.
+- Runs of eight or more digits, optionally separated by spaces or hyphens, are redacted before parsing. Supported hyphenated full-date patterns are preserved. Merchant cleanup also strips long numeric runs. No card/account/reference/terminal digit run is copied to a parsed output field.
+- Amounts may have EGP/currency markers before or after the number. Integer amounts are valid. EGP markers include EGP, LE, جنيه, ج.م, and جم. EGP is assumed only when no foreign currency is detected. Recognized foreign currencies include USD, EUR, SAR, AED, GBP, KWD, QAR, CAD, AUD, SGD, HKD, NZD, JPY, CNY, CHF, INR, BHD, OMR, JOD, TND, MAD, and TRY; the amount is cleared and the user is asked to enter the EGP value. No conversion is performed.
+- Separator behavior is deterministic: with both comma and dot, the last separator is decimal, so 1,500.00 and 1.500,00 both mean 1,500.00. With one separator, exactly three trailing digits means thousands (1,500 = 1500); one or two trailing digits means decimal (12,50 = 12.50). Arabic ٬ is treated as a thousands separator and ٫ as decimal. Amounts are converted to integer piastres with BigInt and capped at EGP 1,000,000.
+- Direction is decided from transaction verbs, not from/to markers. Debit terms include debited/debited by, debit, purchase/purchased/purchase for, paid/payment, withdrawal/withdrawn, spent, charged, تم خصم, خصم من حسابك, تم تنفيذ تحويل, من بطاقتكم, شراء, سحب, and دفع. Credit terms include credited/has been credited with, credit, received, deposited/deposit, incoming transfer, تم إضافة, إيداع, استلام, and تحويل وارد. If both or neither direction groups match, direction is unknown with low confidence. A discount/promotion phrase (percent sign, promo/offer/discount/coupon, عرض, كوبون, or خصم with a percentage) is rejected before debit matching.
+- OTP, verification, and login-alert messages are rejected. Amounts associated with balance/available balance/available now/available/الرصيد المتاح/الرصيد الحالي/رصيد/المتاح are excluded even when a currency marker is adjacent. Numbers near call/hotline/اتصل/اتصال are excluded. Bare integer candidates of five digits or fewer are not amounts unless close to a transaction amount keyword (amount, for, بمبلغ) or a currency marker.
+- Candidate amounts are ranked by proximity to transaction verbs, currency markers, and amount keywords. If multiple candidates have equal best scores, no amount is guessed. Time values are ignored.
+- Supported dates are dd/MM/yyyy, dd-MM-yyyy, yyyy-MM-dd, dd/MM/yy, and dd/MM without a year. Day/month order is assumed. Two-digit years 00–69 map to 2000–2069 and 70–99 to 1970–1999. A yearless date uses the injected clock's year; if it falls after the injected current date, the previous year is used. Invalid, future full-year, and dates older than five years default to today with a warning. When a POS purchase has no date, today is supplied as the parsed date; for other missing dates the parser returns null and the confirmation UI defaults to today.
+- Counterparty extraction depends on direction: expenses look after to, إلى/الي, at, لدى, عند, and ATM on markers; income looks after from/من. Account/card source phrases (your account, your card, account, card, بطاقة, بطاقتكم, حساب) are skipped. Extraction stops at reference/day/date/time, balance, hotline, and more-information markers.
+- Merchant cleanup removes a single processor-prefix separator and keeps the text after it (for example, GEIDEAE*Name), removes a trailing two-letter country code, strips long digit runs, collapses whitespace, and caps output at 64 characters. Multiple asterisks in masked names are preserved.
+- `ParsedKind` is a non-persisted classification for future category suggestions: atm, pos, instapay (IPN), cardTransfer, or unknown. It does not change the transaction schema.
+- The existing UI uses the injected clock for date defaults and existing category ranking. Every result remains subject to user confirmation; parsing never saves automatically.
 
-## Known failure modes
+## Synthetic regression fixtures
 
-Bank and wallet templates vary. Unusual abbreviations, a merchant name containing a stop keyword, transaction messages with no explicit debit/credit wording, and messages containing multiple equally plausible amounts may not parse. Some balance layouts may still be ambiguous. Foreign-currency amounts are never converted. Review every field; parser confidence is advisory and does not replace user confirmation.
+The addendum fixtures in `test/unit/bank_message_parser_addendum_test.dart` are fabricated examples only. They cover credited and debited balances, POS processor strings, IPN, Arabic card transfers, masked counterparties, ATM dates, yearless dates with injected clocks, suffix/prefix currencies, integer amounts, and both thousands/decimal conventions. Earlier synthetic coverage remains in `test/unit/bank_message_parser_test.dart` for OTP, promotions, foreign currency, ambiguous amounts, invalid dates, and privacy redaction.
+
+## Known limitations
+
+- The current confirmation dialog is single-item. Multiple recognized lines are detected and safely rejected for now rather than partially saved. Batch review and atomic Undo are a follow-up.
+- Bank templates with unusual verbs, ambiguous amounts, merchant names containing stop phrases, or an account/card source not covered by the source-word list may need a new explicit pattern.
+- A long digit sequence is intentionally removed even if a particular bank uses it as part of a merchant identifier. Foreign-currency conversion is never attempted.
 
 ## Adding a message pattern
 
-1. Add a small synthetic example to test/unit/bank_message_parser_test.dart; do not copy a real bank SMS or use real card/account identifiers.
-2. Add or refine only the relevant keyword/marker/date rule in BankMessageParser.
-3. Assert direction, amount in piastres, currency, merchant, date, and confidence for the new example.
-4. Add a widget test if the new pattern changes a user-visible warning or handoff.
-5. Re-run scripts/verify.ps1, including the UI snapshot suite. Never print or snapshot a raw pasted message.
+1. Add a fabricated message to `test/unit/bank_message_parser_addendum_test.dart`; never paste a real bank notification or real account/card/reference identifier into the repository.
+2. Add or refine the narrowest matching verb, amount, date, counterparty, or kind rule in `BankMessageParser`.
+3. Assert direction, integer piastres, currency, merchant, date, kind, and confidence. Add a multi-line fixture if it affects segmentation.
+4. Add a widget test if a user-visible warning, handoff, or save behavior changes.
+5. Run `scripts/verify.ps1`, including the full UI snapshot suite. Never print or snapshot raw pasted text.

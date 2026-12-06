@@ -147,6 +147,8 @@ abstract final class AppStrings {
       'Clipboard access was not allowed. You can still paste into the text field.';
   static const pasteClipboardEmpty = 'The clipboard is empty.';
   static const pasteParseAction = 'Parse message';
+  static const pasteMultipleMessagesNotSupported =
+      'We detected multiple transaction messages. The parser can separate them, but batch review and one-step Undo are not available yet. Paste one message at a time for now.';
   static const pasteNothingParsed =
       'We could not identify transaction details. Nothing has been saved. Continue with an empty form and enter the details yourself.';
   static const pasteContinueManually = 'Continue manually';

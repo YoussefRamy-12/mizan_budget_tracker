@@ -197,6 +197,18 @@ void main() {
     expect(find.byKey(const ValueKey('paste-message-input')), findsOneWidget);
   });
 
+  testWidgets('multiple messages are detected without silently saving only one', (tester) async {
+    await tester.pumpWidget(host(FakeTransactions()));
+    await openPaste(tester);
+    await parseText(
+      tester,
+      'Transfer of EGP 35.50 has been instantly debited from your account XXX123 through IPN on 30-11-2026 14:00 with Ref. a1b2c3d4.\n'
+      'Transfer of EGP 5005.00 has been instantly debited from your account XXX123 through IPN on 30-11-2026 20:03 with Ref. e5f6a7b8.',
+    );
+    expect(find.text(AppStrings.pasteMultipleMessagesNotSupported), findsOneWidget);
+    expect(find.byKey(const ValueKey('paste-confirm-save')), findsNothing);
+  });
+
   testWidgets('nothing parsed offers an empty manual transaction form',
       (tester) async {
     await tester.pumpWidget(host(FakeTransactions()));
