@@ -126,7 +126,9 @@ abstract final class BankMessageParser {
       final ranked = <_Candidate>[];
       for (final candidate in _findAmounts(safe, date.start, date.end)) {
         if (_isBalanceAmount(safe, candidate) ||
-            _isHotlineAmount(safe, candidate)) continue;
+            _isHotlineAmount(safe, candidate)) {
+          continue;
+        }
         final from = (candidate.start - 64).clamp(0, safe.length);
         final to = (candidate.end + 24).clamp(0, safe.length);
         final context = lower.substring(from, to);
@@ -160,9 +162,10 @@ abstract final class BankMessageParser {
               'Several amounts look equally plausible; enter the transaction amount manually.');
         } else {
           amount = _toPiastres(best.value);
-          if (amount == null)
+          if (amount == null) {
             reasons.add(
                 'The amount is outside the supported EGP range; enter it manually.');
+          }
         }
       } else {
         reasons.add('No unambiguous transaction amount was found.');
@@ -238,8 +241,9 @@ abstract final class BankMessageParser {
       } else if (current >= 0x06F0 && current <= 0x06F9) {
         current = 0x30 + current - 0x06F0;
       }
-      if ((current >= 0x064B && current <= 0x065F) || current == 0x0640)
+      if ((current >= 0x064B && current <= 0x065F) || current == 0x0640) {
         continue;
+      }
       switch (current) {
         case 0x0623:
         case 0x0625:
@@ -294,8 +298,9 @@ abstract final class BankMessageParser {
       'QAR': r'\bQAR\b|ر\.ق',
     };
     for (final entry in rules.entries) {
-      if (RegExp(entry.value, caseSensitive: false).hasMatch(text))
+      if (RegExp(entry.value, caseSensitive: false).hasMatch(text)) {
         return entry.key;
+      }
     }
     return 'EGP';
   }
@@ -311,8 +316,9 @@ abstract final class BankMessageParser {
     );
     final before =
         keywords.allMatches(text.substring(0, candidate.start)).toList();
-    if (before.isNotEmpty && candidate.start - before.last.end <= 64)
+    if (before.isNotEmpty && candidate.start - before.last.end <= 64) {
       return true;
+    }
     final after = keywords.firstMatch(text.substring(candidate.end));
     return after != null && after.start <= 12;
   }
@@ -353,8 +359,9 @@ abstract final class BankMessageParser {
             m.start,
             m.end);
       }
-      if (i == 4 && parsed.isAfter(today))
+      if (i == 4 && parsed.isAfter(today)) {
         parsed = DateTime(today.year - 1, month, day);
+      }
       final age = _day(today).difference(parsed).inDays;
       if (parsed.isAfter(today) || age > 365 * 5) {
         return _DateValue(
@@ -382,9 +389,12 @@ abstract final class BankMessageParser {
       if (dateStart != null &&
           dateEnd != null &&
           m.start < dateEnd &&
-          m.end > dateStart) continue;
-      if (time.allMatches(text).any((t) => m.start < t.end && m.end > t.start))
+          m.end > dateStart) {
         continue;
+      }
+      if (time.allMatches(text).any((t) => m.start < t.end && m.end > t.start)) {
+        continue;
+      }
       final raw = m.group(0)!;
       final normalized = _normalizeAmount(raw);
       if (normalized != null) {
@@ -411,7 +421,7 @@ abstract final class BankMessageParser {
       final whole = value.substring(0, at).replaceAll(RegExp(r'[,.]'), '');
       final fraction = value.substring(at + 1);
       if (fraction.isEmpty || fraction.length > 2) return null;
-      return whole + '.' + fraction.padRight(2, '0');
+      return '$whole.${fraction.padRight(2, '0')}';
     }
     final separator = comma >= 0
         ? ','
@@ -425,7 +435,7 @@ abstract final class BankMessageParser {
     }
     if (parts[1].length == 3) return parts.join();
     if (parts[1].isEmpty || parts[1].length > 2) return null;
-    return parts[0] + '.' + parts[1].padRight(2, '0');
+    return '${parts[0]}.${parts[1].padRight(2, '0')}';
   }
 
   static int? _toPiastres(String value) {
@@ -451,7 +461,9 @@ abstract final class BankMessageParser {
       var value = text.substring(marker.end);
       if (RegExp(
               r'^(?:your\s+account|your\s+card|account|card|بطاقه|بطاقتكم|حساب)')
-          .hasMatch(value.toLowerCase())) continue;
+          .hasMatch(value.toLowerCase())) {
+        continue;
+      }
       final stops = <RegExp>[
         RegExp(
             r'رقم\s*مرجعي|\bref(?:erence)?\b|\bday\b|يوم|الساعه|account\s+available\s+balance|للمزيد|for\s+more\s+info|\bcall\b|hotline',
@@ -475,33 +487,41 @@ abstract final class BankMessageParser {
           '');
       value = value.replaceAll(RegExp(r'(?:جنيه|ج\.م|جم).*$'), '');
       value = value.trim().replaceAll(RegExp(r'\s+'), ' ');
-      if (value.indexOf('*') >= 0 &&
+      if (value.contains('*') &&
           value.indexOf('*') == value.lastIndexOf('*')) {
         final star = value.indexOf('*');
-        if (star > 0 && star < value.length - 1)
+        if (star > 0 && star < value.length - 1) {
           value = value.substring(star + 1);
+        }
       }
       value = value.replaceAll(RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)'), ' ');
       value = value.replaceAll(RegExp(r'\s+[A-Z]{2}\.?$'), '');
       value = value.replaceAll(RegExp(r'\s+'), ' ').trim();
       value = value.replaceAll(RegExp(r'^[\s:,-]+|[\s:,.!;-]+$'), '').trim();
       if (value.isEmpty) return null;
-      if (value.length > maximumMerchantLength)
+      if (value.length > maximumMerchantLength) {
         value = value.substring(0, maximumMerchantLength).trimRight();
+      }
       return value.isEmpty ? null : value;
     }
     return null;
   }
 
   static ParsedKind _kind(String text) {
-    if (RegExp(r'\bATM\b', caseSensitive: false).hasMatch(text))
+    if (RegExp(r'\bATM\b', caseSensitive: false).hasMatch(text)) {
       return ParsedKind.atm;
-    if (RegExp(r'\bIPN\b|instapay', caseSensitive: false).hasMatch(text))
+    }
+    if (RegExp(r'\bIPN\b|instapay', caseSensitive: false).hasMatch(text)) {
       return ParsedKind.instapay;
+    }
     if (RegExp(r'بطاقه|بطاقتكم').hasMatch(text) &&
-        RegExp(r'تحويل').hasMatch(text)) return ParsedKind.cardTransfer;
+        RegExp(r'تحويل').hasMatch(text)) {
+      return ParsedKind.cardTransfer;
+    }
     if (RegExp(r'\bPOS\b|purchase|debit\s+card', caseSensitive: false)
-        .hasMatch(text)) return ParsedKind.pos;
+        .hasMatch(text)) {
+      return ParsedKind.pos;
+    }
     return ParsedKind.unknown;
   }
 }
