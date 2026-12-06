@@ -147,7 +147,8 @@ abstract final class BankMessageParser {
         } else {
           amount = _toPiastres(best.value);
           if (amount == null) {
-            reasons.add('The amount is outside the supported EGP range; enter it manually.');
+            reasons.add(
+                'The amount is outside the supported EGP range; enter it manually.');
           }
         }
       } else {
