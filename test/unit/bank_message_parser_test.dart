@@ -657,7 +657,7 @@ void main() {
   expect(cases.length, 58);
 
   for (final c in cases) {
-    test('case ' + c.id + ': ' + c.name, () {
+    test('case ${c.id}: ${c.name}', () {
       final parsed = BankMessageParser.parse(c.text, clock: () => today);
       expect(parsed.direction, c.direction, reason: c.id);
       expect(parsed.amountPiastres, c.amount, reason: c.id);
