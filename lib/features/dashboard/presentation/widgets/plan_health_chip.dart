@@ -13,7 +13,8 @@ class PlanHealthChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(paceResultProvider).valueOrNull;
-    if (result == null || result.categories.isEmpty) {
+    if (result == null ||
+        !result.categories.any((category) => category.limitMinorUnits > 0)) {
       return const SizedBox.shrink();
     }
 
