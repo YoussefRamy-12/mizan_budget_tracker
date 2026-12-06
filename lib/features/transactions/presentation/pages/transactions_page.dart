@@ -8,6 +8,7 @@ import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../dialogs/add_transaction_dialog.dart';
+import '../dialogs/quick_add_sheet.dart';
 import '../dialogs/csv_export_dialog.dart';
 import '../providers/transaction_providers.dart';
 import '../widgets/transaction_tile.dart';
@@ -42,7 +43,7 @@ class TransactionsPage extends ConsumerWidget {
                 label: const Text(AppStrings.exportCsv),
               ),
               IconButton(
-                onPressed: () => AddTransactionDialog.show(context),
+                onPressed: () => QuickAddSheet.show(context),
                 icon: const Icon(Icons.add_circle_outline),
               ),
             ],

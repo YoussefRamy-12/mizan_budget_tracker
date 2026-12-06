@@ -87,7 +87,8 @@ class SafeToSpendCalculator {
       {required List<BudgetCategory> categories,
       required List<MoneyTransaction> transactions,
       required List<RecurringRule> recurringRules,
-      required Map<String, dynamic>? plan}) {
+      required Map<String, dynamic>? plan,
+      int hypotheticalExpenseMinorUnits = 0}) {
     final today = _dateOnly(clock());
     final start = DateTime(today.year, today.month);
     final end = DateTime(today.year, today.month + 1, 0);
@@ -126,9 +127,10 @@ class SafeToSpendCalculator {
         .fold<BigInt>(
             BigInt.zero, (sum, t) => sum + BigInt.from(t.amountMinorUnits));
     final todaySpent = periodExpenses
-        .where((t) => _dateOnly(t.date) == today)
-        .fold<BigInt>(
-            BigInt.zero, (sum, t) => sum + BigInt.from(t.amountMinorUnits));
+            .where((t) => _dateOnly(t.date) == today)
+            .fold<BigInt>(BigInt.zero,
+                (sum, t) => sum + BigInt.from(t.amountMinorUnits)) +
+        BigInt.from(hypotheticalExpenseMinorUnits);
     final remaining = pool - before;
     final bills = _bills(recurringRules, spendIds, transactions, today, end);
     final billTotal = bills.fold<BigInt>(

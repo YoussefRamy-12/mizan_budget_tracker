@@ -100,4 +100,40 @@ abstract final class AppStrings {
       '$bucket: $contributed contributed of $target target.';
   static String planHealthSavingsNoTarget(String bucket) =>
       '$bucket: $planHealthSavingsNoTargetMessage';
+
+  static const quickAddTitle = 'Add expense';
+  static const quickAddAmountLabel = 'Amount';
+  static const quickAddAmountHint = '0.00';
+  static const quickAddSuggestedCategories = 'Suggested categories';
+  static const quickAddAllCategories = 'All categories';
+  static const quickAddShowSuggested = 'Show suggested';
+  static const quickAddNoCategories =
+      'Add a category before recording an expense.';
+  static const quickAddMore = 'More';
+  static const quickAddLess = 'Less';
+  static const quickAddNote = 'Note (optional)';
+  static const quickAddDate = 'Expense date';
+  static const quickAddChangeDate = 'Change date';
+  static String quickAddDateValue(String date) => '$quickAddDate: $date';
+  static const quickAddOpenFullForm = 'Open full form';
+  static const quickAddUndo = 'Undo';
+  static const quickAddChooseCategory =
+      'Choose a category to save this expense.';
+  static const quickAddAmountRequired = 'Enter an amount to continue.';
+  static const quickAddInvalidAmount =
+      'Enter a positive amount with up to two decimal places.';
+  static const quickAddAmountTooLarge =
+      'The maximum quick-add amount is EGP 1,000,000.';
+  static const quickAddSaveFailed =
+      'Could not save this expense. Please try again.';
+  static const quickAddUndoFailed =
+      'Could not undo this expense. Please try again.';
+  static const quickAddPreviewUnavailable =
+      'Safe-to-spend preview is unavailable.';
+  static String quickAddSaved(String amount, String category) =>
+      '$amount added to $category.';
+  static String quickAddLeftToday(String amount) =>
+      '$amount left today after this.';
+  static String quickAddOverAllowance(String amount) =>
+      'Over today’s allowance by $amount.';
 }

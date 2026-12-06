@@ -15,15 +15,24 @@ class AddTransactionDialog extends ConsumerStatefulWidget {
     super.key,
     this.initialType = TxType.expense,
     this.transactionToEdit,
+    this.initialAmountText,
+    this.initialNote = '',
+    this.initialDate,
   });
 
   final TxType initialType;
   final MoneyTransaction? transactionToEdit;
+  final String? initialAmountText;
+  final String initialNote;
+  final DateTime? initialDate;
 
   static Future<void> show(
     BuildContext context, {
     TxType initialType = TxType.expense,
     MoneyTransaction? transactionToEdit,
+    String? initialAmountText,
+    String initialNote = '',
+    DateTime? initialDate,
   }) {
     return showDialog<void>(
       context: context,
@@ -31,6 +40,9 @@ class AddTransactionDialog extends ConsumerStatefulWidget {
       builder: (ctx) => AddTransactionDialog(
         initialType: initialType,
         transactionToEdit: transactionToEdit,
+        initialAmountText: initialAmountText,
+        initialNote: initialNote,
+        initialDate: initialDate,
       ),
     );
   }
@@ -58,7 +70,9 @@ class _AddTransactionDialogState extends ConsumerState<AddTransactionDialog> {
   @override
   void initState() {
     super.initState();
-    _date = ref.read(safeToSpendClockProvider)();
+    _date = widget.initialDate ?? ref.read(safeToSpendClockProvider)();
+    _amountCtrl.text = widget.initialAmountText ?? '';
+    _noteCtrl.text = widget.initialNote;
     final editTx = widget.transactionToEdit;
     if (editTx != null) {
       _type = editTx.type;
