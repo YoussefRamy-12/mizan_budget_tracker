@@ -85,11 +85,8 @@ abstract final class BankMessageParser {
           _isHotlineAmount(safe, candidate)) {
         continue;
       }
-      final start = (candidate.start - 64).clamp(0, safe.length);
       final markerStart = (candidate.start - 18).clamp(0, safe.length);
       final markerEnd = (candidate.end + 18).clamp(0, safe.length);
-      final context =
-          safe.substring(start, (candidate.end + 24).clamp(0, safe.length));
       final currency =
           _hasCurrencyMarker(safe.substring(markerStart, markerEnd));
       final amountWord = RegExp(r'\b(?:amount|for)\b|بمبلغ|مبلغ').hasMatch(
@@ -101,9 +98,7 @@ abstract final class BankMessageParser {
           !amountWord) {
         continue;
       }
-      if (_hasTransactionVerb(context)) {
-        return true;
-      }
+      return true;
     }
     return false;
   }
@@ -229,7 +224,12 @@ abstract final class BankMessageParser {
         amountPiastres: amount,
         currency: currency,
         merchant: merchant,
-        date: date.date ?? (kind == ParsedKind.pos ? today : null),
+        date: date.date ??
+            (kind == ParsedKind.pos &&
+                    RegExp(r'you have made a purchase|purchase\s+for', caseSensitive: false)
+                        .hasMatch(safe)
+                ? today
+                : null),
         confidence: confidence,
         kind: kind,
         reasons: reasons,
