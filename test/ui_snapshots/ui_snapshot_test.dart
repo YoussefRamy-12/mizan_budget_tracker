@@ -373,7 +373,7 @@ ProviderScope scope({
             categories: fixtureCategories,
             transactions: fixtureTransactions,
             recurringRules: bucketed ? bucketRecurringRules : const [],
-            settings: const {
+            settings: {
               'setupCompleted': true,
               'setupStep': 'finish',
               'monthlyIncomeMinor': 2500000,
@@ -440,7 +440,7 @@ Future<void> pumpBucketShell(WidgetTester t, int tab) async {
       categories: bucketCategories,
       transactions: bucketTransactions,
       recurringRules: bucketRecurringRules,
-      settings: {
+      settings: const {
         'setupCompleted': true,
         'setupStep': 'finish',
         'monthlyIncomeMinor': 2500000,
