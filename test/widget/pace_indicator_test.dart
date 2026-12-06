@@ -93,7 +93,6 @@ void main() {
     });
   }
 
-
   testWidgets('plan health chip stays hidden without a positive spending limit',
       (tester) async {
     final value = PaceResult(
