@@ -42,14 +42,15 @@ class PaceIndicator extends StatelessWidget {
       PaceStatus.overPace || PaceStatus.exceeded => colors.error,
       null => colors.onSurfaceVariant,
     };
-    final actualFraction = result.limitMinorUnits <= 0
-        ? 0.0
-        : (result.spentMinorUnits / result.limitMinorUnits)
+    final actualFraction = result.flexibleLimitMinorUnits <= 0
+        ? (result.flexibleSpentMinorUnits > 0 ? 1.0 : 0.0)
+        : (result.flexibleSpentMinorUnits / result.flexibleLimitMinorUnits)
             .clamp(0.0, 1.0)
             .toDouble();
-    final expectedFraction = result.limitMinorUnits <= 0
+    final expectedFraction = result.flexibleLimitMinorUnits <= 0
         ? 0.0
-        : (result.expectedTotalSpentByNowMinorUnits / result.limitMinorUnits)
+        : (result.expectedFlexibleSpentMinorUnits /
+                result.flexibleLimitMinorUnits)
             .clamp(0.0, 1.0)
             .toDouble();
     final label = _statusLabel(result.status);
