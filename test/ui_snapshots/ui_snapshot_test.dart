@@ -26,6 +26,7 @@ import 'package:budget_glass/features/shared/presentation/providers/storage_prov
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/presentation/dialogs/add_transaction_dialog.dart';
+import 'package:budget_glass/features/transactions/presentation/dialogs/quick_add_sheet.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
 
 const snapshotDate = DateTime(2026, 3, 15, 10);
@@ -281,6 +282,7 @@ void main() {
     'dashboard_populated': (t) => pumpShell(t, false, 0),
     'dashboard_buckets': (t) => pumpBucketShell(t, 0),
     'add_transaction_sheet': pumpAdd,
+    'quick_add_expense_sheet': pumpQuickAdd,
     'transactions_empty': (t) => pumpShell(t, true, 1),
     'transactions_populated': (t) => pumpShell(t, false, 1),
     'budgets': (t) => pumpShell(t, false, 2),
@@ -502,6 +504,44 @@ Future<void> pumpAdd(WidgetTester t) async {
                           child: const Text('Open add transaction')))))),
       activeViewport));
   await t.tap(find.text('Open add transaction'));
+  await t.pumpAndSettle();
+}
+
+Future<void> pumpQuickAdd(WidgetTester t) async {
+  await SharedPreferencesBudgetDataSource(prefs).saveState(
+    BudgetStoredState(
+      categories: bucketCategories,
+      transactions: bucketTransactions,
+      recurringRules: bucketRecurringRules,
+      settings: {
+        'setupCompleted': true,
+        'setupStep': 'finish',
+        'monthlyIncomeMinor': 2500000,
+        'currency': 'EGP',
+        'plan': bucketPlan,
+        'draft': null,
+      },
+    ),
+  );
+  await t.pumpWidget(capture(
+    scope(
+      empty: false,
+      bucketed: true,
+      child: MaterialApp(
+        theme: snapshotTheme(activeViewport),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: FilledButton(
+              onPressed: () => QuickAddSheet.show(context),
+              child: const Text('Open quick add'),
+            ),
+          ),
+        ),
+      ),
+    ),
+    activeViewport,
+  ));
+  await t.tap(find.text('Open quick add'));
   await t.pumpAndSettle();
 }
 
@@ -906,6 +946,7 @@ void writeSummary() {
   String screenName(String scenario) {
     if (scenario.startsWith('setup_step_')) return 'setup wizard';
     if (scenario == 'add_transaction_sheet') return 'add transaction';
+    if (scenario == 'quick_add_expense_sheet') return 'quick add expense';
     if (scenario == 'profile_menu') return 'profile menu';
     return scenario.replaceAll('_empty', '').replaceAll('_populated', '');
   }
