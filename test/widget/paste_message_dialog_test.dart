@@ -94,6 +94,7 @@ Future<void> openPaste(WidgetTester tester) async {
 Future<void> parseText(WidgetTester tester, String value) async {
   await tester.enterText(
       find.byKey(const ValueKey('paste-message-input')), value);
+  await tester.ensureVisible(find.text(AppStrings.pasteParseAction));
   await tester.tap(find.text(AppStrings.pasteParseAction));
   await tester.pumpAndSettle();
 }
