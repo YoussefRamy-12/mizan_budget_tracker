@@ -212,7 +212,39 @@ void main() {
       expect(food.flexibleLimitMinorUnits, 0);
       expect(food.expectedFlexibleSpentMinorUnits, 0);
       expect(food.flexibleSpentMinorUnits, 100);
-      expect(food.status, PaceStatus.overPace);
+      expect(food.status, PaceStatus.onTrack);
+    });
+
+    test('zero flexible limit is exceeded only when total spending exceeds limit', () {
+      final result = calculate(
+        DateTime(2026, 12, 10),
+        categories: [category('food', 1000)],
+        rules: [
+          recurringRule(
+            'fixed-costs',
+            start: DateTime(2026, 12, 1),
+            lastPosted: DateTime(2026, 12, 10),
+            amount: 500,
+            end: DateTime(2026, 12, 3),
+          ),
+        ],
+        transactions: [
+          expense(
+            'fixed-posted',
+            'food',
+            500,
+            DateTime(2026, 12, 1),
+            ruleId: 'fixed-costs',
+            occurrenceDate: DateTime(2026, 12, 1),
+          ),
+          expense('extra', 'food', 600, DateTime(2026, 12, 10)),
+        ],
+      ).categories.single;
+
+      expect(result.flexibleLimitMinorUnits, 0);
+      expect(result.flexibleSpentMinorUnits, 600);
+      expect(result.spentMinorUnits, 1100);
+      expect(result.status, PaceStatus.exceeded);
     });
 
     test('paused rules keep progressed occurrences but add no paused dates',
