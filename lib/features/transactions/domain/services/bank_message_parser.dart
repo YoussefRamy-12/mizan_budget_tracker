@@ -262,11 +262,10 @@ abstract final class BankMessageParser {
     for (var i = 0; i < patterns.length; i++) {
       final m = patterns[i].firstMatch(text);
       if (m == null) continue;
-      final year = int.parse(m.group(i == 2 ? 1 : 3)!) +
-          (i == 3
-              ? (int.parse(m.group(3)!) <= 69 ? 2000 : 1900) -
-                  int.parse(m.group(3)!)
-              : 0);
+      final rawYear = int.parse(m.group(i == 2 ? 1 : 3)!);
+      final year = i == 3
+          ? rawYear + (rawYear <= 69 ? 2000 : 1900)
+          : rawYear;
       final month = int.parse(m.group(2)!);
       final day = int.parse(m.group(i == 2 ? 3 : 1)!);
       final parsed = DateTime(year, month, day);
