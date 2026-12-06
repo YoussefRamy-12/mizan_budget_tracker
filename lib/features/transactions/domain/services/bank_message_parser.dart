@@ -337,17 +337,42 @@ abstract final class BankMessageParser {
       RegExp(r'(?<!\d)(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2})(?!\d)'),
       (match) {
         dates.add(match.group(0)!);
-        return 'ZZZDATE${dates.length}ZZZ';
+        return 'ZZZDATE' + dates.length.toString() + 'ZZZ';
       },
     );
-    var redacted = protected.replaceAll(
-      RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)'),
-      ' ',
+    final longNumber = RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)');
+    final amountPrefix = RegExp(
+      r'(?:\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b|جنيه|ج\.م|جم|[$€£¥₹]|\b(?:amount|for|debited\s+by|credited\s+with|purchase\s+for)\b|بمبلغ|مبلغ)\s*[:=–-]?\s*$',
+      caseSensitive: false,
     );
+    final amountSuffix = RegExp(
+      r'^\s*(?:\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b|جنيه|ج\.م|جم|[$€£¥₹])',
+      caseSensitive: false,
+    );
+    final redacted = protected.replaceAllMapped(longNumber, (match) {
+      final before = protected.substring(
+        (match.start - 40).clamp(0, protected.length),
+        match.start,
+      );
+      final after = protected.substring(
+        match.end,
+        (match.end + 20).clamp(0, protected.length),
+      );
+      // Keep long numeric values only when explicitly attached to an amount
+      // keyword/currency. Unlabelled card/account/reference runs stay redacted.
+      if (amountPrefix.hasMatch(before) || amountSuffix.hasMatch(after)) {
+        return match.group(0)!;
+      }
+      return ' ';
+    });
+    var restored = redacted;
     for (var i = 0; i < dates.length; i++) {
-      redacted = redacted.replaceAll('ZZZDATE${i + 1}ZZZ', dates[i]);
+      restored = restored.replaceAll(
+        'ZZZDATE' + (i + 1).toString() + 'ZZZ',
+        dates[i],
+      );
     }
-    return redacted;
+    return restored;
   }
 
   static String _currency(String text) {
