@@ -226,7 +226,8 @@ abstract final class BankMessageParser {
         merchant: merchant,
         date: date.date ??
             (kind == ParsedKind.pos &&
-                    RegExp(r'you have made a purchase|purchase\s+for', caseSensitive: false)
+                    RegExp(r'you have made a purchase|purchase\s+for',
+                            caseSensitive: false)
                         .hasMatch(safe)
                 ? today
                 : null),
