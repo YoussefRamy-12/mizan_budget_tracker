@@ -161,7 +161,7 @@ abstract final class BankMessageParser {
         final currencyNear =
             _hasCurrencyMarker(safe.substring(markerStart, markerEnd));
         final amountKeyword = RegExp(
-          r'\\b(?:amount|for|debited\\s+by|credited\\s+with|purchase\\s+for)\\b|بمبلغ|مبلغ',
+          r'\b(?:amount|for|debited\s+by|credited\s+with|purchase\s+for)\b|بمبلغ|مبلغ',
           caseSensitive: false,
         ).hasMatch(lower.substring(
           (candidate.start - 32).clamp(0, safe.length),
@@ -188,12 +188,10 @@ abstract final class BankMessageParser {
       int? amount;
       var ambiguous = false;
       if (eligible.length == 1) {
-        // The single remaining candidate is the transaction amount; it does
-        // not need an extra proximity score to prove itself.
+        // One eligible amount is definitive after balance/hotline exclusion.
         amount = _toPiastres(eligible.single.value);
       } else if (eligible.length > 1) {
-        // With multiple candidates, use only explicit local transaction or
-        // currency associations. A tie (including all-zero scores) is unsafe.
+        // Multiple candidates need a unique local transaction/currency signal.
         eligible.sort((a, b) => b.score.compareTo(a.score));
         final best = eligible.first;
         ambiguous = eligible[1].score == best.score;
@@ -265,8 +263,8 @@ abstract final class BankMessageParser {
 
   static int _lastClauseBoundary(String text, int before) {
     final prefix = text.substring(0, before);
-    final boundary = RegExp(r'[.!?;،\\n]').allMatches(prefix).lastOrNull;
-    return boundary?.end ?? 0;
+    final boundaries = RegExp(r'[.!?;،\n]').allMatches(prefix).toList();
+    return boundaries.isEmpty ? 0 : boundaries.last.end;
   }
 
   static bool _hasTransactionVerb(String text) => RegExp(
@@ -376,23 +374,26 @@ abstract final class BankMessageParser {
       ).hasMatch(text);
 
   static bool _isBalanceAmount(String text, _Candidate candidate) {
-    // A balance label excludes only the numeric value directly attached to
-    // that label. Never use a broad character window: a transaction amount
-    // can legitimately appear shortly before a later balance sentence.
+    // Exclude only the numeric value directly attached to a balance label.
+    // A broad proximity window can discard a transaction amount preceding a
+    // later balance sentence.
     final keywords = RegExp(
-      r'account\\s+available\\s+balance|available\\s+balance|balance|available\\s+now|available|الرصيد\\s+المتاح|الرصيد\\s+الحالي|رصيد(?:ك|كم|ه|ها)?|المتاح',
+      r'account\s+available\s+balance|available\s+balance|balance|available\s+now|available|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد(?:ك|كم|ه|ها)?|المتاح',
       caseSensitive: false,
     );
-    final prefix = text.substring(0, candidate.start);
-    final matches = keywords.allMatches(prefix).toList();
+    final matches =
+        keywords.allMatches(text.substring(0, candidate.start)).toList();
     if (matches.isEmpty) return false;
 
     final keyword = matches.last;
     final between = text.substring(keyword.end, candidate.start);
-    // Accept only a label/value bridge, optionally including "is", a
-    // currency marker, and punctuation. Any intervening prose ends the link.
+    // Permit only a label/value bridge, optionally including "is", a
+    // currency marker, or punctuation. Intervening prose ends the link.
     return RegExp(
-      r'^\\s*(?:(?:is|now)\\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\\s*)?(?:[:=–-]\\s*)?
+      r'^\s*(?:(?:is|now)\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\s*)?(?:[:=–-]\s*)?$',
+      caseSensitive: false,
+    ).hasMatch(between);
+  }
 
   static bool _isHotlineAmount(String text, _Candidate candidate) {
     final start = (candidate.start - 28).clamp(0, text.length);
