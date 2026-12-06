@@ -88,7 +88,9 @@ class PaceIndicator extends StatelessWidget {
                             .toDouble(),
                         top: 0,
                         bottom: 0,
-                        child: Container(
+                        child: Tooltip(
+                          message: AppStrings.paceExpectedByToday,
+                          child: Container(
                           width: 2,
                           decoration: BoxDecoration(
                             color: colors.onSurface,
@@ -103,6 +105,7 @@ class PaceIndicator extends StatelessWidget {
           ),
           const SizedBox(height: AppDesignTokens.space1),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, size: 12, color: statusColor),
               const SizedBox(width: AppDesignTokens.space1),
@@ -113,15 +116,6 @@ class PaceIndicator extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
               ),
-              const Spacer(),
-              if (result.limitMinorUnits > 0)
-                Text(
-                  AppStrings.paceExpectedByToday,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 9,
-                      ),
-                ),
             ],
           ),
         ],
