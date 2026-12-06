@@ -223,10 +223,13 @@ abstract final class BankMessageParser {
         reasons.add(
             'Merchant or counterparty could not be identified; you can enter a note.');
       }
+      final hasAmountCandidate = eligible.isNotEmpty;
       final confidence =
-          direction == ParsedDirection.unknown || ambiguous || amount == null
+          direction == ParsedDirection.unknown ||
+                  ambiguous ||
+                  !hasAmountCandidate
               ? ParseConfidence.low
-              : date.warning != null || currency != 'EGP'
+              : reasons.isNotEmpty || currency != 'EGP' || merchant == null
                   ? ParseConfidence.medium
                   : ParseConfidence.high;
 
@@ -416,15 +419,16 @@ abstract final class BankMessageParser {
       if (m == null) continue;
       final day = int.parse(m.group(i == 2 ? 3 : 1)!);
       final month = int.parse(m.group(2)!);
-      final year = i == 2
+      final shortOrFullYear = i == 2
           ? int.parse(m.group(1)!)
           : i == 4
               ? today.year
-              : int.parse(m.group(3)!) +
-                  (i == 3
-                      ? (int.parse(m.group(3)!) <= 69 ? 2000 : 1900) -
-                          int.parse(m.group(3)!)
-                      : 0);
+              : int.parse(m.group(3)!);
+      final year = i == 2 || i == 4
+          ? shortOrFullYear
+          : i == 3
+              ? (shortOrFullYear <= 69 ? 2000 : 1900) + shortOrFullYear
+              : shortOrFullYear;
       var parsed = DateTime(year, month, day);
       if (parsed.year != year || parsed.month != month || parsed.day != day) {
         return _DateValue(
