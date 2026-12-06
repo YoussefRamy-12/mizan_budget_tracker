@@ -15,6 +15,9 @@ import 'package:budget_glass/core/theme/app_theme.dart';
 import 'package:budget_glass/features/about/presentation/pages/about_screen.dart';
 import 'package:budget_glass/features/backup/presentation/dialogs/backup_dialog.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
+import 'package:budget_glass/features/dashboard/presentation/providers/safe_to_spend_providers.dart';
+import 'package:budget_glass/features/recurring/domain/entities/recurring_rule.dart';
+import 'package:budget_glass/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:budget_glass/features/categories/presentation/providers/category_providers.dart';
 import 'package:budget_glass/features/onboarding/presentation/pages/quick_setup_page.dart';
 import 'package:budget_glass/features/onboarding/presentation/providers/quick_setup_providers.dart';
@@ -24,6 +27,8 @@ import 'package:budget_glass/features/transactions/domain/entities/money_transac
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/presentation/dialogs/add_transaction_dialog.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
+
+const snapshotDate = DateTime(2026, 3, 15, 10);
 
 const categories = <BudgetCategory>[
   BudgetCategory.minorUnits(
@@ -52,7 +57,7 @@ final transactions = <MoneyTransaction>[
       categoryId: 'food',
       amountMinorUnits: 125000,
       type: TxType.expense,
-      date: DateTime(2026, 12, 1),
+      date: DateTime(2026, 3, 1),
       note: 'Market'),
   MoneyTransaction.minorUnits(
       id: 'tx-2',
@@ -60,14 +65,56 @@ final transactions = <MoneyTransaction>[
       categoryId: 'income',
       amountMinorUnits: 2500000,
       type: TxType.income,
-      date: DateTime(2026, 12, 1)),
+      date: DateTime(2026, 3, 1)),
   MoneyTransaction.minorUnits(
       id: 'tx-3',
       title: 'Metro card',
       categoryId: 'transport',
       amountMinorUnits: 35000,
       type: TxType.expense,
-      date: DateTime(2026, 12, 2)),
+      date: DateTime(2026, 3, 2)),
+];
+
+const bucketCategories = <BudgetCategory>[
+  BudgetCategory.minorUnits(id: 'food', name: 'Food · on track', iconCode: 0xe25a, colorValue: 0xFFEF8B55, monthlyLimitMinorUnits: 500000),
+  BudgetCategory.minorUnits(id: 'transport', name: 'Transport · watch', iconCode: 0xe1d7, colorValue: 0xFF55A99C, monthlyLimitMinorUnits: 150000),
+  BudgetCategory.minorUnits(id: 'utilities', name: 'Utilities · over pace', iconCode: 0xe0b0, colorValue: 0xFF8E7FFF, monthlyLimitMinorUnits: 400000),
+  BudgetCategory.minorUnits(id: 'shopping', name: 'Shopping · exceeded', iconCode: 0xe59c, colorValue: 0xFF6C9EEB, monthlyLimitMinorUnits: 200000),
+  BudgetCategory.minorUnits(id: 'entertainment', name: 'Entertainment', iconCode: 0xe40f, colorValue: 0xFFB58AD9, monthlyLimitMinorUnits: 200000),
+  BudgetCategory.minorUnits(id: 'flex-zero', name: 'Zero flexible limit', iconCode: 0xe8b2, colorValue: 0xFF9AA0A6, monthlyLimitMinorUnits: 0),
+  BudgetCategory.minorUnits(id: 'savings', name: 'Savings goal', iconCode: 0xe8e5, colorValue: 0xFF45C7A5, monthlyLimitMinorUnits: 500000),
+];
+
+const bucketPlan = <String, dynamic>{
+  'name': 'Needs / Wants / Savings',
+  'buckets': [
+    {'id': 'needs', 'name': 'Needs', 'type': 'spending', 'percentage': 50, 'categoryIds': ['food', 'transport', 'utilities', 'flex-zero']},
+    {'id': 'wants', 'name': 'Wants', 'type': 'spending', 'percentage': 30, 'categoryIds': ['shopping', 'entertainment']},
+    {'id': 'savings', 'name': 'Savings', 'type': 'saving', 'percentage': 20, 'categoryIds': ['savings']},
+  ],
+};
+
+final bucketTransactions = <MoneyTransaction>[
+  MoneyTransaction.minorUnits(id: 'bucket-food', title: 'Groceries', categoryId: 'food', amountMinorUnits: 100000, type: TxType.expense, date: DateTime(2026, 3, 5)),
+  MoneyTransaction.minorUnits(id: 'bucket-transport', title: 'Transport pass', categoryId: 'transport', amountMinorUnits: 90000, type: TxType.expense, date: DateTime(2026, 3, 8)),
+  MoneyTransaction.minorUnits(id: 'bucket-utilities', title: 'Electricity', categoryId: 'utilities', amountMinorUnits: 320000, type: TxType.expense, date: DateTime(2026, 3, 12)),
+  MoneyTransaction.minorUnits(id: 'bucket-shopping', title: 'Shopping', categoryId: 'shopping', amountMinorUnits: 240000, type: TxType.expense, date: DateTime(2026, 3, 10)),
+  MoneyTransaction.minorUnits(id: 'bucket-entertainment', title: 'Cinema', categoryId: 'entertainment', amountMinorUnits: 10000, type: TxType.expense, date: DateTime(2026, 3, 11)),
+  MoneyTransaction.minorUnits(id: 'bucket-savings', title: 'Savings contribution', categoryId: 'savings', amountMinorUnits: 75000, type: TxType.expense, date: DateTime(2026, 3, 13)),
+  MoneyTransaction.minorUnits(id: 'bucket-income', title: 'Monthly salary', categoryId: 'income', amountMinorUnits: 2500000, type: TxType.income, date: DateTime(2026, 3, 1)),
+];
+
+final bucketRecurringRules = <RecurringRule>[
+  RecurringRule(
+    id: 'recurring-internet',
+    type: TxType.expense,
+    amountMinorUnits: 25000,
+    categoryId: 'utilities',
+    title: 'Internet bill',
+    frequency: RecurrenceFrequency.weekly,
+    startDate: DateTime(2026, 3, 1),
+    lastPostedDate: DateTime(2026, 3, 8),
+  ),
 ];
 
 class FakeCategories extends CategoryListNotifier {
@@ -137,10 +184,12 @@ void main() {
       'setup_step_${step + 1}': (t) => pumpSetup(t, step),
     'dashboard_empty': (t) => pumpShell(t, true, 0),
     'dashboard_populated': (t) => pumpShell(t, false, 0),
+    'dashboard_buckets': (t) => pumpBucketShell(t, 0),
     'add_transaction_sheet': pumpAdd,
     'transactions_empty': (t) => pumpShell(t, true, 1),
     'transactions_populated': (t) => pumpShell(t, false, 1),
     'budgets': (t) => pumpShell(t, false, 2),
+    'budgets_buckets': (t) => pumpBucketShell(t, 2),
     'analytics_empty': (t) => pumpShell(t, true, 3),
     'analytics_populated': (t) => pumpShell(t, false, 3),
     'backup': pumpBackup,
@@ -201,26 +250,46 @@ Widget capture(Widget child, Viewport v) => RepaintBoundary(
         data: MediaQueryData(
             size: v.size, textScaler: TextScaler.linear(v.scale)),
         child: Theme(data: snapshotTheme(v), child: child)));
-ProviderScope scope({required bool empty, required Widget child}) =>
-    ProviderScope(overrides: [
-      sharedPreferencesProvider.overrideWith((ref) => prefs),
-      categoryListNotifierProvider
-          .overrideWith(() => FakeCategories(empty ? const [] : categories)),
-      transactionListNotifierProvider.overrideWith(
-          () => FakeTransactions(empty ? const [] : transactions)),
-      quickSetupStateProvider.overrideWith((ref) => Future.value(
-              BudgetStoredState(
-                  categories: empty ? const [] : categories,
-                  transactions: empty ? const [] : transactions,
-                  settings: const {
-                'setupCompleted': true,
-                'setupStep': 'finish',
-                'monthlyIncomeMinor': 2500000,
-                'currency': 'EGP',
-                'plan': null,
-                'draft': null
-              }))),
-    ], child: child);
+ProviderScope scope({
+  required bool empty,
+  required Widget child,
+  bool bucketed = false,
+}) {
+  final fixtureCategories = empty
+      ? const <BudgetCategory>[]
+      : bucketed
+          ? bucketCategories
+          : categories;
+  final fixtureTransactions = empty
+      ? const <MoneyTransaction>[]
+      : bucketed
+          ? bucketTransactions
+          : transactions;
+  return ProviderScope(overrides: [
+    sharedPreferencesProvider.overrideWith((ref) => prefs),
+    safeToSpendClockProvider.overrideWith((ref) => () => snapshotDate),
+    recurringClockProvider.overrideWith((ref) => () => snapshotDate),
+    categoryListNotifierProvider
+        .overrideWith(() => FakeCategories(fixtureCategories)),
+    transactionListNotifierProvider
+        .overrideWith(() => FakeTransactions(fixtureTransactions)),
+    quickSetupStateProvider.overrideWith((ref) => Future.value(
+          BudgetStoredState(
+            categories: fixtureCategories,
+            transactions: fixtureTransactions,
+            recurringRules: bucketed ? bucketRecurringRules : const [],
+            settings: {
+              'setupCompleted': true,
+              'setupStep': 'finish',
+              'monthlyIncomeMinor': 2500000,
+              'currency': 'EGP',
+              'plan': bucketed ? bucketPlan : null,
+              'draft': null,
+            },
+          ),
+        )),
+  ], child: child);
+}
 
 Future<void> pumpSetup(WidgetTester t, int step) async {
   final setupSettings = <String, dynamic>{
@@ -268,6 +337,44 @@ Future<void> pumpSetup(WidgetTester t, int step) async {
     ),
     activeViewport,
   ));
+}
+
+Future<void> pumpBucketShell(WidgetTester t, int tab) async {
+  await SharedPreferencesBudgetDataSource(prefs).saveState(
+    BudgetStoredState(
+      categories: bucketCategories,
+      transactions: bucketTransactions,
+      recurringRules: bucketRecurringRules,
+      settings: {
+        'setupCompleted': true,
+        'setupStep': 'finish',
+        'monthlyIncomeMinor': 2500000,
+        'currency': 'EGP',
+        'plan': bucketPlan,
+        'draft': null,
+      },
+    ),
+  );
+  await t.pumpWidget(capture(
+    scope(
+      empty: false,
+      bucketed: true,
+      child: MaterialApp(
+        theme: snapshotTheme(activeViewport),
+        home: const HomeShell(),
+      ),
+    ),
+    activeViewport,
+  ));
+  await t.pumpAndSettle();
+  if (tab > 0) {
+    final labels = activeViewport.size.width >= 900
+        ? ['Overview', 'Transactions', 'Budgets', 'Budget Analysis']
+        : ['Home', 'Activity', 'Budgets', 'Analysis'];
+    final f = find.text(labels[tab]);
+    if (f.evaluate().isNotEmpty) await t.tap(f.last);
+    await t.pumpAndSettle();
+  }
 }
 
 Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
@@ -500,7 +607,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
       b.writeln(
           '- Header Row: ${rowRect.width.toStringAsFixed(1)}×${rowRect.height.toStringAsFixed(1)}; right edge=${rowRect.right.toStringAsFixed(1)}');
       final monthLabel =
-          find.text(DateFormat('MMM yyyy').format(DateTime.now()));
+          find.text(DateFormat('MMM yyyy').format(snapshotDate));
       final widgets = <String, Finder>{
         'brand title Text (mizan)': find.text('mizan'),
         'previous month IconButton': previousMonth,
