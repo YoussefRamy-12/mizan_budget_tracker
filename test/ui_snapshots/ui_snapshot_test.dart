@@ -268,7 +268,6 @@ ProviderScope scope({
   return ProviderScope(overrides: [
     sharedPreferencesProvider.overrideWith((ref) => prefs),
     safeToSpendClockProvider.overrideWith((ref) => () => snapshotDate),
-    recurringClockProvider.overrideWith((ref) => () => snapshotDate),
     categoryListNotifierProvider
         .overrideWith(() => FakeCategories(fixtureCategories)),
     transactionListNotifierProvider
