@@ -5,6 +5,7 @@ void main() {
   final today = DateTime(2026, 12, 6);
   final fixtures = <_Fixture>[
     _Fixture(
+      id: 'fixture-01',
       name: 'credited EGP prefix with a balance suffix',
       text:
           'Your account 101XXX99XXX01 has been credited with EGP 9,500.00 on 28/11/2026. Account available balance is 9,780.25 EGP',
@@ -17,6 +18,7 @@ void main() {
       confidence: ParseConfidence.high,
     ),
     _Fixture(
+      id: 'fixture-02',
       name: 'POS processor prefix, country code, and implicit today',
       text:
           'You have made a purchase for EGP 184.50 with your debit card at GEIDEAE*Example Market Giza EG. Account available balance is 9,595.75 EGP',
@@ -29,6 +31,7 @@ void main() {
       confidence: ParseConfidence.high,
     ),
     _Fixture(
+      id: 'fixture-03',
       name: 'IPN debit source account is not a counterparty',
       text:
           'Transfer of EGP 35.50 has been instantly debited from your account XXX123 through IPN on 30-11-2026 14:00 with Ref. a1b2c3d4.',
@@ -41,6 +44,7 @@ void main() {
       confidence: ParseConfidence.high,
     ),
     _Fixture(
+      id: 'fixture-04',
       name: 'outgoing Arabic card transfer and masked counterparty',
       text:
           'تم تنفيذ تحويل لحظي من بطاقتكم رقم xxx1234 بمبلغ 70 جم إلى AHMED S********* M**** رقم مرجعي 123456789012 يوم 2026-11-25 الساعه 13:27 للمزيد اتصل ب 19888',
@@ -53,6 +57,7 @@ void main() {
       confidence: ParseConfidence.high,
     ),
     _Fixture(
+      id: 'fixture-05',
       name: 'incoming Arabic card transfer uses sender not destination card',
       text:
           'تم إضافة تحويل لحظي الي بطاقة رقم xxx1234 بمبلغ 1000 جم من منى احمد سالم رقم مرجعي 210987654321 يوم 2026-11-23 الساعه 07:31 للمزيد اتصل علي 19888',
@@ -65,6 +70,7 @@ void main() {
       confidence: ParseConfidence.high,
     ),
     _Fixture(
+      id: 'fixture-06',
       name: 'ATM debited by, balance, terminal, hotline, and yearless date',
       text:
           'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.',
@@ -77,6 +83,7 @@ void main() {
       confidence: ParseConfidence.high,
     ),
     _Fixture(
+      id: 'fixture-07',
       name: 'yearless ATM date rolls back one year against the injected clock',
       text:
           'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.',
@@ -92,7 +99,7 @@ void main() {
   ];
 
   for (final fixture in fixtures) {
-    test('addendum fixture: ${fixture.name}', () {
+    test('addendum ' + fixture.id + ': ' + fixture.name, () {
       final result = BankMessageParser.parseMessages(
         fixture.text,
         clock: () => fixture.clock ?? today,
@@ -140,7 +147,7 @@ Transfer of EGP 5005.00 has been instantly debited from your account XXX123 thro
     expect(results.toString(), isNot(contains('e5f6a7b8')));
   });
 
-  test('yearless ATM date uses previous year when future to injected clock',
+  test('supplemental fixture-07 clock assertion: yearless ATM date uses previous year when future to injected clock',
       () {
     const message =
         'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.';
@@ -226,6 +233,7 @@ Transfer of EGP 5005.00 has been instantly debited from your account XXX123 thro
 
 class _Fixture {
   const _Fixture({
+    required this.id,
     required this.name,
     required this.text,
     required this.direction,
@@ -238,6 +246,7 @@ class _Fixture {
     this.clock,
   });
 
+  final String id;
   final String name;
   final String text;
   final ParsedDirection direction;
