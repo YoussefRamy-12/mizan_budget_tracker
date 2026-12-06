@@ -52,7 +52,7 @@ void main() {
     test('addendum fixture: ${fixture.name}', () {
       final result = BankMessageParser.parseMessages(
         fixture.text,
-        clock: () => fixture.clock ?? today,
+        clock: () => today,
       ).single;
       expect(result.direction, fixture.direction);
       expect(result.amountPiastres, fixture.amount);
@@ -193,7 +193,6 @@ class _Fixture {
     required this.date,
     required this.kind,
     required this.confidence,
-    this.clock,
   });
 
   final String name;
@@ -205,5 +204,4 @@ class _Fixture {
   final DateTime? date;
   final ParsedKind kind;
   final ParseConfidence confidence;
-  final DateTime? clock;
 }
