@@ -155,8 +155,7 @@ abstract final class AppStrings {
   static const pasteDiscard = 'Discard';
   static String pasteDiscardWarning(int count) =>
       '$count ${count == 1 ? 'transaction remains' : 'transactions remain'} in this paste. If you cancel, they will be discarded. Nothing else will be saved.';
-  static String pasteBatchSaved(int count) =>
-      '$count transactions saved.';
+  static String pasteBatchSaved(int count) => '$count transactions saved.';
   static const pasteNothingParsed =
       'We could not identify transaction details. Nothing has been saved. Continue with an empty form and enter the details yourself.';
   static const pasteContinueManually = 'Continue manually';

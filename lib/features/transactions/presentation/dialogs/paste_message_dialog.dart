@@ -234,13 +234,16 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
 
       if (_currentIndex + 1 < _parsedMessages.length) {
         final now = ref.read(safeToSpendClockProvider)();
-        final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
+        final categories =
+            ref.read(categoryListNotifierProvider).valueOrNull ?? [];
         final ranked =
-            ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ?? categories;
+            ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ??
+                categories;
         setState(() {
           _currentIndex++;
           _saving = false;
-          _loadParsedResult(_parsedMessages[_currentIndex], now, ranked, categories);
+          _loadParsedResult(
+              _parsedMessages[_currentIndex], now, ranked, categories);
         });
         return;
       }
@@ -308,193 +311,195 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
         if (!didPop) _requestClose();
       },
       child: AlertDialog(
-      title: Text(parsed == null
-          ? AppStrings.pasteMessageTitle
-          : AppStrings.pasteReviewTitle),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (parsed == null) ...[
-                Text(AppStrings.pasteMessageDescription,
-                    style: Theme.of(context).textTheme.bodyMedium),
-                const SizedBox(height: AppDesignTokens.space3),
-                TextField(
-                  key: const ValueKey('paste-message-input'),
-                  controller: _rawController,
-                  minLines: 5,
-                  maxLines: 9,
-                  maxLength: BankMessageParser.maximumInputLength,
-                  onChanged: (_) => setState(() {}),
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: AppStrings.pasteMessageField,
-                    alignLabelWithHint: true,
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    key: const ValueKey('paste-from-clipboard'),
-                    onPressed: _pasteClipboard,
-                    icon: const Icon(Icons.content_paste),
-                    label: const Text(AppStrings.pasteFromClipboard),
-                  ),
-                ),
-                if (_clipboardMessage != null)
-                  _notice(_clipboardMessage!, colors),
-                const SizedBox(height: AppDesignTokens.space2),
-                FilledButton(
-                  onPressed: _rawController.text.trim().isEmpty ? null : _parse,
-                  child: const Text(AppStrings.pasteParseAction),
-                ),
-              ] else if (parsed.direction == ParsedDirection.unknown &&
-                  parsed.amountPiastres == null &&
-                  parsed.merchant == null) ...[
-                _notice(AppStrings.pasteNothingParsed, colors),
-                ...parsed.reasons.map((reason) => _reason(reason, colors)),
-                const SizedBox(height: AppDesignTokens.space3),
-                FilledButton(
-                  key: const ValueKey('paste-continue-manually'),
-                  onPressed: _continueManually,
-                  child: const Text(AppStrings.pasteContinueManually),
-                ),
-              ] else ...[
-                if (_parsedMessages.length > 1) ...[
-                  _notice(
-                    AppStrings.pasteReviewProgress(
-                      _parsedMessages.length,
-                      _currentIndex + 1,
+        title: Text(parsed == null
+            ? AppStrings.pasteMessageTitle
+            : AppStrings.pasteReviewTitle),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (parsed == null) ...[
+                  Text(AppStrings.pasteMessageDescription,
+                      style: Theme.of(context).textTheme.bodyMedium),
+                  const SizedBox(height: AppDesignTokens.space3),
+                  TextField(
+                    key: const ValueKey('paste-message-input'),
+                    controller: _rawController,
+                    minLines: 5,
+                    maxLines: 9,
+                    maxLength: BankMessageParser.maximumInputLength,
+                    onChanged: (_) => setState(() {}),
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: AppStrings.pasteMessageField,
+                      alignLabelWithHint: true,
                     ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const ValueKey('paste-from-clipboard'),
+                      onPressed: _pasteClipboard,
+                      icon: const Icon(Icons.content_paste),
+                      label: const Text(AppStrings.pasteFromClipboard),
+                    ),
+                  ),
+                  if (_clipboardMessage != null)
+                    _notice(_clipboardMessage!, colors),
+                  const SizedBox(height: AppDesignTokens.space2),
+                  FilledButton(
+                    onPressed:
+                        _rawController.text.trim().isEmpty ? null : _parse,
+                    child: const Text(AppStrings.pasteParseAction),
+                  ),
+                ] else if (parsed.direction == ParsedDirection.unknown &&
+                    parsed.amountPiastres == null &&
+                    parsed.merchant == null) ...[
+                  _notice(AppStrings.pasteNothingParsed, colors),
+                  ...parsed.reasons.map((reason) => _reason(reason, colors)),
+                  const SizedBox(height: AppDesignTokens.space3),
+                  FilledButton(
+                    key: const ValueKey('paste-continue-manually'),
+                    onPressed: _continueManually,
+                    child: const Text(AppStrings.pasteContinueManually),
+                  ),
+                ] else ...[
+                  if (_parsedMessages.length > 1) ...[
+                    _notice(
+                      AppStrings.pasteReviewProgress(
+                        _parsedMessages.length,
+                        _currentIndex + 1,
+                      ),
+                      colors,
+                    ),
+                    const SizedBox(height: AppDesignTokens.space2),
+                  ],
+                  _notice(
+                    AppStrings.pasteConfidence(parsed.confidence.name),
                     colors,
                   ),
-                  const SizedBox(height: AppDesignTokens.space2),
-                ],
-                _notice(
-                  AppStrings.pasteConfidence(parsed.confidence.name),
-                  colors,
-                ),
-                ...parsed.reasons.map((reason) => _reason(reason, colors)),
-                const SizedBox(height: AppDesignTokens.space3),
-                TextField(
-                  key: const ValueKey('paste-confirm-amount'),
-                  controller: _amountController,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: AppStrings.quickAddAmountLabel,
-                    prefixText: AppStrings.egpPrefix,
-                  ),
-                ),
-                const SizedBox(height: AppDesignTokens.space2),
-                TextField(
-                  key: const ValueKey('paste-confirm-merchant'),
-                  controller: _noteController,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                      labelText: AppStrings.pasteMerchantNote),
-                ),
-                const SizedBox(height: AppDesignTokens.space3),
-                Text(AppStrings.pasteDirection,
-                    style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(height: AppDesignTokens.space1),
-                SegmentedButton<TxType>(
-                  segments: const [
-                    ButtonSegment(
-                        value: TxType.expense,
-                        label: Text(AppStrings.pasteExpense),
-                        icon: Icon(Icons.arrow_downward)),
-                    ButtonSegment(
-                        value: TxType.income,
-                        label: Text(AppStrings.pasteIncome),
-                        icon: Icon(Icons.arrow_upward)),
-                  ],
-                  selected: _direction == null ? <TxType>{} : {_direction!},
-                  emptySelectionAllowed: true,
-                  onSelectionChanged: (selection) =>
-                      setState(() => _direction = selection.first),
-                ),
-                const SizedBox(height: AppDesignTokens.space3),
-                if (_direction == TxType.expense) ...[
-                  DropdownButtonFormField<BudgetCategory>(
-                    key: const ValueKey('paste-confirm-category'),
-                    value: _category,
+                  ...parsed.reasons.map((reason) => _reason(reason, colors)),
+                  const SizedBox(height: AppDesignTokens.space3),
+                  TextField(
+                    key: const ValueKey('paste-confirm-amount'),
+                    controller: _amountController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (_) => setState(() {}),
                     decoration: const InputDecoration(
-                        labelText: AppStrings.quickAddSuggestedCategories),
-                    items: categories
-                        .map((c) =>
-                            DropdownMenuItem(value: c, child: Text(c.name)))
-                        .toList(),
-                    onChanged: (value) => setState(() => _category = value),
-                  ),
-                  if (preview != null && amount != null) ...[
-                    const SizedBox(height: AppDesignTokens.space2),
-                    preview.when(
-                      data: (value) => value == null
-                          ? const SizedBox.shrink()
-                          : _notice(
-                              value.isOverAllowance
-                                  ? AppStrings.quickAddOverAllowance(
-                                      CurrencyFormatters.formatMinorUnits(
-                                          value.overByMinorUnits))
-                                  : AppStrings.quickAddLeftToday(
-                                      CurrencyFormatters.formatMinorUnits(
-                                          value.leftMinorUnits)),
-                              colors,
-                            ),
-                      loading: () => const SizedBox.shrink(),
-                      error: (_, __) => const SizedBox.shrink(),
+                      labelText: AppStrings.quickAddAmountLabel,
+                      prefixText: AppStrings.egpPrefix,
                     ),
+                  ),
+                  const SizedBox(height: AppDesignTokens.space2),
+                  TextField(
+                    key: const ValueKey('paste-confirm-merchant'),
+                    controller: _noteController,
+                    onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.pasteMerchantNote),
+                  ),
+                  const SizedBox(height: AppDesignTokens.space3),
+                  Text(AppStrings.pasteDirection,
+                      style: Theme.of(context).textTheme.labelLarge),
+                  const SizedBox(height: AppDesignTokens.space1),
+                  SegmentedButton<TxType>(
+                    segments: const [
+                      ButtonSegment(
+                          value: TxType.expense,
+                          label: Text(AppStrings.pasteExpense),
+                          icon: Icon(Icons.arrow_downward)),
+                      ButtonSegment(
+                          value: TxType.income,
+                          label: Text(AppStrings.pasteIncome),
+                          icon: Icon(Icons.arrow_upward)),
+                    ],
+                    selected: _direction == null ? <TxType>{} : {_direction!},
+                    emptySelectionAllowed: true,
+                    onSelectionChanged: (selection) =>
+                        setState(() => _direction = selection.first),
+                  ),
+                  const SizedBox(height: AppDesignTokens.space3),
+                  if (_direction == TxType.expense) ...[
+                    DropdownButtonFormField<BudgetCategory>(
+                      key: const ValueKey('paste-confirm-category'),
+                      value: _category,
+                      decoration: const InputDecoration(
+                          labelText: AppStrings.quickAddSuggestedCategories),
+                      items: categories
+                          .map((c) =>
+                              DropdownMenuItem(value: c, child: Text(c.name)))
+                          .toList(),
+                      onChanged: (value) => setState(() => _category = value),
+                    ),
+                    if (preview != null && amount != null) ...[
+                      const SizedBox(height: AppDesignTokens.space2),
+                      preview.when(
+                        data: (value) => value == null
+                            ? const SizedBox.shrink()
+                            : _notice(
+                                value.isOverAllowance
+                                    ? AppStrings.quickAddOverAllowance(
+                                        CurrencyFormatters.formatMinorUnits(
+                                            value.overByMinorUnits))
+                                    : AppStrings.quickAddLeftToday(
+                                        CurrencyFormatters.formatMinorUnits(
+                                            value.leftMinorUnits)),
+                                colors,
+                              ),
+                        loading: () => const SizedBox.shrink(),
+                        error: (_, __) => const SizedBox.shrink(),
+                      ),
+                    ],
                   ],
+                  const SizedBox(height: AppDesignTokens.space3),
+                  Row(
+                    children: [
+                      const Icon(Icons.calendar_today_outlined,
+                          size: AppDesignTokens.iconSmall),
+                      const SizedBox(width: AppDesignTokens.space2),
+                      Expanded(
+                          child: Text(AppStrings.quickAddDateValue(
+                              MaterialLocalizations.of(context)
+                                  .formatMediumDate(_date)))),
+                      TextButton(
+                          onPressed: _changeDate,
+                          child: const Text(AppStrings.quickAddChangeDate)),
+                    ],
+                  ),
+                  if (_duplicate)
+                    _notice(AppStrings.pasteDuplicateWarning, colors),
+                  const SizedBox(height: AppDesignTokens.space2),
+                  FilledButton(
+                    key: const ValueKey('paste-confirm-save'),
+                    onPressed: _saving ||
+                            amount == null ||
+                            _direction == null ||
+                            (_direction == TxType.expense && _category == null)
+                        ? null
+                        : _confirm,
+                    child: Text(_parsedMessages.length > 1 &&
+                            _currentIndex + 1 < _parsedMessages.length
+                        ? AppStrings.pasteSaveAndContinue
+                        : _direction == TxType.income &&
+                                _parsedMessages.length == 1
+                            ? AppStrings.pasteContinueIncome
+                            : AppStrings.pasteConfirmSave),
+                  ),
                 ],
-                const SizedBox(height: AppDesignTokens.space3),
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today_outlined,
-                        size: AppDesignTokens.iconSmall),
-                    const SizedBox(width: AppDesignTokens.space2),
-                    Expanded(
-                        child: Text(AppStrings.quickAddDateValue(
-                            MaterialLocalizations.of(context)
-                                .formatMediumDate(_date)))),
-                    TextButton(
-                        onPressed: _changeDate,
-                        child: const Text(AppStrings.quickAddChangeDate)),
-                  ],
-                ),
-                if (_duplicate)
-                  _notice(AppStrings.pasteDuplicateWarning, colors),
-                const SizedBox(height: AppDesignTokens.space2),
-                FilledButton(
-                  key: const ValueKey('paste-confirm-save'),
-                  onPressed: _saving ||
-                          amount == null ||
-                          _direction == null ||
-                          (_direction == TxType.expense && _category == null)
-                      ? null
-                      : _confirm,
-                  child: Text(_parsedMessages.length > 1 &&
-                          _currentIndex + 1 < _parsedMessages.length
-                      ? AppStrings.pasteSaveAndContinue
-                      : _direction == TxType.income && _parsedMessages.length == 1
-                          ? AppStrings.pasteContinueIncome
-                          : AppStrings.pasteConfirmSave),
-                ),
               ],
-            ],
+            ),
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : _requestClose,
-          child: const Text(AppStrings.csvCancel),
-        ),
-      ],
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : _requestClose,
+            child: const Text(AppStrings.csvCancel),
+          ),
+        ],
       ),
     );
   }

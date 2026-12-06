@@ -208,10 +208,13 @@ void main() {
     await openPaste(tester);
     await parseText(tester, twoIpnMessages);
 
-    expect(find.text('2 transactions found. Reviewing 1 of 2.'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount')))
-          .controller!.text,
+        find.text('2 transactions found. Reviewing 1 of 2.'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount')))
+          .controller!
+          .text,
       '35.50',
     );
     expect(transactions.saved, isEmpty);
@@ -221,10 +224,13 @@ void main() {
 
     expect(transactions.saved, hasLength(1));
     expect(transactions.saved.first.amountMinorUnits, 3550);
-    expect(find.text('2 transactions found. Reviewing 2 of 2.'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount')))
-          .controller!.text,
+        find.text('2 transactions found. Reviewing 2 of 2.'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount')))
+          .controller!
+          .text,
       '5005.00',
     );
 
@@ -250,7 +256,8 @@ void main() {
     await tester.tap(find.text(AppStrings.csvCancel));
     await tester.pumpAndSettle();
     expect(find.textContaining('1 transaction remains'), findsOneWidget);
-    expect(find.byKey(const ValueKey('paste-discard-remaining')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('paste-discard-remaining')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('paste-discard-remaining')));
     await tester.pumpAndSettle();
