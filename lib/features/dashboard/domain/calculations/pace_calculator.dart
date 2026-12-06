@@ -339,6 +339,8 @@ class PaceCalculator {
     if (limit > BigInt.zero) {
       if (spent > limit) {
         status = PaceStatus.exceeded;
+      } else if (flexibleLimit == BigInt.zero) {
+        status = PaceStatus.onTrack;
       } else if (flexibleSpent <= expectedFlexibleSpent) {
         status = PaceStatus.onTrack;
       } else if (flexibleSpent * BigInt.from(watchThresholdDenominator) <=
