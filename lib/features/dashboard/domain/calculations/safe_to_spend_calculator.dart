@@ -203,8 +203,6 @@ class SafeToSpendCalculator {
   }
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
-  static String _key(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   static BigInt _floorDivide(BigInt n, int d) {
     final divisor = BigInt.from(d);
     final q = n ~/ divisor;
