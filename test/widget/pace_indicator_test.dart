@@ -61,6 +61,12 @@ void main() {
       expect(find.text(entry.$2), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       expect(find.byIcon(entry.$3), findsOneWidget);
+      if (entry.$1 == null) {
+        final bar = tester.widget<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator),
+        );
+        expect(bar.value, 0);
+      }
     });
   }
 
