@@ -93,6 +93,37 @@ void main() {
     });
   }
 
+
+  testWidgets('plan health chip stays hidden before a spending plan exists',
+      (tester) async {
+    final value = PaceResult(
+      periodStart: DateTime(2026, 12, 1),
+      periodEnd: DateTime(2026, 12, 31),
+      elapsedDays: 1,
+      totalDays: 31,
+      categories: const [],
+      buckets: const [],
+      planHealth: PlanHealthResult(
+        status: PlanHealthStatus.healthy,
+        drivers: const [],
+        safeToSpendOverspent: false,
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          paceResultProvider.overrideWith((ref) => Future.value(value)),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: PlanHealthChip()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ActionChip), findsNothing);
+  });
+
   testWidgets('plan health chip opens category driver explanation',
       (tester) async {
     final value = planResult(PlanHealthStatus.attention);
