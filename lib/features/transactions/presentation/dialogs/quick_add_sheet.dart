@@ -398,7 +398,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                           const SizedBox(width: AppDesignTokens.space2),
                           Expanded(
                             child: Text(
-                              '${AppStrings.quickAddDate}: ${DateFormat.yMMMd().format(_date)}',
+                              AppStrings.quickAddDateValue(DateFormat.yMMMd().format(_date)),
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ),
