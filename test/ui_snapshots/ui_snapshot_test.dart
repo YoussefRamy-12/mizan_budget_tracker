@@ -17,7 +17,6 @@ import 'package:budget_glass/features/backup/presentation/dialogs/backup_dialog.
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/dashboard/presentation/providers/safe_to_spend_providers.dart';
 import 'package:budget_glass/features/recurring/domain/entities/recurring_rule.dart';
-import 'package:budget_glass/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:budget_glass/features/categories/presentation/providers/category_providers.dart';
 import 'package:budget_glass/features/onboarding/presentation/pages/quick_setup_page.dart';
 import 'package:budget_glass/features/onboarding/presentation/providers/quick_setup_providers.dart';
@@ -29,7 +28,7 @@ import 'package:budget_glass/features/transactions/presentation/dialogs/add_tran
 import 'package:budget_glass/features/transactions/presentation/dialogs/quick_add_sheet.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
 
-const snapshotDate = DateTime(2026, 3, 15, 10);
+final snapshotDate = DateTime(2026, 3, 15, 10);
 
 const categories = <BudgetCategory>[
   BudgetCategory.minorUnits(
@@ -374,7 +373,7 @@ ProviderScope scope({
             categories: fixtureCategories,
             transactions: fixtureTransactions,
             recurringRules: bucketed ? bucketRecurringRules : const [],
-            settings: {
+            settings: const {
               'setupCompleted': true,
               'setupStep': 'finish',
               'monthlyIncomeMinor': 2500000,
