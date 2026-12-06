@@ -116,6 +116,7 @@ void main() {
 
     await tester
         .ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
 
@@ -234,6 +235,7 @@ void main() {
       '5005.00',
     );
 
+    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
 
@@ -248,11 +250,13 @@ void main() {
     await openPaste(tester);
     await parseText(tester, twoIpnMessages);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
     expect(transactions.saved, hasLength(1));
     expect(transactions.saved.single.amountMinorUnits, 3550);
 
+    await tester.ensureVisible(find.text(AppStrings.csvCancel));
     await tester.tap(find.text(AppStrings.csvCancel));
     await tester.pumpAndSettle();
     expect(find.textContaining('1 transaction remains'), findsOneWidget);
