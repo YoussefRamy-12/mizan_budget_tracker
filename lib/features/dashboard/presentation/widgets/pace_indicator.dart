@@ -65,9 +65,8 @@ class PaceIndicator extends StatelessWidget {
             label: AppStrings.paceProgressSemantics(label),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final maxMarkerStart = constraints.maxWidth > 2
-                    ? constraints.maxWidth - 2
-                    : 0.0;
+                final maxMarkerStart =
+                    constraints.maxWidth > 2 ? constraints.maxWidth - 2 : 0.0;
                 return SizedBox(
                   height: 9,
                   child: Stack(
