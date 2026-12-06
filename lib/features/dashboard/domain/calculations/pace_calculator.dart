@@ -339,8 +339,8 @@ class PaceCalculator {
     if (limit > BigInt.zero) {
       if (spent > limit) {
         status = PaceStatus.exceeded;
-      // A zero flexible budget has no pace denominator; only total overspend
-      // can change its status.
+        // A zero flexible budget has no pace denominator; only total overspend
+        // can change its status.
       } else if (flexibleLimit == BigInt.zero) {
         status = PaceStatus.onTrack;
       } else if (flexibleSpent <= expectedFlexibleSpent) {
