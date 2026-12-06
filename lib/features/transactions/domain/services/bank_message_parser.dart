@@ -110,7 +110,8 @@ abstract final class BankMessageParser {
   static ParsedMessage _parseOne(String input, DateTime clockValue) {
     try {
       final today = _day(clockValue);
-      final displaySafe = _redactLongNumbers(_normalize(input, foldArabic: false));
+      final displaySafe =
+          _redactLongNumbers(_normalize(input, foldArabic: false));
       final normalized = _normalize(input);
       final safe = _redactLongNumbers(normalized);
       final reasons = <String>[];
@@ -498,8 +499,11 @@ abstract final class BankMessageParser {
     final markers = direction == ParsedDirection.income
         ? RegExp(r'\bfrom\s+|من\s*', caseSensitive: false)
         : kind == ParsedKind.atm
-            ? RegExp(r'\b(?:to|at)\s+|from\s+(?=ATM\b)|لدى\s*|إلى\s*|الي\s*|عند\s*|\bon\s+', caseSensitive: false)
-            : RegExp(r'\b(?:to|at)\s+|لدى\s*|إلى\s*|الي\s*|عند\s*', caseSensitive: false);
+            ? RegExp(
+                r'\b(?:to|at)\s+|from\s+(?=ATM\b)|لدى\s*|إلى\s*|الي\s*|عند\s*|\bon\s+',
+                caseSensitive: false)
+            : RegExp(r'\b(?:to|at)\s+|لدى\s*|إلى\s*|الي\s*|عند\s*',
+                caseSensitive: false);
     for (final marker in markers.allMatches(text)) {
       var value = text.substring(marker.end);
       if (RegExp(
