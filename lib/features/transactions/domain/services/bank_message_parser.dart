@@ -337,7 +337,7 @@ abstract final class BankMessageParser {
       RegExp(r'(?<!\d)(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2})(?!\d)'),
       (match) {
         dates.add(match.group(0)!);
-        return 'ZZZDATE' + dates.length.toString() + 'ZZZ';
+        return 'ZZZDATE${dates.length}ZZZ';
       },
     );
     final longNumber = RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)');
@@ -368,7 +368,7 @@ abstract final class BankMessageParser {
     var restored = redacted;
     for (var i = 0; i < dates.length; i++) {
       restored = restored.replaceAll(
-        'ZZZDATE' + (i + 1).toString() + 'ZZZ',
+        'ZZZDATE${i + 1}ZZZ',
         dates[i],
       );
     }
