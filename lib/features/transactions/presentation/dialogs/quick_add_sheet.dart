@@ -116,7 +116,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         date: _date,
         id: transactionId,
       );
-      if (!mounted) return;
+      if (!mounted || !widget.parentContext.mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(widget.parentContext).showSnackBar(
         SnackBar(
