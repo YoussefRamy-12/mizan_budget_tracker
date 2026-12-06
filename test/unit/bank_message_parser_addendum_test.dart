@@ -76,13 +76,25 @@ void main() {
       kind: ParsedKind.atm,
       confidence: ParseConfidence.high,
     ),
+    _Fixture(
+      name: 'yearless ATM date rolls back one year against the injected clock',
+      text: 'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.',
+      direction: ParsedDirection.expense,
+      amount: 20000,
+      currency: 'EGP',
+      merchant: 'BM NEW EXAMPLE ATM-No',
+      date: DateTime(2025, 10, 29),
+      kind: ParsedKind.atm,
+      confidence: ParseConfidence.high,
+      clock: DateTime(2026, 2, 1),
+    ),
   ];
 
   for (final fixture in fixtures) {
     test('addendum fixture: ${fixture.name}', () {
       final result = BankMessageParser.parseMessages(
         fixture.text,
-        clock: () => today,
+        clock: () => fixture.clock ?? today,
       ).single;
       expect(result.direction, fixture.direction);
       expect(result.amountPiastres, fixture.amount);
@@ -222,6 +234,7 @@ class _Fixture {
     required this.date,
     required this.kind,
     required this.confidence,
+    this.clock,
   });
 
   final String name;
@@ -233,4 +246,5 @@ class _Fixture {
   final DateTime? date;
   final ParsedKind kind;
   final ParseConfidence confidence;
+  final DateTime? clock;
 }

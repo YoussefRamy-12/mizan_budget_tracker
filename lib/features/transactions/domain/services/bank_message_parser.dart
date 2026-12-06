@@ -161,7 +161,6 @@ abstract final class BankMessageParser {
         final from = (candidate.start - 64).clamp(0, safe.length);
         final to = (candidate.end + 24).clamp(0, safe.length);
         final context = lower.substring(from, to);
-        final before = lower.substring(from, candidate.start);
         final markerStart = (candidate.start - 18).clamp(0, safe.length);
         final markerEnd = (candidate.end + 18).clamp(0, safe.length);
         final currencyNear =
