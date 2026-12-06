@@ -46,17 +46,17 @@ abstract final class BankMessageParser {
       if (input.length > maximumInputLength) {
         return [_empty('Message is too long. Paste up to 2,000 characters.')];
       }
-      final normalized = _normalize(input);
-      final lines = normalized
+      final displayInput = _normalize(input, foldArabic: false);
+      final lines = displayInput
           .split(RegExp(r'\r?\n'))
           .map((line) => line.trim())
           .where((line) => line.isNotEmpty)
           .toList();
       if (lines.length > 1 &&
-          lines.every((line) => _looksLikeTransaction(line, _day(clock())))) {
+          lines.every((line) => _looksLikeTransaction(_normalize(line), _day(clock())))) {
         return lines.map((line) => _parseOne(line, clock())).toList();
       }
-      return [_parseOne(normalized, clock())];
+      return [_parseOne(displayInput, clock())];
     } catch (_) {
       return [
         _empty(
@@ -300,13 +300,22 @@ abstract final class BankMessageParser {
   }
 
   static String _redactLongNumbers(String text) {
-    final pattern = RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)');
-    return text.replaceAllMapped(pattern, (match) {
-      final run = match.group(0)!;
-      final date = RegExp(r'^(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2})$')
-          .hasMatch(run);
-      return date ? run : ' ';
-    });
+    final dates = <String>[];
+    final protected = text.replaceAllMapped(
+      RegExp(r'(?<!\d)(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2})(?!\d)'),
+      (match) {
+        dates.add(match.group(0)!);
+        return 'ZZZDATE${dates.length}ZZZ';
+      },
+    );
+    var redacted = protected.replaceAll(
+      RegExp(r'(?<!\d)(?:\d[ -]?){7,}\d(?!\d)'),
+      ' ',
+    );
+    for (var i = 0; i < dates.length; i++) {
+      redacted = redacted.replaceAll('ZZZDATE${i + 1}ZZZ', dates[i]);
+    }
+    return redacted;
   }
 
   static String _currency(String text) {
@@ -520,6 +529,7 @@ abstract final class BankMessageParser {
         RegExp(
             r'\b(?:balance|available\s+now|available)\b|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد|المتاح',
             caseSensitive: false),
+        RegExp(r'\bfor\s+(?=(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|جنيه|ج\.م|جم|\d))', caseSensitive: false),
         RegExp(r'[.!?;،](?:\s|$)'),
       ];
       var stop = value.length;
