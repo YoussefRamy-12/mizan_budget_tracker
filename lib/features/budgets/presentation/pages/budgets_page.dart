@@ -8,6 +8,7 @@ import '../../../categories/presentation/dialogs/manage_categories_dialog.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../domain/calculations/budget_calculator.dart';
+import '../../../dashboard/presentation/widgets/pace_indicator.dart';
 import '../dialogs/edit_budget_dialog.dart';
 import '../providers/budget_providers.dart';
 
@@ -150,16 +151,19 @@ class BudgetsPage extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 9),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: pct,
-                            minHeight: 7,
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: .07),
-                            color: over ? AppColors.coral : cat.color,
+                        CategoryPaceIndicator(
+                          categoryId: cat.id,
+                          fallback: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: pct,
+                              minHeight: 7,
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withValues(alpha: .07),
+                              color: over ? AppColors.coral : cat.color,
+                            ),
                           ),
                         ),
                       ],
