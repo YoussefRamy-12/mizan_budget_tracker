@@ -33,7 +33,12 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
   final _rawController = TextEditingController();
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
-  ParsedMessage? _parsed;
+  final List<ParsedMessage> _parsedMessages = [];
+  int _currentIndex = 0;
+  bool _allowPop = false;
+
+  ParsedMessage? get _parsed =>
+      _parsedMessages.isEmpty ? null : _parsedMessages[_currentIndex];
   TxType? _direction;
   BudgetCategory? _category;
   late DateTime _date;
@@ -82,34 +87,39 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     // Discard the source immediately after parsing. Only safe extracted fields
     // remain in widget state; the source is never sent to storage or logs.
     _rawController.clear();
-    if (results.length > 1) {
-      setState(() {
-        _parsed = null;
-        _clipboardMessage = AppStrings.pasteMultipleMessagesNotSupported;
-      });
-      return;
-    }
-    final result = results.single;
     final now = ref.read(safeToSpendClockProvider)();
     final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
     final ranked =
         ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ?? categories;
     setState(() {
-      _parsed = result;
-      _direction = result.direction == ParsedDirection.expense
-          ? TxType.expense
-          : result.direction == ParsedDirection.income
-              ? TxType.income
-              : null;
-      _category = ranked.isEmpty
-          ? (categories.isEmpty ? null : categories.first)
-          : ranked.first;
-      _date = result.date ?? DateTime(now.year, now.month, now.day);
-      _amountController.text = result.amountPiastres == null
-          ? ''
-          : _formatAmount(result.amountPiastres!);
-      _noteController.text = result.merchant ?? '';
+      _parsedMessages
+        ..clear()
+        ..addAll(results);
+      _currentIndex = 0;
+      _clipboardMessage = null;
+      _loadParsedResult(results.first, now, ranked, categories);
     });
+  }
+
+  void _loadParsedResult(
+    ParsedMessage result,
+    DateTime now,
+    List<BudgetCategory> ranked,
+    List<BudgetCategory> categories,
+  ) {
+    _direction = result.direction == ParsedDirection.expense
+        ? TxType.expense
+        : result.direction == ParsedDirection.income
+            ? TxType.income
+            : null;
+    _category = ranked.isEmpty
+        ? (categories.isEmpty ? null : categories.first)
+        : ranked.first;
+    _date = result.date ?? DateTime(now.year, now.month, now.day);
+    _amountController.text = result.amountPiastres == null
+        ? ''
+        : _formatAmount(result.amountPiastres!);
+    _noteController.text = result.merchant ?? '';
   }
 
   static String _formatAmount(int piastres) => [
@@ -131,6 +141,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
   }
 
   void _continueManually() {
+    _allowPop = true;
     Navigator.of(context).pop();
     Navigator.of(widget.parentContext).pop();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -139,15 +150,52 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     });
   }
 
+  Future<void> _requestClose() async {
+    if (_saving) return;
+    final remaining = _parsedMessages.length - _currentIndex;
+    if (_parsedMessages.length <= 1 || remaining <= 0) {
+      _allowPop = true;
+      Navigator.of(context).pop();
+      return;
+    }
+
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(AppStrings.pasteDiscardTitle),
+        content: Text(AppStrings.pasteDiscardWarning(remaining)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(AppStrings.pasteKeepReviewing),
+          ),
+          FilledButton(
+            key: const ValueKey('paste-discard-remaining'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text(AppStrings.pasteDiscard),
+          ),
+        ],
+      ),
+    );
+    if (discard == true && mounted) {
+      _allowPop = true;
+      Navigator.of(context).pop();
+    }
+  }
+
   Future<void> _confirm() async {
     final parsedAmount = _amountController.text.trim();
     final amount = _parseAmount(parsedAmount);
     if (amount == null || _direction == null) return;
     if (_direction == TxType.expense && _category == null) return;
 
-    if (_direction == TxType.income) {
+    // Preserve the existing single-income handoff to the full transaction
+    // form. In a multi-message flow every item is explicitly saved here so
+    // advancing cannot silently discard the rest of the parsed list.
+    if (_direction == TxType.income && _parsedMessages.length == 1) {
       final note = _noteController.text.trim();
       final date = _date;
+      _allowPop = true;
       Navigator.of(context).pop();
       Navigator.of(widget.parentContext).pop();
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -164,29 +212,45 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     }
 
     setState(() => _saving = true);
-    final category = _category!;
+    final type = _direction!;
+    final category = _category;
     final note = _noteController.text.trim();
     final id = DateTime.now().microsecondsSinceEpoch.toString();
     final notifier = ref.read(transactionListNotifierProvider.notifier);
     try {
-      await notifier.addTransaction(
-        type: TxType.expense,
-        categoryId: category.id,
+      final saved = await notifier.addTransaction(
+        type: type,
+        categoryId: type == TxType.expense ? category!.id : null,
         amountMinorUnits: amount,
-        title: note.isEmpty ? category.name : note,
+        title: note.isEmpty ? (category?.name ?? 'Income') : note,
         note: note,
         date: _date,
         id: id,
       );
-      if (!mounted || !widget.parentContext.mounted) return;
+      if (!saved || !mounted || !widget.parentContext.mounted) {
+        if (mounted) setState(() => _saving = false);
+        return;
+      }
+
+      if (_currentIndex + 1 < _parsedMessages.length) {
+        final now = ref.read(safeToSpendClockProvider)();
+        final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
+        final ranked =
+            ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ?? categories;
+        setState(() {
+          _currentIndex++;
+          _saving = false;
+          _loadParsedResult(_parsedMessages[_currentIndex], now, ranked, categories);
+        });
+        return;
+      }
+
+      _allowPop = true;
       Navigator.of(context).pop();
       Navigator.of(widget.parentContext).pop();
       ScaffoldMessenger.of(widget.parentContext).showSnackBar(
         SnackBar(
-          content: Text(AppStrings.quickAddSaved(
-            CurrencyFormatters.formatMinorUnits(amount),
-            category.name,
-          )),
+          content: Text(AppStrings.pasteBatchSaved(_parsedMessages.length)),
           duration: const Duration(seconds: 5),
           behavior: SnackBarBehavior.floating,
         ),
@@ -238,7 +302,12 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
             : null;
     final colors = Theme.of(context).colorScheme;
 
-    return AlertDialog(
+    return PopScope<void>(
+      canPop: _allowPop,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _requestClose();
+      },
+      child: AlertDialog(
       title: Text(parsed == null
           ? AppStrings.pasteMessageTitle
           : AppStrings.pasteReviewTitle),
@@ -294,6 +363,16 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                   child: const Text(AppStrings.pasteContinueManually),
                 ),
               ] else ...[
+                if (_parsedMessages.length > 1) ...[
+                  _notice(
+                    AppStrings.pasteReviewProgress(
+                      _parsedMessages.length,
+                      _currentIndex + 1,
+                    ),
+                    colors,
+                  ),
+                  const SizedBox(height: AppDesignTokens.space2),
+                ],
                 _notice(
                   AppStrings.pasteConfidence(parsed.confidence.name),
                   colors,
@@ -398,9 +477,12 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                           (_direction == TxType.expense && _category == null)
                       ? null
                       : _confirm,
-                  child: Text(_direction == TxType.income
-                      ? AppStrings.pasteContinueIncome
-                      : AppStrings.pasteConfirmSave),
+                  child: Text(_parsedMessages.length > 1 &&
+                          _currentIndex + 1 < _parsedMessages.length
+                      ? AppStrings.pasteSaveAndContinue
+                      : _direction == TxType.income && _parsedMessages.length == 1
+                          ? AppStrings.pasteContinueIncome
+                          : AppStrings.pasteConfirmSave),
                 ),
               ],
             ],
@@ -409,10 +491,11 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          onPressed: _saving ? null : _requestClose,
           child: const Text(AppStrings.csvCancel),
         ),
       ],
+      ),
     );
   }
 
