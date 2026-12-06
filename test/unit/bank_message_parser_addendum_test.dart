@@ -99,7 +99,7 @@ void main() {
   ];
 
   for (final fixture in fixtures) {
-    test('addendum ' + fixture.id + ': ' + fixture.name, () {
+    test('addendum ${fixture.id}: ${fixture.name}', () {
       final result = BankMessageParser.parseMessages(
         fixture.text,
         clock: () => fixture.clock ?? today,
