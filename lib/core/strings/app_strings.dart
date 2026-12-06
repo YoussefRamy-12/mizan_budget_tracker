@@ -78,7 +78,7 @@ abstract final class AppStrings {
   static const paceNoLimit = 'No limit';
   static const paceExpectedByToday = 'Expected by today';
   static String paceProgressSemantics(String status) =>
-      'Category spending pace: $status';
+      'Category spending pace: $status. The vertical marker shows expected spending by today.';
   static String planHealthAheadDriver(String category, String amount) =>
       '$category is ahead of pace by $amount.';
   static String planHealthExceededDriver(String category, String amount) =>
