@@ -215,7 +215,9 @@ void main() {
       expect(food.status, PaceStatus.onTrack);
     });
 
-    test('zero flexible limit is exceeded only when total spending exceeds limit', () {
+    test(
+        'zero flexible limit is exceeded only when total spending exceeds limit',
+        () {
       final result = calculate(
         DateTime(2026, 12, 10),
         categories: [category('food', 1000)],
