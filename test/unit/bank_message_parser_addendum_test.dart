@@ -147,7 +147,8 @@ Transfer of EGP 5005.00 has been instantly debited from your account XXX123 thro
     expect(results.toString(), isNot(contains('e5f6a7b8')));
   });
 
-  test('supplemental fixture-07 clock assertion: yearless ATM date uses previous year when future to injected clock',
+  test(
+      'supplemental fixture-07 clock assertion: yearless ATM date uses previous year when future to injected clock',
       () {
     const message =
         'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.';

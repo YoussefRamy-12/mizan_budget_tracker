@@ -637,4 +637,3 @@ class _DateValue {
   final int? start;
   final int? end;
 }
-
