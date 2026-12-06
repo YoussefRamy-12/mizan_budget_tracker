@@ -534,6 +534,7 @@ abstract final class BankMessageParser {
         RegExp(
             r'\bfor\s+(?=(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|جنيه|ج\.م|جم|\d))',
             caseSensitive: false),
+        RegExp(r'بمبلغ\s*\d|مبلغ\s*\d'),
         RegExp(r'[.!?;،](?:\s|$)'),
       ];
       var stop = value.length;
