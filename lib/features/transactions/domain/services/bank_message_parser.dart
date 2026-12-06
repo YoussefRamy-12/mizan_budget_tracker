@@ -263,9 +263,7 @@ abstract final class BankMessageParser {
       final m = patterns[i].firstMatch(text);
       if (m == null) continue;
       final rawYear = int.parse(m.group(i == 2 ? 1 : 3)!);
-      final year = i == 3
-          ? rawYear + (rawYear <= 69 ? 2000 : 1900)
-          : rawYear;
+      final year = i == 3 ? rawYear + (rawYear <= 69 ? 2000 : 1900) : rawYear;
       final month = int.parse(m.group(2)!);
       final day = int.parse(m.group(i == 2 ? 3 : 1)!);
       final parsed = DateTime(year, month, day);
