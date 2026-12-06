@@ -512,7 +512,7 @@ Future<void> pumpQuickAdd(WidgetTester t) async {
       categories: bucketCategories,
       transactions: bucketTransactions,
       recurringRules: bucketRecurringRules,
-      settings: {
+      settings: const {
         'setupCompleted': true,
         'setupStep': 'finish',
         'monthlyIncomeMinor': 2500000,
