@@ -17,7 +17,7 @@ import '../features/onboarding/presentation/dialogs/budget_plan_management_dialo
 import '../features/budget_plan/data/services/budget_plan_file_service.dart';
 import '../features/shared/presentation/providers/storage_providers.dart';
 import '../features/onboarding/presentation/quick_setup_strings.dart';
-import '../features/transactions/presentation/dialogs/add_transaction_dialog.dart';
+import '../features/transactions/presentation/dialogs/quick_add_sheet.dart';
 import '../features/transactions/presentation/pages/transactions_page.dart';
 import '../features/recurring/presentation/pages/recurring_page.dart';
 import '../features/recurring/presentation/providers/recurring_providers.dart';
@@ -175,9 +175,9 @@ class _HomeShellState extends ConsumerState<HomeShell>
       floatingActionButton: currentTab == 4
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => AddTransactionDialog.show(context),
+              onPressed: () => QuickAddSheet.show(context),
               icon: const Icon(Icons.add),
-              label: const Text('Add transaction'),
+              label: const Text('Add expense'),
               backgroundColor: AppColors.violet,
               foregroundColor: Colors.white,
             ),
