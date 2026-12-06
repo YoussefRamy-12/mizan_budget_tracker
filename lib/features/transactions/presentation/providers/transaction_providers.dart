@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
+import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../data/repositories/transaction_repository_impl.dart';
 import '../../domain/entities/money_transaction.dart';
 import '../../domain/entities/tx_type.dart';
@@ -8,7 +9,7 @@ import '../../domain/repositories/transaction_repository.dart';
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) =>
     TransactionRepositoryImpl(ref.watch(budgetStorageDataSourceProvider)));
 final selectedMonthProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
+  final now = ref.watch(safeToSpendClockProvider)();
   return DateTime(now.year, now.month);
 });
 final transactionFilterProvider = StateProvider<String>((ref) => 'All');

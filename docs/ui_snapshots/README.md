@@ -34,6 +34,8 @@ The required viewports are:
 
 Required scenarios: all seven setup wizard steps; empty and populated dashboard; add-transaction dialog; empty and populated transactions; budgets; empty and populated analytics; backup/restore dialog; about dialog; profile/appearance menu.
 
+The dashboard and Monthly budgets also have populated Needs / Wants / Savings fixtures with category spending examples for on-track, watch, over-pace, exceeded, and zero-limit cases, plus a recurring bill. Snapshot fixtures use a fixed local clock of 2026-03-15 10:00; the shared application clock provider still defaults to the real system clock. The audit report's dashboard month diagnostic uses the same fixture date. The current `main` branch does not contain a Plan health chip, so no chip-specific snapshot is added without an out-of-scope UI change.
+
 ## Audit report format
 
 Each generated `.txt` report records visible text in widget traversal order, the semantics tree, actionable semantics target sizes (with a 48 × 48 minimum-target flag), decorative icon glyphs in a separate non-control section, theme key colors and WCAG contrast calculations, captured Flutter layout exceptions, and a six-level widget outline. The summary deduplicates findings by screen and control/color/overflow signature across viewport configurations.
