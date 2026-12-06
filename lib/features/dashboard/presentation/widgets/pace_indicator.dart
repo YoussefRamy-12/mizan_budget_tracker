@@ -45,7 +45,7 @@ class PaceIndicator extends StatelessWidget {
     final actualFraction = result.status == null
         ? 0.0
         : result.flexibleLimitMinorUnits <= 0
-            ? (result.flexibleSpentMinorUnits > 0 ? 1.0 : 0.0)
+            ? (result.status == PaceStatus.exceeded ? 1.0 : 0.0)
             : (result.flexibleSpentMinorUnits / result.flexibleLimitMinorUnits)
                 .clamp(0.0, 1.0)
                 .toDouble();
