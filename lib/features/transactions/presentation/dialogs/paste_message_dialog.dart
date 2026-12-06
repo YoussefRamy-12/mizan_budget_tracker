@@ -9,6 +9,7 @@ import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../../transactions/domain/entities/tx_type.dart';
 import '../../domain/services/bank_message_parser.dart';
+import '../../domain/services/quick_add_amount_parser.dart';
 import '../providers/quick_add_providers.dart';
 import '../providers/transaction_providers.dart';
 import 'add_transaction_dialog.dart';
@@ -35,7 +36,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
   ParsedMessage? _parsed;
   TxType? _direction;
   BudgetCategory? _category;
-  DateTime _date = DateTime(2026);
+  late DateTime _date;
   String? _clipboardMessage;
   bool _saving = false;
 
@@ -67,8 +68,9 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
         _clipboardMessage = null;
       });
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _clipboardMessage = AppStrings.pasteClipboardDenied);
+      }
     }
   }
 
@@ -102,10 +104,10 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     });
   }
 
-  static String _formatAmount(int piastres) =>
-      (piastres ~/ 100).toString() +
-      '.' +
-      (piastres % 100).toString().padLeft(2, '0');
+  static String _formatAmount(int piastres) => [
+        (piastres ~/ 100).toString(),
+        (piastres % 100).toString().padLeft(2, '0'),
+      ].join('.');
 
   Future<void> _changeDate() async {
     final selected = await showDatePicker(
@@ -186,29 +188,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     }
   }
 
-  int? _parseAmount(String value) {
-    final digits = StringBuffer();
-    for (final rune in value.trim().runes) {
-      if (rune >= 0x0660 && rune <= 0x0669) {
-        digits.writeCharCode(0x30 + rune - 0x0660);
-      } else if (rune >= 0x06F0 && rune <= 0x06F9) {
-        digits.writeCharCode(0x30 + rune - 0x06F0);
-      } else {
-        digits.writeCharCode(rune);
-      }
-    }
-    final normalized = digits.toString().replaceAll(',', '.');
-    final match = RegExp(r'^(\d+)(?:\.(\d{1,2}))?$').firstMatch(normalized);
-    if (match == null) return null;
-    try {
-      final whole = int.parse(match.group(1)!);
-      final fraction = int.parse((match.group(2) ?? '').padRight(2, '0'));
-      final total = whole * 100 + fraction;
-      return total > 0 && total <= 100000000 ? total : null;
-    } catch (_) {
-      return null;
-    }
-  }
+  int? _parseAmount(String value) =>
+      QuickAddAmountParser.tryParse(value);
 
   bool get _duplicate {
     final amount = _parseAmount(_amountController.text);
@@ -221,11 +202,14 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
           tx.amountMinorUnits != amount ||
           tx.date.year != _date.year ||
           tx.date.month != _date.month ||
-          tx.date.day != _date.day) return false;
+          tx.date.day != _date.day) {
+        return false;
+      }
       final existing =
           (tx.note.isNotEmpty ? tx.note : tx.title).trim().toLowerCase();
-      if (note.isEmpty || existing.isEmpty)
+      if (note.isEmpty || existing.isEmpty) {
         return note.isEmpty && existing.isEmpty;
+      }
       return existing == note ||
           (note.length >= 3 && existing.contains(note)) ||
           (existing.length >= 3 && note.contains(existing));
@@ -237,8 +221,9 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     final parsed = _parsed;
     final categories =
         ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
-    if (_category == null && categories.isNotEmpty)
+    if (_category == null && categories.isNotEmpty) {
       _category = categories.first;
+    }
     final amount = _parseAmount(_amountController.text);
     final preview =
         parsed != null && _direction == TxType.expense && amount != null
@@ -251,7 +236,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
           ? AppStrings.pasteMessageTitle
           : AppStrings.pasteReviewTitle),
       content: SizedBox(
-        width: 480,
+        width: double.maxFinite,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

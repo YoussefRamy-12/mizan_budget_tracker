@@ -8,7 +8,7 @@ void main() {
     String text,
     ParsedDirection direction,
     int? amount,
-    String currency,
+    String? currency,
     String? merchant,
     DateTime? date,
     ParseConfidence confidence,

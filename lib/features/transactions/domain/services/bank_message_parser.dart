@@ -153,14 +153,13 @@ abstract final class BankMessageParser {
 
       if (currency != 'EGP' && amount != null) {
         amount = null;
-        reasons.add('The message uses ' +
-            currency +
-            '. Enter the EGP amount yourself; no conversion was made.');
+        reasons.add('The message uses $currency. Enter the EGP amount yourself; no conversion was made.');
       }
 
       final merchant = _extractMerchant(safe);
-      if (merchant == null)
+      if (merchant == null) {
         reasons.add('Merchant could not be identified; you can enter a note.');
+      }
       final complete = direction != ParsedDirection.unknown && amount != null;
       final confidence = direction == ParsedDirection.unknown || ambiguous
           ? ParseConfidence.low
@@ -281,10 +280,14 @@ abstract final class BankMessageParser {
       if (dateStart != null &&
           dateEnd != null &&
           m.start < dateEnd &&
-          m.end > dateStart) continue;
+          m.end > dateStart) {
+        continue;
+      }
       if (timePattern
           .allMatches(text)
-          .any((t) => m.start < t.end && m.end > t.start)) continue;
+          .any((t) => m.start < t.end && m.end > t.start)) {
+        continue;
+      }
       final value = _normalizeAmount(m.group(0)!);
       if (value != null) result.add(_Candidate(m.start, m.end, value, 0));
     }
@@ -303,7 +306,7 @@ abstract final class BankMessageParser {
           value.substring(0, decimalAt).replaceAll(RegExp(r'[,.]'), '');
       final fraction = value.substring(decimalAt + 1);
       if (fraction.isEmpty || fraction.length > 2) return null;
-      return whole + '.' + fraction.padRight(2, '0');
+      return [whole, fraction.padRight(2, '0')].join('.');
     }
     final separator = comma >= 0
         ? ','
@@ -319,7 +322,7 @@ abstract final class BankMessageParser {
     }
     if (parts[1].length == 3) return parts.join();
     if (parts[1].isEmpty || parts[1].length > 2) return null;
-    return parts[0] + '.' + parts[1].padRight(2, '0');
+    return [parts[0], parts[1].padRight(2, '0')].join('.');
   }
 
   static int? _toPiastres(String value) {

@@ -8,7 +8,6 @@ import 'package:budget_glass/features/categories/presentation/providers/category
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/presentation/dialogs/add_transaction_dialog.dart';
-import 'package:budget_glass/features/transactions/presentation/dialogs/paste_message_dialog.dart';
 import 'package:budget_glass/features/transactions/presentation/dialogs/quick_add_sheet.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/quick_add_providers.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
