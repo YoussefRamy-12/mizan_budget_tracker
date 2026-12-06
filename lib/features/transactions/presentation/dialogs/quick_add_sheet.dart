@@ -15,17 +15,21 @@ import '../providers/quick_add_providers.dart';
 import '../providers/transaction_providers.dart';
 
 class QuickAddSheet extends ConsumerStatefulWidget {
-  const QuickAddSheet({super.key, required this.parentContext});
+  const QuickAddSheet({super.key, required this.parentContext, this.preferredCategoryId});
 
   final BuildContext parentContext;
+  final String? preferredCategoryId;
 
-  static Future<void> show(BuildContext context) {
+  static Future<void> show(BuildContext context, {String? preferredCategoryId}) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => QuickAddSheet(parentContext: context),
+      builder: (_) => QuickAddSheet(
+        parentContext: context,
+        preferredCategoryId: preferredCategoryId,
+      ),
     );
   }
 
@@ -98,9 +102,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       _saveError = null;
     });
 
+    final notifier = ref.read(transactionListNotifierProvider.notifier);
     try {
       final note = _noteController.text.trim();
-      await ref.read(transactionListNotifierProvider.notifier).addTransaction(
+      await notifier.addTransaction(
             type: TxType.expense,
             categoryId: category.id,
             amountMinorUnits: amount,
@@ -125,9 +130,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             label: AppStrings.quickAddUndo,
             onPressed: () async {
               try {
-                await ref
-                    .read(transactionListNotifierProvider.notifier)
-                    .deleteTransaction(transactionId);
+                await notifier.deleteTransaction(transactionId);
               } catch (_) {
                 if (widget.parentContext.mounted) {
                   ScaffoldMessenger.of(widget.parentContext).showSnackBar(
@@ -181,13 +184,25 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     });
   }
 
+  List<BudgetCategory> _prioritizeCategory(
+    List<BudgetCategory> categories,
+    String? preferredId,
+  ) {
+    if (preferredId == null) return categories;
+    final index = categories.indexWhere((category) => category.id == preferredId);
+    if (index <= 0) return categories;
+    return [categories[index], ...categories.where((c) => c.id != preferredId)];
+  }
+
   @override
   Widget build(BuildContext context) {
     final allCategories =
         ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
     final suggestionsAsync = ref.watch(quickAddSuggestedCategoriesProvider);
     final suggestions = suggestionsAsync.valueOrNull ?? [];
-    final visibleCategories = _showAllCategories ? allCategories : suggestions;
+    final visibleCategories = _showAllCategories
+        ? allCategories
+        : _prioritizeCategory(suggestions, widget.preferredCategoryId);
     final amount = _amountMinorUnits;
     final previewAsync =
         amount == null ? null : ref.watch(quickAddPreviewProvider(amount));
@@ -321,7 +336,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                         children: [
                           ...visibleCategories.map(
                             (category) => ActionChip(
-                              key: ValueKey('quick-add-category-\${category.id}'),
+                              key: ValueKey('quick-add-category-${category.id}'),
                               avatar: Icon(category.icon, color: category.color),
                               label: Text(category.name),
                               onPressed: _isSaving ? null : () => _save(category),
@@ -383,7 +398,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                           const SizedBox(width: AppDesignTokens.space2),
                           Expanded(
                             child: Text(
-                              '\${AppStrings.quickAddDate}: \${DateFormat.yMMMd().format(_date)}',
+                              '${AppStrings.quickAddDate}: ${DateFormat.yMMMd().format(_date)}',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ),
