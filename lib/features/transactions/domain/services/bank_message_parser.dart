@@ -52,7 +52,7 @@ abstract final class BankMessageParser {
           .map((line) => line.trim())
           .where((line) => line.isNotEmpty)
           .toList();
-      if (lines.length > 1 && lines.every(_looksLikeTransaction)) {
+      if (lines.length > 1 && lines.every((line) => _looksLikeTransaction(line, _day(clock())))) {
         return lines.map((line) => _parseOne(line, clock())).toList();
       }
       return [_parseOne(normalized, clock())];
@@ -72,10 +72,35 @@ abstract final class BankMessageParser {
   }) =>
       parseMessages(input, clock: clock).first;
 
-  static bool _looksLikeTransaction(String text) {
-    final direction = _direction(text);
-    return direction != ParsedDirection.unknown &&
-        _findAmounts(_redactLongNumbers(text), null, null).isNotEmpty;
+  static bool _looksLikeTransaction(String text, DateTime today) {
+    if (_direction(text) == ParsedDirection.unknown) {
+      return false;
+    }
+    final safe = _redactLongNumbers(text);
+    final date = _extractDate(safe, today);
+    for (final candidate in _findAmounts(safe, date.start, date.end)) {
+      if (_isBalanceAmount(safe, candidate) ||
+          _isHotlineAmount(safe, candidate)) {
+        continue;
+      }
+      final start = (candidate.start - 64).clamp(0, safe.length);
+      final markerStart = (candidate.start - 18).clamp(0, safe.length);
+      final markerEnd = (candidate.end + 18).clamp(0, safe.length);
+      final context = safe.substring(start, (candidate.end + 24).clamp(0, safe.length));
+      final currency = _hasCurrencyMarker(safe.substring(markerStart, markerEnd));
+      final amountWord = RegExp(r'\b(?:amount|for)\b|بمبلغ|مبلغ')
+          .hasMatch(safe.substring((candidate.start - 24).clamp(0, safe.length), candidate.start));
+      if (candidate.digitsOnly.length <= 5 &&
+          !candidate.hasDecimal &&
+          !currency &&
+          !amountWord) {
+        continue;
+      }
+      if (_hasTransactionVerb(context)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   static ParsedMessage _parseOne(String input, DateTime clockValue) {
@@ -133,9 +158,12 @@ abstract final class BankMessageParser {
         final to = (candidate.end + 24).clamp(0, safe.length);
         final context = lower.substring(from, to);
         final before = lower.substring(from, candidate.start);
-        final currencyNear = _hasCurrencyMarker(context);
-        final amountKeyword =
-            RegExp(r'\b(?:amount|for)\b|بمبلغ|مبلغ').hasMatch(before);
+        final markerStart = (candidate.start - 18).clamp(0, safe.length);
+        final markerEnd = (candidate.end + 18).clamp(0, safe.length);
+        final currencyNear =
+            _hasCurrencyMarker(safe.substring(markerStart, markerEnd));
+        final amountKeyword = RegExp(r'\b(?:amount|for)\b|بمبلغ|مبلغ')
+            .hasMatch(lower.substring((candidate.start - 24).clamp(0, safe.length), candidate.start));
         final transactionNear = _hasTransactionVerb(context);
         final bareShort = candidate.digitsOnly.length <= 5 &&
             !candidate.hasDecimal &&
@@ -325,7 +353,7 @@ abstract final class BankMessageParser {
 
   static bool _isHotlineAmount(String text, _Candidate candidate) {
     final start = (candidate.start - 28).clamp(0, text.length);
-    return RegExp(r'\b(?:call|hotline|phone|اتصل|اتصال)\b')
+    return RegExp(r'\b(?:call|hotline|phone)\b|اتصل|اتصال')
         .hasMatch(text.substring(start, candidate.start).toLowerCase());
   }
 
@@ -392,9 +420,7 @@ abstract final class BankMessageParser {
           m.end > dateStart) {
         continue;
       }
-      if (time
-          .allMatches(text)
-          .any((t) => m.start < t.end && m.end > t.start)) {
+      if (time.allMatches(text).any((t) => m.start < t.end && m.end > t.start)) {
         continue;
       }
       final raw = m.group(0)!;
@@ -489,7 +515,8 @@ abstract final class BankMessageParser {
           '');
       value = value.replaceAll(RegExp(r'(?:جنيه|ج\.م|جم).*$'), '');
       value = value.trim().replaceAll(RegExp(r'\s+'), ' ');
-      if (value.contains('*') && value.indexOf('*') == value.lastIndexOf('*')) {
+      if (value.contains('*') &&
+          value.indexOf('*') == value.lastIndexOf('*')) {
         final star = value.indexOf('*');
         if (star > 0 && star < value.length - 1) {
           value = value.substring(star + 1);
