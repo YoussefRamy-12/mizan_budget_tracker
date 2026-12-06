@@ -147,7 +147,8 @@ abstract final class BankMessageParser {
         } else {
           amount = _toPiastres(best.value);
           if (amount == null) {
-            reasons.add('The amount is outside the supported EGP range; enter it manually.');
+            reasons.add(
+                'The amount is outside the supported EGP range; enter it manually.');
           }
         }
       } else {
@@ -381,12 +382,15 @@ abstract final class BankMessageParser {
       '',
     );
     value = value.replaceAll(
-      RegExp(r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b.*$|(?:جنيه|ج\.م|جم).*$', caseSensitive: false),
+      RegExp(
+          r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b.*$|(?:جنيه|ج\.م|جم).*$',
+          caseSensitive: false),
       '',
     );
     value = value.trim();
     value = value.replaceAll(RegExp(r'\s+[0-9]+(?:[.,][0-9]{1,2})?$'), '');
-    value = value.replaceAll(RegExp(r'\s+'), ' ')
+    value = value
+        .replaceAll(RegExp(r'\s+'), ' ')
         .replaceAll(RegExp(r'^[\s:,-]+|[\s:,.!-]+$'), '')
         .trim();
     if (value.isEmpty) return null;
