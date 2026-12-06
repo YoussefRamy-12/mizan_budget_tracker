@@ -78,7 +78,8 @@ void main() {
     ),
     _Fixture(
       name: 'yearless ATM date rolls back one year against the injected clock',
-      text: 'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.',
+      text:
+          'Thank you for using BM card ****1234 now debited by EGP 200.00 on BM NEW EXAMPLE ATM-No 01234567 on 29/10 available now EGP 371.17, for more info call 19888.',
       direction: ParsedDirection.expense,
       amount: 20000,
       currency: 'EGP',
