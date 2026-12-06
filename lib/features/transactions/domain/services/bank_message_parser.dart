@@ -53,7 +53,8 @@ abstract final class BankMessageParser {
           .where((line) => line.isNotEmpty)
           .toList();
       if (lines.length > 1 &&
-          lines.every((line) => _looksLikeTransaction(_normalize(line), _day(clock())))) {
+          lines.every((line) =>
+              _looksLikeTransaction(_normalize(line), _day(clock())))) {
         return lines.map((line) => _parseOne(line, clock())).toList();
       }
       return [_parseOne(displayInput, clock())];
@@ -529,7 +530,9 @@ abstract final class BankMessageParser {
         RegExp(
             r'\b(?:balance|available\s+now|available)\b|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد|المتاح',
             caseSensitive: false),
-        RegExp(r'\bfor\s+(?=(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|جنيه|ج\.م|جم|\d))', caseSensitive: false),
+        RegExp(
+            r'\bfor\s+(?=(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|جنيه|ج\.م|جم|\d))',
+            caseSensitive: false),
         RegExp(r'[.!?;،](?:\s|$)'),
       ];
       var stop = value.length;
