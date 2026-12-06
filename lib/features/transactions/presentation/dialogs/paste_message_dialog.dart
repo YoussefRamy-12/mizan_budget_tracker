@@ -298,7 +298,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: AppStrings.quickAddAmountLabel,
                     prefixText: AppStrings.egpPrefix,
                   ),

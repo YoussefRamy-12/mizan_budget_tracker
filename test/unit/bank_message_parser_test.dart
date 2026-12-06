@@ -553,6 +553,36 @@ void main() {
       date: null,
       confidence: ParseConfidence.high
     ),
+    (
+      name: 'foreign SAR purchase',
+      text: 'Purchase at Shop SAR 20.00',
+      direction: ParsedDirection.expense,
+      amount: null,
+      currency: 'SAR',
+      merchant: 'Shop',
+      date: null,
+      confidence: ParseConfidence.medium
+    ),
+    (
+      name: 'foreign Canadian dollar purchase',
+      text: 'Purchase at Shop CAD 20.00',
+      direction: ParsedDirection.expense,
+      amount: null,
+      currency: 'CAD',
+      merchant: 'Shop',
+      date: null,
+      confidence: ParseConfidence.medium
+    ),
+    (
+      name: 'absurd EGP amount rejected',
+      text: 'Purchase at Shop EGP 10000000',
+      direction: ParsedDirection.expense,
+      amount: null,
+      currency: 'EGP',
+      merchant: 'Shop',
+      date: null,
+      confidence: ParseConfidence.medium
+    ),
   ];
 
   test('synthetic message corpus: every output field is asserted', () {

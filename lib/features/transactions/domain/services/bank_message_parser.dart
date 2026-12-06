@@ -125,7 +125,7 @@ abstract final class BankMessageParser {
           caseSensitive: false,
         ).hasMatch(context);
         final hasCurrencyMarker = RegExp(
-          r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR)\b|جنيه|ج\.م|جم',
+          r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b|جنيه|ج\.م|جم',
           caseSensitive: false,
         ).hasMatch(context);
         ranked.add(candidate.withScore(
@@ -146,6 +146,9 @@ abstract final class BankMessageParser {
               'Several amounts look equally plausible; enter the transaction amount manually.');
         } else {
           amount = _toPiastres(best.value);
+          if (amount == null) {
+            reasons.add('The amount is outside the supported EGP range; enter it manually.');
+          }
         }
       } else {
         reasons.add('No unambiguous transaction amount was found.');
@@ -213,8 +216,23 @@ abstract final class BankMessageParser {
 
   static String _currency(String text) {
     const rules = <String, String>{
+      'CAD': r'\bCAD\b|C\$',
+      'AUD': r'\bAUD\b|A\$',
+      'SGD': r'\bSGD\b|S\$',
+      'HKD': r'\bHKD\b|HK\$',
+      'NZD': r'\bNZD\b|NZ\$',
       'USD': r'\bUSD\b|\$|US\s*DOLLARS?',
       'EUR': r'\bEUR\b|€|\bEUROS?\b',
+      'JPY': r'\bJPY\b|¥|\bYEN\b',
+      'CNY': r'\bCNY\b|\bRMB\b|\bRENMINBI\b',
+      'CHF': r'\bCHF\b|SWISS\s*FRANCS?',
+      'INR': r'\bINR\b|₹|\bRUPEES?\b',
+      'BHD': r'\bBHD\b',
+      'OMR': r'\bOMR\b',
+      'JOD': r'\bJOD\b',
+      'TND': r'\bTND\b',
+      'MAD': r'\bMAD\b',
+      'TRY': r'\bTRY\b|₺',
       'SAR': r'\bSAR\b|ر\.س|ريال\s*سعودي',
       'AED': r'\bAED\b|د\.إ|درهم\s*إماراتي',
       'GBP': r'\bGBP\b|£|\bPOUNDS?\b',
@@ -364,7 +382,7 @@ abstract final class BankMessageParser {
     );
     value = value.replaceAll(
       RegExp(
-          r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR)\b.*$|(?:جنيه|ج\.م|جم).*$',
+          r'\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b.*$|(?:جنيه|ج\.م|جم).*$',
           caseSensitive: false),
       '',
     );
