@@ -288,7 +288,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                         key: const ValueKey('quick-add-paste-message'),
                         onPressed: _isSaving
                             ? null
-                            : () => PasteMessageDialog.show(widget.parentContext),
+                            : () =>
+                                PasteMessageDialog.show(widget.parentContext),
                         icon: const Icon(Icons.content_paste),
                         label: const Text(AppStrings.pasteMessageAction),
                       ),

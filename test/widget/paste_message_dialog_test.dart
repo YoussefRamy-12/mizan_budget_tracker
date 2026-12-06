@@ -64,7 +64,8 @@ class FakeTransactions extends TransactionListNotifier {
 Widget host(FakeTransactions transactions) => ProviderScope(
       overrides: [
         categoryListNotifierProvider.overrideWith(FakeCategories.new),
-        quickAddSuggestedCategoriesProvider.overrideWith((ref) async => categories),
+        quickAddSuggestedCategoriesProvider
+            .overrideWith((ref) async => categories),
         quickAddPreviewProvider.overrideWith((ref, amount) async => null),
         transactionListNotifierProvider.overrideWith(() => transactions),
       ],
@@ -85,19 +86,23 @@ Widget host(FakeTransactions transactions) => ProviderScope(
 Future<void> openPaste(WidgetTester tester) async {
   await tester.tap(find.text('Open quick add'));
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.byKey(const ValueKey('quick-add-paste-message')));
+  await tester
+      .ensureVisible(find.byKey(const ValueKey('quick-add-paste-message')));
   await tester.tap(find.byKey(const ValueKey('quick-add-paste-message')));
   await tester.pumpAndSettle();
 }
 
 Future<void> parseText(WidgetTester tester, String value) async {
-  await tester.enterText(find.byKey(const ValueKey('paste-message-input')), value);
+  await tester.enterText(
+      find.byKey(const ValueKey('paste-message-input')), value);
   await tester.tap(find.text(AppStrings.pasteParseAction));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('paste success requires confirmation and stores only extracted fields', (tester) async {
+  testWidgets(
+      'paste success requires confirmation and stores only extracted fields',
+      (tester) async {
     final transactions = FakeTransactions();
     await tester.pumpWidget(host(transactions));
     await openPaste(tester);
@@ -119,7 +124,8 @@ void main() {
     expect(saved.toJson().toString(), isNot(contains(raw)));
   });
 
-  testWidgets('low-confidence message explains why direction needs review', (tester) async {
+  testWidgets('low-confidence message explains why direction needs review',
+      (tester) async {
     await tester.pumpWidget(host(FakeTransactions()));
     await openPaste(tester);
     await parseText(tester, 'Card activity at Store EGP 10.00');
@@ -127,18 +133,23 @@ void main() {
     expect(find.byKey(const ValueKey('paste-confirm-save')), findsNothing);
   });
 
-  testWidgets('foreign currency is shown and amount is left empty', (tester) async {
+  testWidgets('foreign currency is shown and amount is left empty',
+      (tester) async {
     await tester.pumpWidget(host(FakeTransactions()));
     await openPaste(tester);
     await parseText(tester, 'Purchase at Store USD 10.00');
     expect(find.textContaining('uses USD'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount'))).controller!.text,
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount')))
+          .controller!
+          .text,
       isEmpty,
     );
   });
 
-  testWidgets('duplicate amount, date, and similar note displays a warning', (tester) async {
+  testWidgets('duplicate amount, date, and similar note displays a warning',
+      (tester) async {
     final existing = MoneyTransaction.minorUnits(
       id: 'existing',
       title: 'Store',
@@ -155,7 +166,8 @@ void main() {
     expect(find.byKey(const ValueKey('paste-confirm-save')), findsOneWidget);
   });
 
-  testWidgets('clipboard denial leaves manual paste field available', (tester) async {
+  testWidgets('clipboard denial leaves manual paste field available',
+      (tester) async {
     await tester.pumpWidget(host(FakeTransactions()));
     await openPaste(tester);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -176,7 +188,8 @@ void main() {
     expect(find.byKey(const ValueKey('paste-message-input')), findsOneWidget);
   });
 
-  testWidgets('nothing parsed offers an empty manual transaction form', (tester) async {
+  testWidgets('nothing parsed offers an empty manual transaction form',
+      (tester) async {
     await tester.pumpWidget(host(FakeTransactions()));
     await openPaste(tester);
     await parseText(tester, 'OTP 123456 is your verification code');

@@ -67,7 +67,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
         _clipboardMessage = null;
       });
     } catch (_) {
-      if (mounted) setState(() => _clipboardMessage = AppStrings.pasteClipboardDenied);
+      if (mounted)
+        setState(() => _clipboardMessage = AppStrings.pasteClipboardDenied);
     }
   }
 
@@ -81,7 +82,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     _rawController.clear();
     final now = ref.read(safeToSpendClockProvider)();
     final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
-    final ranked = ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ?? categories;
+    final ranked =
+        ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ?? categories;
     setState(() {
       _parsed = result;
       _direction = result.direction == ParsedDirection.expense
@@ -89,7 +91,9 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
           : result.direction == ParsedDirection.income
               ? TxType.income
               : null;
-      _category = ranked.isEmpty ? (categories.isEmpty ? null : categories.first) : ranked.first;
+      _category = ranked.isEmpty
+          ? (categories.isEmpty ? null : categories.first)
+          : ranked.first;
       _date = result.date ?? DateTime(now.year, now.month, now.day);
       _amountController.text = result.amountPiastres == null
           ? ''
@@ -111,7 +115,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
       lastDate: DateTime(2100),
     );
     if (selected != null && mounted) {
-      setState(() => _date = DateTime(selected.year, selected.month, selected.day));
+      setState(
+          () => _date = DateTime(selected.year, selected.month, selected.day));
     }
   }
 
@@ -209,15 +214,18 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     final amount = _parseAmount(_amountController.text);
     if (amount == null) return false;
     final note = _noteController.text.trim().toLowerCase();
-    final transactions = ref.watch(transactionListNotifierProvider).valueOrNull ?? [];
+    final transactions =
+        ref.watch(transactionListNotifierProvider).valueOrNull ?? [];
     return transactions.any((tx) {
       if (tx.type != TxType.expense ||
           tx.amountMinorUnits != amount ||
           tx.date.year != _date.year ||
           tx.date.month != _date.month ||
           tx.date.day != _date.day) return false;
-      final existing = (tx.note.isNotEmpty ? tx.note : tx.title).trim().toLowerCase();
-      if (note.isEmpty || existing.isEmpty) return note.isEmpty && existing.isEmpty;
+      final existing =
+          (tx.note.isNotEmpty ? tx.note : tx.title).trim().toLowerCase();
+      if (note.isEmpty || existing.isEmpty)
+        return note.isEmpty && existing.isEmpty;
       return existing == note ||
           (note.length >= 3 && existing.contains(note)) ||
           (existing.length >= 3 && note.contains(existing));
@@ -227,16 +235,21 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
   @override
   Widget build(BuildContext context) {
     final parsed = _parsed;
-    final categories = ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
-    if (_category == null && categories.isNotEmpty) _category = categories.first;
+    final categories =
+        ref.watch(categoryListNotifierProvider).valueOrNull ?? [];
+    if (_category == null && categories.isNotEmpty)
+      _category = categories.first;
     final amount = _parseAmount(_amountController.text);
-    final preview = parsed != null && _direction == TxType.expense && amount != null
-        ? ref.watch(quickAddPreviewProvider(amount))
-        : null;
+    final preview =
+        parsed != null && _direction == TxType.expense && amount != null
+            ? ref.watch(quickAddPreviewProvider(amount))
+            : null;
     final colors = Theme.of(context).colorScheme;
 
     return AlertDialog(
-      title: Text(parsed == null ? AppStrings.pasteMessageTitle : AppStrings.pasteReviewTitle),
+      title: Text(parsed == null
+          ? AppStrings.pasteMessageTitle
+          : AppStrings.pasteReviewTitle),
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
@@ -298,7 +311,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                 TextField(
                   key: const ValueKey('paste-confirm-amount'),
                   controller: _amountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: AppStrings.quickAddAmountLabel,
@@ -310,27 +324,40 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                   key: const ValueKey('paste-confirm-merchant'),
                   controller: _noteController,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(labelText: AppStrings.pasteMerchantNote),
+                  decoration: const InputDecoration(
+                      labelText: AppStrings.pasteMerchantNote),
                 ),
                 const SizedBox(height: AppDesignTokens.space3),
-                Text(AppStrings.pasteDirection, style: Theme.of(context).textTheme.labelLarge),
+                Text(AppStrings.pasteDirection,
+                    style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: AppDesignTokens.space1),
                 SegmentedButton<TxType>(
                   segments: const [
-                    ButtonSegment(value: TxType.expense, label: Text(AppStrings.pasteExpense), icon: Icon(Icons.arrow_downward)),
-                    ButtonSegment(value: TxType.income, label: Text(AppStrings.pasteIncome), icon: Icon(Icons.arrow_upward)),
+                    ButtonSegment(
+                        value: TxType.expense,
+                        label: Text(AppStrings.pasteExpense),
+                        icon: Icon(Icons.arrow_downward)),
+                    ButtonSegment(
+                        value: TxType.income,
+                        label: Text(AppStrings.pasteIncome),
+                        icon: Icon(Icons.arrow_upward)),
                   ],
                   selected: _direction == null ? <TxType>{} : {_direction!},
                   emptySelectionAllowed: true,
-                  onSelectionChanged: (selection) => setState(() => _direction = selection.first),
+                  onSelectionChanged: (selection) =>
+                      setState(() => _direction = selection.first),
                 ),
                 const SizedBox(height: AppDesignTokens.space3),
                 if (_direction == TxType.expense) ...[
                   DropdownButtonFormField<BudgetCategory>(
                     key: const ValueKey('paste-confirm-category'),
                     value: _category,
-                    decoration: const InputDecoration(labelText: AppStrings.quickAddSuggestedCategories),
-                    items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c.name))).toList(),
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.quickAddSuggestedCategories),
+                    items: categories
+                        .map((c) =>
+                            DropdownMenuItem(value: c, child: Text(c.name)))
+                        .toList(),
                     onChanged: (value) => setState(() => _category = value),
                   ),
                   if (preview != null && amount != null) ...[
@@ -340,8 +367,12 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                           ? const SizedBox.shrink()
                           : _notice(
                               value.isOverAllowance
-                                  ? AppStrings.quickAddOverAllowance(CurrencyFormatters.formatMinorUnits(value.overByMinorUnits))
-                                  : AppStrings.quickAddLeftToday(CurrencyFormatters.formatMinorUnits(value.leftMinorUnits)),
+                                  ? AppStrings.quickAddOverAllowance(
+                                      CurrencyFormatters.formatMinorUnits(
+                                          value.overByMinorUnits))
+                                  : AppStrings.quickAddLeftToday(
+                                      CurrencyFormatters.formatMinorUnits(
+                                          value.leftMinorUnits)),
                               colors,
                             ),
                       loading: () => const SizedBox.shrink(),
@@ -352,21 +383,32 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                 const SizedBox(height: AppDesignTokens.space3),
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined, size: AppDesignTokens.iconSmall),
+                    const Icon(Icons.calendar_today_outlined,
+                        size: AppDesignTokens.iconSmall),
                     const SizedBox(width: AppDesignTokens.space2),
-                    Expanded(child: Text(AppStrings.quickAddDateValue(MaterialLocalizations.of(context).formatMediumDate(_date)))),
-                    TextButton(onPressed: _changeDate, child: const Text(AppStrings.quickAddChangeDate)),
+                    Expanded(
+                        child: Text(AppStrings.quickAddDateValue(
+                            MaterialLocalizations.of(context)
+                                .formatMediumDate(_date)))),
+                    TextButton(
+                        onPressed: _changeDate,
+                        child: const Text(AppStrings.quickAddChangeDate)),
                   ],
                 ),
-                if (_duplicate) _notice(AppStrings.pasteDuplicateWarning, colors),
+                if (_duplicate)
+                  _notice(AppStrings.pasteDuplicateWarning, colors),
                 const SizedBox(height: AppDesignTokens.space2),
                 FilledButton(
                   key: const ValueKey('paste-confirm-save'),
-                  onPressed: _saving || amount == null || _direction == null ||
+                  onPressed: _saving ||
+                          amount == null ||
+                          _direction == null ||
                           (_direction == TxType.expense && _category == null)
                       ? null
                       : _confirm,
-                  child: Text(_direction == TxType.income ? AppStrings.pasteContinueIncome : AppStrings.pasteConfirmSave),
+                  child: Text(_direction == TxType.income
+                      ? AppStrings.pasteContinueIncome
+                      : AppStrings.pasteConfirmSave),
                 ),
               ],
             ],
@@ -391,7 +433,9 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.info_outline, size: AppDesignTokens.iconSmall, color: colors.onSurfaceVariant),
+            Icon(Icons.info_outline,
+                size: AppDesignTokens.iconSmall,
+                color: colors.onSurfaceVariant),
             const SizedBox(width: AppDesignTokens.space2),
             Expanded(child: Text(message)),
           ],
@@ -400,6 +444,10 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
 
   Widget _reason(String message, ColorScheme colors) => Padding(
         padding: const EdgeInsets.only(top: AppDesignTokens.space2),
-        child: Text(message, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+        child: Text(message,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: colors.onSurfaceVariant)),
       );
 }

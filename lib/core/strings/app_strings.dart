@@ -139,13 +139,16 @@ abstract final class AppStrings {
   static const pasteMessageAction = 'Paste message';
   static const pasteMessageTitle = 'Paste a bank or wallet message';
   static const pasteReviewTitle = 'Review detected transaction';
-  static const pasteMessageDescription = 'Paste a transaction notification. Mizan processes it on this device only; the original message is discarded after parsing.';
+  static const pasteMessageDescription =
+      'Paste a transaction notification. Mizan processes it on this device only; the original message is discarded after parsing.';
   static const pasteMessageField = 'Message text';
   static const pasteFromClipboard = 'Paste from clipboard';
-  static const pasteClipboardDenied = 'Clipboard access was not allowed. You can still paste into the text field.';
+  static const pasteClipboardDenied =
+      'Clipboard access was not allowed. You can still paste into the text field.';
   static const pasteClipboardEmpty = 'The clipboard is empty.';
   static const pasteParseAction = 'Parse message';
-  static const pasteNothingParsed = 'We could not identify transaction details. Nothing has been saved. Continue with an empty form and enter the details yourself.';
+  static const pasteNothingParsed =
+      'We could not identify transaction details. Nothing has been saved. Continue with an empty form and enter the details yourself.';
   static const pasteContinueManually = 'Continue manually';
   static const pasteMerchantNote = 'Merchant / note';
   static const pasteDirection = 'Transaction direction';
@@ -153,7 +156,8 @@ abstract final class AppStrings {
   static const pasteIncome = 'Income';
   static const pasteContinueIncome = 'Continue to income form';
   static const pasteConfirmSave = 'Confirm and save expense';
-  static const pasteDuplicateWarning = 'A similar expense with the same amount and date already exists. Check it before saving; you can still continue.';
-  static String pasteConfidence(String value) => 'Parsing confidence: $value. Review every field before saving.';
-
+  static const pasteDuplicateWarning =
+      'A similar expense with the same amount and date already exists. Check it before saving; you can still continue.';
+  static String pasteConfidence(String value) =>
+      'Parsing confidence: $value. Review every field before saving.';
 }
