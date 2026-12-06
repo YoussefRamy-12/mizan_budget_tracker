@@ -42,6 +42,8 @@ class PaceIndicator extends StatelessWidget {
       PaceStatus.overPace || PaceStatus.exceeded => colors.error,
       null => colors.onSurfaceVariant,
     };
+    // The fill and marker share the flexible-budget scale; fixed bills have
+    // already been reserved when flexibleLimit is calculated.
     final actualFraction = result.status == null
         ? 0.0
         : result.flexibleLimitMinorUnits <= 0
