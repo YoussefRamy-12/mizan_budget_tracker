@@ -318,6 +318,7 @@ abstract final class BankMessageParser {
     final m = marker.firstMatch(text);
     if (m == null) return null;
     var value = text.substring(m.end);
+    if (RegExp(r'^[0-9]{1,2}:[0-9]{2}').hasMatch(value)) return null;
     final stop = RegExp(
       r'\b(?:on|at)\s+\d{1,2}[:/.-]|\b(?:balance|available|ref(?:erence)?|auth(?:orization)?)\b|رصيد|الرصيد\s*المتاح|المتاح|بتاريخ|في\s+\d{1,2}[/.-]\d{1,2}',
       caseSensitive: false,
