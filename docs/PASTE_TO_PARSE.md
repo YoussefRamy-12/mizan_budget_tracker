@@ -6,7 +6,7 @@ Paste-to-Parse is a deterministic, on-device convenience parser, not a bank inte
 
 - Input is limited to 2,000 characters. Empty and over-limit inputs return one low-confidence result without throwing.
 - The canonical parser API is `BankMessageParser.parseMessages`, returning an immutable list of `ParsedMessage` results. It splits newline-separated messages only when every non-empty line independently has a transaction direction verb and an amount candidate. Otherwise it treats the paste as one message. The legacy `parse` accessor returns the first result for compatibility.
-- The confirmation dialog currently handles one message at a time. When multiple independent messages are detected, it does not silently select or save the first: it tells the user to paste one message at a time. Per-item selection/editing, duplicate checks between items, batch save, and one batch Undo are deferred to a follow-up UI PR.
+- The confirmation dialog reviews multiple messages sequentially in the existing single-result review screen. It shows the total and current position, saves only the current item on explicit confirmation, then advances in parser order. Cancel/close confirms how many unsaved items will be discarded. Per-item list/checkbox selection, batch editing, batch save, and one batch Undo are deferred to a follow-up UI PR.
 - Arabic text normalization occurs before keyword matching and merchant extraction: أ/إ/آ become ا, ى becomes ي, ة becomes ه, Arabic diacritics and tatweel are removed, and Arabic-Indic/Eastern Arabic digits become Latin digits. Extracted Arabic merchant names therefore use normalized spelling.
 - Runs of eight or more digits, optionally separated by spaces or hyphens, are redacted before parsing. Supported hyphenated full-date patterns are preserved. Merchant cleanup also strips long numeric runs. No card/account/reference/terminal digit run is copied to a parsed output field.
 - Amounts may have EGP/currency markers before or after the number. Integer amounts are valid. EGP markers include EGP, LE, جنيه, ج.م, and جم. EGP is assumed only when no foreign currency is detected. Recognized foreign currencies include USD, EUR, SAR, AED, GBP, KWD, QAR, CAD, AUD, SGD, HKD, NZD, JPY, CNY, CHF, INR, BHD, OMR, JOD, TND, MAD, and TRY; the amount is cleared and the user is asked to enter the EGP value. No conversion is performed.
@@ -26,7 +26,7 @@ The addendum fixtures in `test/unit/bank_message_parser_addendum_test.dart` are 
 
 ## Known limitations
 
-- The current confirmation dialog is single-item. Multiple recognized lines are detected and safely rejected for now rather than partially saved. Batch review and atomic Undo are a follow-up.
+- The current confirmation dialog reviews a multi-message paste one item at a time. The full list/checkbox UI, cross-item duplicate review, batch save, and atomic batch Undo remain follow-up work.
 - Bank templates with unusual verbs, ambiguous amounts, merchant names containing stop phrases, or an account/card source not covered by the source-word list may need a new explicit pattern.
 - A long digit sequence is intentionally removed even if a particular bank uses it as part of a merchant identifier. Foreign-currency conversion is never attempted.
 
