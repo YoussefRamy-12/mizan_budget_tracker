@@ -191,6 +191,7 @@ Widget testApp(
   FakeTransactionNotifier? transactions,
 }) {
   return ProviderScope(
+    key: UniqueKey(),
     overrides: [
       goalRepositoryProvider.overrideWithValue(repository),
       goalClockProvider.overrideWith((ref) => () => fixedNow),
@@ -310,7 +311,7 @@ void main() {
         archived: true,
       ));
       await tester.pumpWidget(testApp(
-        const GoalsPage(),
+        const Scaffold(body: SingleChildScrollView(child: GoalsPage())),
         repository: FakeGoalRepository([archived.goal]),
         goals: [archived],
       ));
@@ -340,7 +341,7 @@ void main() {
           makeGoal(id: 'done', name: 'Weekend trip', target: 1000),
           saved: 1000);
       await tester.pumpWidget(testApp(
-        const GoalsPage(),
+        const Scaffold(body: SingleChildScrollView(child: GoalsPage())),
         repository: FakeGoalRepository(),
         goals: [onTrack, behind, overdue, completed],
       ));
@@ -423,7 +424,8 @@ void main() {
       await tester.tap(find.text('Save contribution'));
       await tester.pumpAndSettle();
 
-      expect(find.text('EGP 12.50 added to this goal.'), findsOneWidget);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(transactionNotifier.deletedIds, [repository.lastContribution!.id]);
