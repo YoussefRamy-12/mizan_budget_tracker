@@ -115,7 +115,8 @@ void main() {
     ]);
     await storage.saveState(recurringState);
 
-    final counts = await service.savePreRestoreConfirmationSnapshot(importedBackup);
+    final counts =
+        await service.savePreRestoreConfirmationSnapshot(importedBackup);
     expect(counts.recurringRuleCount, 1);
     expect(counts.goalCount, 0);
 
