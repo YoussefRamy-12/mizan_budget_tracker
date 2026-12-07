@@ -19,7 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const fixedNow = DateTime(2026, 12, 7, 12);
+final fixedNow = DateTime(2026, 12, 7, 12);
 const savingCategory = BudgetCategory.minorUnits(
   id: 'saving',
   name: 'Savings',
@@ -48,8 +48,9 @@ Goal makeGoal({
 GoalProgress makeProgress(
   Goal goal, {
   int saved = 0,
-  DateTime now = fixedNow,
+  DateTime? now,
 }) {
+  final currentNow = now ?? fixedNow;
   final transactions = saved == 0
       ? <MoneyTransaction>[]
       : [
@@ -59,14 +60,14 @@ GoalProgress makeProgress(
             categoryId: 'saving',
             amountMinorUnits: saved,
             type: TxType.expense,
-            date: now,
+            date: currentNow,
             goalId: goal.id,
           ),
         ];
   return GoalCalculator.calculate(
     goal: goal,
     transactions: transactions,
-    now: now,
+    now: currentNow,
     resolvedCategoryId: 'saving',
   );
 }
