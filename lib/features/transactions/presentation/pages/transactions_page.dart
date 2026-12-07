@@ -112,15 +112,15 @@ class TransactionsPage extends ConsumerWidget {
                       if (context.mounted) {
                         showUndoSnackBar(
                           context,
-                          content:
-                              Text('Transaction "${t.title}" deleted'),
+                          content: Text('Transaction "${t.title}" deleted'),
                           undoLabel: 'Undo',
                           duration: const Duration(seconds: 6),
                           backgroundColor: AppColors.coral,
                           onUndo: () async {
                             try {
                               await ref
-                                  .read(transactionListNotifierProvider.notifier)
+                                  .read(
+                                      transactionListNotifierProvider.notifier)
                                   .restoreTransaction(t);
                             } catch (error) {
                               if (context.mounted) {
