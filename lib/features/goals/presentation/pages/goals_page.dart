@@ -221,19 +221,19 @@ class _GoalCard extends StatelessWidget {
                         )),
               ],
               const SizedBox(height: AppDesignTokens.space3),
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppDesignTokens.space2,
+                runSpacing: AppDesignTokens.space1,
                 children: [
-                  Expanded(
-                    child: Text(
-                      CurrencyFormatters.formatMinorUnits(
-                          progress.savedPiastres),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                  Text(
+                    CurrencyFormatters.formatMinorUnits(progress.savedPiastres),
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(
                     AppStrings.goalOfAmount(
-                      CurrencyFormatters.formatMinorUnits(
-                          progress.goal.targetPiastres),
+                      CurrencyFormatters.formatMinorUnits(progress.goal.targetPiastres),
                     ),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
