@@ -184,7 +184,7 @@ void main() {
     await openPaste(tester);
     await parseText(
       tester,
-      'Purchase for EGP 10.00 at Alpha Shop on 30-11-2026.\\n'
+      'Purchase for EGP 10.00 at Alpha Shop on 30-11-2026.\n'
       'Purchase for EGP 10.00 at Beta Shop on 30-11-2026.',
     );
 
