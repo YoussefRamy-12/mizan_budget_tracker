@@ -231,6 +231,23 @@ void main() {
       expect(repository.goals, isEmpty);
     });
 
+    testWidgets('new goal date picker does not allow dates before today',
+        (tester) async {
+      await tester.pumpWidget(testApp(
+        const GoalFormPage(),
+        repository: FakeGoalRepository(),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Choose date'));
+      await tester.pumpAndSettle();
+      final picker = tester.widget<CalendarDatePicker>(
+        find.byType(CalendarDatePicker),
+      );
+      expect(picker.firstDate, DateTime(2026, 12, 7));
+      expect(picker.lastDate, DateTime(2100));
+    });
+
     testWidgets('edit form keeps existing amount and validates edited name',
         (tester) async {
       final repository = FakeGoalRepository([makeGoal()]);
@@ -400,6 +417,15 @@ void main() {
         goals: [makeProgress(goal)],
         transactions: FakeTransactionNotifier([]),
       ));
+      repository.transactions.add(MoneyTransaction.minorUnits(
+        id: 'kept-contribution',
+        title: goal.name,
+        categoryId: 'saving',
+        amountMinorUnits: 2500,
+        type: TxType.expense,
+        date: fixedNow,
+        goalId: goal.id,
+      ));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Delete'));
@@ -411,6 +437,7 @@ void main() {
       await tester.tap(find.text('Delete').last);
       await tester.pumpAndSettle();
       expect(repository.deletedGoalId, goal.id);
+      expect(repository.transactions.single.goalId, isNull);
     });
 
     testWidgets('archive and unarchive use repository lifecycle action',
@@ -429,6 +456,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(repository.archivedGoalId, goal.id);
       expect(repository.archivedValue, isTrue);
+    });
+
+    testWidgets('archived goal can be unarchived', (tester) async {
+      final goal = makeGoal(archived: true);
+      final repository = FakeGoalRepository([goal]);
+      await tester.pumpWidget(testApp(
+        GoalDetailPage(goalId: goal.id),
+        repository: repository,
+        goals: [makeProgress(goal)],
+        transactions: FakeTransactionNotifier([]),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Unarchive'));
+      await tester.pumpAndSettle();
+      expect(repository.archivedGoalId, goal.id);
+      expect(repository.archivedValue, isFalse);
     });
 
     testWidgets('dashboard summary is absent without active goals and shown with one',
