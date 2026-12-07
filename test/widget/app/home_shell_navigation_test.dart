@@ -90,7 +90,9 @@ void main() {
         find.byType(NavigationBar),
       );
       expect(
-        navigation.destinations.map((destination) => destination.label).toList(),
+        navigation.destinations
+            .map((destination) => destination.label)
+            .toList(),
         [
           AppTab.home.label,
           AppTab.activity.label,
@@ -114,13 +116,15 @@ void main() {
       expect(find.text('Recurring'), findsNothing);
     });
 
-    testWidgets('Budgets recurring bills entry pushes RecurringPage and keeps due soon indicator',
+    testWidgets(
+        'Budgets recurring bills entry pushes RecurringPage and keeps due soon indicator',
         (tester) async {
       await _pumpHomeShell(tester, size: const Size(375, 812));
 
       await tester.tap(find.text(AppTab.budgets.label).last);
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('recurring-bills-entry')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('recurring-bills-entry')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('recurring-bills-entry')));
       await tester.pumpAndSettle();

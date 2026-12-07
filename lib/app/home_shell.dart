@@ -167,7 +167,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
                             ),
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 1200),
-                              child: pages[currentTab]!, 
+                              child: pages[currentTab]!,
                             ),
                           ),
                         ),

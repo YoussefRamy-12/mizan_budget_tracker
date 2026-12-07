@@ -175,7 +175,6 @@ abstract final class AppStrings {
   static String merchantMemoryTentativeReason(String category) =>
       'You used $category for this merchant once. Check before saving.';
 
-
   // Primary app navigation labels and page titles.
   static const navigationHome = 'Home';
   static const navigationActivity = 'Activity';

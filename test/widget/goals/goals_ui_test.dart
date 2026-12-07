@@ -192,7 +192,6 @@ class FakeTransactionNotifier extends TransactionListNotifier {
   }
 }
 
-
 class FakeCategoryListNotifier extends CategoryListNotifier {
   FakeCategoryListNotifier(this.rows);
 
@@ -582,7 +581,8 @@ void main() {
         );
         await tester.tap(find.text(AppStrings.goalSave));
         await tester.pumpAndSettle();
-        expect(repository.goals.isNotEmpty, accepted, reason: 'name length ${name.length}');
+        expect(repository.goals.isNotEmpty, accepted,
+            reason: 'name length ${name.length}');
         if (!accepted) {
           expect(
             find.text(name.trim().isEmpty
@@ -600,17 +600,21 @@ void main() {
       await submitName('   ', accepted: false);
     });
 
-    test('amount parser accepts grouped and two-decimal values and rejects invalid boundaries', () {
+    test(
+        'amount parser accepts grouped and two-decimal values and rejects invalid boundaries',
+        () {
       expect(QuickAddAmountParser.parse('1,500'), 150000);
       expect(QuickAddAmountParser.parse('12.34'), 1234);
       expect(QuickAddAmountParser.parse('1,000,000.00'), 100000000);
       expect(() => QuickAddAmountParser.parse('12.345'), throwsFormatException);
       expect(() => QuickAddAmountParser.parse('0'), throwsFormatException);
       expect(() => QuickAddAmountParser.parse('-1'), throwsFormatException);
-      expect(() => QuickAddAmountParser.parse('1,000,000.01'), throwsFormatException);
+      expect(() => QuickAddAmountParser.parse('1,000,000.01'),
+          throwsFormatException);
     });
 
-    testWidgets('submitting a newly past target date shows inline error and saves nothing',
+    testWidgets(
+        'submitting a newly past target date shows inline error and saves nothing',
         (tester) async {
       var clock = fixedNow;
       final repository = FakeGoalRepository();
@@ -688,9 +692,12 @@ void main() {
       await tester.tap(find.byType(ActionChip));
       await tester.pump();
       expect(
-        tester.widget<TextField>(
-          find.byKey(const ValueKey('goal-contribution-amount')),
-        ).controller!.text,
+        tester
+            .widget<TextField>(
+              find.byKey(const ValueKey('goal-contribution-amount')),
+            )
+            .controller!
+            .text,
         '3000',
       );
       await tester.enterText(
@@ -706,7 +713,8 @@ void main() {
       expect(repository.lastContribution!.note, 'Monthly saving');
     });
 
-    testWidgets('goal contributions are displayed newest first', (tester) async {
+    testWidgets('goal contributions are displayed newest first',
+        (tester) async {
       final goal = makeGoal();
       final older = MoneyTransaction.minorUnits(
         id: 'older',
@@ -773,7 +781,9 @@ void main() {
       expect(repository.transactions, hasLength(1));
     });
 
-    test('real goal repository deletion detaches contribution without changing transaction data', () async {
+    test(
+        'real goal repository deletion detaches contribution without changing transaction data',
+        () async {
       final backend = MemoryBudgetStorageBackend();
       final storage = SharedPreferencesBudgetDataSource.withBackend(backend);
       final goal = makeGoal();
@@ -825,7 +835,8 @@ void main() {
       expect(detached.goalId, isNull);
     });
 
-    testWidgets('real DashboardPage hides goals without active goals and navigates with AppTab',
+    testWidgets(
+        'real DashboardPage hides goals without active goals and navigates with AppTab',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -871,7 +882,6 @@ void main() {
       await tester.tap(find.text(AppStrings.goalSummaryTitle));
       expect(selectedTab, AppTab.goals);
     });
-
   });
 }
 
