@@ -181,16 +181,17 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     List<BudgetCategory> categories,
   ) {
     final ranked = _rankedCategories.isEmpty ? categories : _rankedCategories;
+    final ordered = [
+      ...ranked,
+      ...categories.where(
+        (category) => !ranked.any((item) => item.id == category.id),
+      ),
+    ];
     final suggested = _merchantSuggestion?.category;
-    if (suggested == null) return ranked;
+    if (suggested == null) return ordered;
     return [
       suggested,
-      ...ranked.where((category) => category.id != suggested.id),
-      ...categories.where(
-        (category) =>
-            category.id != suggested.id &&
-            !ranked.any((item) => item.id == category.id),
-      ),
+      ...ordered.where((category) => category.id != suggested.id),
     ];
   }
 
