@@ -250,7 +250,7 @@ abstract final class BackupParser {
     if ((sourceVersion >= 3) &&
         data['settings'] is! Map) {
       throw const ValidationFailure(
-          'Backup v3 or v4 must contain a settings object.');
+          'Backup v3, v4, or v5 must contain a settings object.');
     }
     final importedSettings = data['settings'] is Map
         ? Map<String, dynamic>.from(data['settings'] as Map)
@@ -283,7 +283,7 @@ abstract final class BackupParser {
     if (sourceVersion >= 4) {
       final rawRules = data['recurringRules'];
       if (rawRules is! List) {
-        throw const ValidationFailure('Backup v4 must contain recurringRules.');
+        throw const ValidationFailure('Backup v4 or v5 must contain recurringRules.');
       }
       final ruleIds = <String>{};
       for (var i = 0; i < rawRules.length; i++) {
@@ -375,7 +375,7 @@ abstract final class BackupParser {
   }) {
     if (value is! int) {
       throw ValidationFailure(
-        '$field must be integer piastres in backup v2, v3, or v4.',
+        '$field must be integer piastres in backup v2 through v5.',
       );
     }
     if (enforceMaximum &&
