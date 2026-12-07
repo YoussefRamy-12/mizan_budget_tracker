@@ -76,7 +76,8 @@ Widget host(
           .overrideWith(() => FakeCategories(resolvedCategories)),
       quickAddSuggestedCategoriesProvider
           .overrideWith((ref) async => rankedCategories ?? resolvedCategories),
-      safeToSpendClockProvider.overrideWith((ref) => () => DateTime(2026, 12, 7)),
+      safeToSpendClockProvider
+          .overrideWith((ref) => () => DateTime(2026, 12, 7)),
       quickAddPreviewProvider.overrideWith((ref, amount) async => null),
       transactionListNotifierProvider.overrideWith(() => transactions),
     ],
