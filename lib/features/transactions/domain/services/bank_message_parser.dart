@@ -436,7 +436,7 @@ abstract final class BankMessageParser {
       candidate.end,
       (candidate.end + 24).clamp(0, text.length),
     );
-    return RegExp('$marker\\s*, caseSensitive: false).hasMatch(before) ||
+    return RegExp('$marker\\s*$', caseSensitive: false).hasMatch(before) ||
         RegExp('^\\s*$marker', caseSensitive: false).hasMatch(after);
   }
 
