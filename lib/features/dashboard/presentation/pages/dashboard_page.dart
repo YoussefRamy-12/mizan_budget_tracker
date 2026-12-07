@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../app/app_tab.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/formatting/currency_formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -26,13 +27,11 @@ class DashboardPage extends ConsumerWidget {
   const DashboardPage({
     super.key,
     required this.dark,
-    required this.onNavigateToActivity,
-    this.onNavigateToGoals,
+    required this.onNavigateToTab,
   });
 
   final bool dark;
-  final VoidCallback onNavigateToActivity;
-  final VoidCallback? onNavigateToGoals;
+  final ValueChanged<AppTab> onNavigateToTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,7 +57,7 @@ class DashboardPage extends ConsumerWidget {
         const SizedBox(height: 20),
         const SafeToSpendCard(),
         const PlanHealthChip(),
-        GoalSummaryCard(onOpenGoals: onNavigateToGoals ?? () {}),
+        GoalSummaryCard(onOpenGoals: () => onNavigateToTab(AppTab.goals)),
         LayoutBuilder(
           builder: (ctx, c) => GridView.count(
             shrinkWrap: true,
@@ -298,7 +297,7 @@ class DashboardPage extends ConsumerWidget {
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
-                            onPressed: onNavigateToActivity,
+                            onPressed: () => onNavigateToTab(AppTab.activity),
                             child: const Text('View all activity →'),
                           ),
                         ),
