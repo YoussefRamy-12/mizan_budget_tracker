@@ -58,6 +58,18 @@ abstract final class GoalCalculator {
     final target = goal.targetDate;
     int? monthsLeft;
     int? suggested;
+    if (target != null) {
+      monthsLeft = (target.year - today.year) * 12 +
+          target.month -
+          today.month +
+          1;
+      if (!target.isBefore(today) && monthsLeft < 1) monthsLeft = 1;
+      if (monthsLeft > 0) {
+        suggested = remaining ~/ monthsLeft;
+        if (remaining % monthsLeft != 0) suggested++;
+      }
+    }
+
     GoalStatus status;
     if (completed) {
       status = GoalStatus.completed;
@@ -66,13 +78,6 @@ abstract final class GoalCalculator {
     } else if (target.isBefore(today)) {
       status = GoalStatus.overdue;
     } else {
-      monthsLeft = (target.year - today.year) * 12 +
-          target.month -
-          today.month +
-          1;
-      if (monthsLeft < 1) monthsLeft = 1;
-      suggested = remaining ~/ monthsLeft;
-      if (remaining % monthsLeft != 0) suggested++;
       final totalDays = target.difference(goal.createdAt).inDays + 1;
       final elapsedDays = today.difference(goal.createdAt).inDays + 1;
       final boundedElapsed = elapsedDays.clamp(0, totalDays);
@@ -82,7 +87,8 @@ abstract final class GoalCalculator {
                       BigInt.from(totalDays - 1)) ~/
                   BigInt.from(totalDays))
               .toInt();
-      status = saved >= expected || thisMonth >= suggested
+      status = saved >= expected ||
+              (suggested != null && thisMonth >= suggested)
           ? GoalStatus.onTrack
           : GoalStatus.behind;
     }
