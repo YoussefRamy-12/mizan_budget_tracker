@@ -152,7 +152,9 @@ void main() {
     expect(notifier.saved, hasLength(1));
     expect(find.text(AppStrings.quickAddUndo), findsOneWidget);
 
-    await tester.pump();
+    // Let the SnackBar's entrance transition complete before starting the
+    // fake-clock expiry interval.
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(seconds: 5, milliseconds: 1));
 
     expect(find.text(AppStrings.quickAddUndo), findsNothing);
