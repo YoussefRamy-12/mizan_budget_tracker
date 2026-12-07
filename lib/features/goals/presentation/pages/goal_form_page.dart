@@ -168,7 +168,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
         child: categoriesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, __) =>
-              Center(child: Text(AppStrings.goalLoadCategoriesFailed)),
+              const Center(child: Text(AppStrings.goalLoadCategoriesFailed)),
           data: (available) => SingleChildScrollView(
             padding: const EdgeInsets.all(AppDesignTokens.space5),
             child: Column(
