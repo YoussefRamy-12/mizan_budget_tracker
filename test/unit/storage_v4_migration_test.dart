@@ -7,7 +7,7 @@ import 'package:budget_glass/features/shared/data/data_sources/budget_storage_da
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('schema v3 migration writes exact backup before schema v4', () async {
+  test('schema v3 migrates through v4 into schema v5 with exact backups', () async {
     final original = jsonEncode({
       'schemaVersion': 3,
       'categories': [
@@ -61,8 +61,14 @@ void main() {
     final upgraded = jsonDecode(
       prefs.getString(SharedPreferencesBudgetDataSource.storageKey)!,
     ) as Map<String, dynamic>;
-    expect(upgraded['schemaVersion'], 4);
+    expect(upgraded['schemaVersion'], 5);
     expect(upgraded['recurringRules'], isEmpty);
+    expect(upgraded['goals'], isEmpty);
+    expect((upgraded['transactions'] as List).single['goalId'], isNull);
+    final v4Snapshot = jsonDecode(
+      prefs.getString(SharedPreferencesBudgetDataSource.preV5SnapshotKey)!,
+    ) as Map<String, dynamic>;
+    expect(v4Snapshot['schemaVersion'], 4);
     expect(upgraded['categories'], isNotEmpty);
     expect(upgraded['transactions'], hasLength(1));
 
