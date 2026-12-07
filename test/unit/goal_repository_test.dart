@@ -120,7 +120,20 @@ void main() {
       createdAt: DateTime(2026, 12, 1),
     );
     var state = await storage.loadState();
-    await storage.saveState(state.copyWith(categories: const [saveB]));
+    await storage.saveState(state.copyWith(
+      categories: const [saveB],
+      settings: const {
+        'setupCompleted': true, 'setupStep': 'finish',
+        'monthlyIncomeMinor': 100000, 'currency': 'EGP',
+        'plan': {
+          'name': 'Test plan',
+          'buckets': [
+            {'id': 'saving', 'name': 'Saving', 'type': 'saving',
+              'percentage': 100, 'categoryIds': ['save-b']},
+          ],
+        }, 'draft': null,
+      },
+    ));
     final resolved = (await repository.getGoals()).single;
     expect(created.categoryId, 'save-a');
     expect(resolved.categoryId, 'save-b');
