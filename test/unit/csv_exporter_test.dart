@@ -81,7 +81,7 @@ void main() {
     final csv = result.content!;
     expect(
       csv.startsWith(
-        '\uFEFFdate,type,amount_egp,category,note,recurring\r\n',
+        '\uFEFFdate,type,amount_egp,category,note,recurring,goal\r\n',
       ),
       isTrue,
     );
