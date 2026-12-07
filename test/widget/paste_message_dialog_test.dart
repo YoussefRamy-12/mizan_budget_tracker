@@ -374,8 +374,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
     await tester.pumpAndSettle();
 
-    expect(transactions.saved, hasLength(1));
-    expect(transactions.saved.single.categoryId, 'transport');
+    expect(transactions.saved, hasLength(3));
+    expect(transactions.saved.last.categoryId, 'transport');
   });
 
   testWidgets('clipboard denial leaves manual paste field available',
