@@ -132,7 +132,7 @@ void main() {
         throwsA(isA<ValidationFailure>()),
       );
     }
-    final longName = goal.copyWith(name: 'x' * 41);
+    final longName = goal.copyWith(name: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
     final payload = jsonDecode(BackupParser.serializeBackup(
       categories: [category], transactions: [], goals: [longName],
     )) as Map<String, dynamic>;
