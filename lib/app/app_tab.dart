@@ -29,3 +29,27 @@ extension AppTabPresentation on AppTab {
         AppTab.analysis => Icons.insights_rounded,
       };
 }
+
+class AppTabNavigationBar extends StatelessWidget {
+  const AppTabNavigationBar({
+    super.key,
+    required this.selectedTab,
+    required this.onSelected,
+  });
+
+  final AppTab selectedTab;
+  final ValueChanged<AppTab> onSelected;
+
+  @override
+  Widget build(BuildContext context) => NavigationBar(
+        selectedIndex: AppTab.values.indexOf(selectedTab),
+        onDestinationSelected: (index) => onSelected(AppTab.values[index]),
+        destinations: [
+          for (final tab in AppTab.values)
+            NavigationDestination(
+              icon: Icon(tab.icon),
+              label: tab.label,
+            ),
+        ],
+      );
+}
