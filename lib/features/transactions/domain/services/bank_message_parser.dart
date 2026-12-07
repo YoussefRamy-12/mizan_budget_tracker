@@ -415,7 +415,7 @@ abstract final class BankMessageParser {
     for (final keyword in keywords.allMatches(text)) {
       final valueStart = bridge.matchAsPrefix(text, keyword.end);
       if (valueStart != null &&
-          keyword.end + valueStart.end == candidate.start) {
+          valueStart.end == candidate.start) {
         return true;
       }
     }
