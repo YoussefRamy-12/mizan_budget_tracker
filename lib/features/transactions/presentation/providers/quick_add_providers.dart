@@ -32,11 +32,9 @@ final quickAddSuggestedCategoriesProvider =
 final merchantCategoryMemoryIndexProvider =
     FutureProvider<MerchantCategoryMemoryIndex>((ref) async {
   final transactions =
-      ref.watch(transactionListNotifierProvider).valueOrNull ??
-          const <MoneyTransaction>[];
+      await ref.watch(transactionListNotifierProvider.future);
   final categories =
-      ref.watch(categoryListNotifierProvider).valueOrNull ??
-          const <BudgetCategory>[];
+      await ref.watch(categoryListNotifierProvider.future);
   return MerchantCategoryMemoryIndex.build(
     transactions: transactions,
     categories: categories,
