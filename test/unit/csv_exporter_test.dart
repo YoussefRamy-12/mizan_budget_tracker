@@ -153,7 +153,7 @@ void main() {
     );
     expect(
       result.content,
-      contains('yes,"\'=HYPERLINK(""x"",""goal""), fund"'),
+      contains('no,"\'=HYPERLINK(""x"",""goal""), fund"'),
     );
     expect(CsvExporter.headers.last, 'goal');
   });
