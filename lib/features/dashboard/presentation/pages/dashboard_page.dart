@@ -27,12 +27,12 @@ class DashboardPage extends ConsumerWidget {
     super.key,
     required this.dark,
     required this.onNavigateToActivity,
-    required this.onNavigateToGoals,
+    this.onNavigateToGoals,
   });
 
   final bool dark;
   final VoidCallback onNavigateToActivity;
-  final VoidCallback onNavigateToGoals;
+  final VoidCallback? onNavigateToGoals;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,7 +58,7 @@ class DashboardPage extends ConsumerWidget {
         const SizedBox(height: 20),
         const SafeToSpendCard(),
         const PlanHealthChip(),
-        GoalSummaryCard(onOpenGoals: onNavigateToGoals),
+        GoalSummaryCard(onOpenGoals: onNavigateToGoals ?? () {}),
         LayoutBuilder(
           builder: (ctx, c) => GridView.count(
             shrinkWrap: true,
