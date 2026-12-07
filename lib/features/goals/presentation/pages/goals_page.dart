@@ -193,7 +193,7 @@ class _GoalCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis),
                   ),
                   const SizedBox(width: AppDesignTokens.space2),
-                  Icon(status.icon, size: 20, color: colors.onSurfaceVariant),
+                  Icon(status.icon, size: AppDesignTokens.iconSmall, color: colors.onSurfaceVariant),
                   const SizedBox(width: AppDesignTokens.space1),
                   Flexible(
                     child: Text(status.label,
@@ -233,7 +233,7 @@ class _GoalCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
                 child: LinearProgressIndicator(
                   value: progress.progressFraction,
-                  minHeight: 9,
+                  minHeight: AppDesignTokens.space2,
                   backgroundColor: colors.onSurface.withValues(alpha: .08),
                 ),
               ),
