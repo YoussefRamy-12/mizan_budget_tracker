@@ -10,7 +10,7 @@ import 'package:budget_glass/features/goals/presentation/pages/goal_form_page.da
 import 'package:budget_glass/features/goals/presentation/pages/goals_page.dart';
 import 'package:budget_glass/features/goals/presentation/providers/goal_providers.dart';
 import 'package:budget_glass/features/goals/presentation/sheets/goal_contribution_sheet.dart';
-import 'package:budget_glass/features/shared/data/data_sources/budget_storage_data_source.dart';
+import 'package:budget_glass/features/goals/presentation/widgets/goal_summary_card.dart';
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/domain/services/quick_add_amount_parser.dart';
@@ -245,7 +245,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Enter a name for this goal.'), findsOneWidget);
-      expect(find.text('1000'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('goal-target-amount'))).controller!.text,
+        '1000',
+      );
     });
 
     testWidgets('form reuses Quick Add parser for Arabic digits and separators',
