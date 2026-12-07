@@ -72,7 +72,6 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
     final transactions =
         ref.read(transactionListNotifierProvider).valueOrNull ?? [];
     final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
-    final goals = await ref.read(goalRepositoryProvider).getGoals();
 
     if (_preset == CsvDateFilterPreset.custom &&
         (_startDate == null || _endDate == null)) {
@@ -86,6 +85,7 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
     });
 
     try {
+      final goals = await ref.read(goalRepositoryProvider).getGoals();
       final result = CsvExporter.exportTransactions(
         transactions: transactions,
         categories: categories,
