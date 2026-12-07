@@ -404,11 +404,11 @@ abstract final class BankMessageParser {
     // following its permitted label/value bridge. No character-distance
     // window is used, and numbers after intervening prose are never excluded.
     final keywords = RegExp(
-      r'account\\s+available\\s+balance|available\\s+balance|balance|available\\s+now|available|الرصيد\\s+المتاح|الرصيد\\s+الحالي|رصيد(?:ك|كم|ه|ها)?|المتاح',
+      r'account\s+available\s+balance|available\s+balance|balance|available\s+now|available|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد(?:ك|كم|ه|ها)?|المتاح',
       caseSensitive: false,
     );
     final bridge = RegExp(
-      r'^\\s*(?:(?:is|now)\\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY|جنيه|ج\\.م|جم|[$€£¥₹])\\s*)?(?:[:=–-]\\s*)?',
+      r'^\s*(?:(?:is|now)\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY|جنيه|ج\.م|جم|[$€£¥₹])\s*)?(?:[:=–-]\s*)?',
       caseSensitive: false,
     );
 
@@ -427,7 +427,7 @@ abstract final class BankMessageParser {
     _Candidate candidate,
   ) {
     const marker =
-        r'(?:\\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\\b|جنيه|ج\\.م|جم|€|£|¥|₹|\\$)';
+        r'(?:\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\b|جنيه|ج\.م|جم|€|£|¥|₹|\$)';
     final before = text.substring(
       (candidate.start - 24).clamp(0, text.length),
       candidate.start,
@@ -436,15 +436,15 @@ abstract final class BankMessageParser {
       candidate.end,
       (candidate.end + 24).clamp(0, text.length),
     );
-    return RegExp('$marker\\s*$', caseSensitive: false).hasMatch(before) ||
-        RegExp('^\\s*$marker', caseSensitive: false).hasMatch(after);
+    return RegExp('$marker\s*$', caseSensitive: false).hasMatch(before) ||
+        RegExp('^\s*$marker', caseSensitive: false).hasMatch(after);
   }
 
   static bool _hasAmountKeyword(String text, _Candidate candidate) {
     final start = _lastClauseBoundary(text, candidate.start);
     final prefix = text.substring(start, candidate.start);
     return RegExp(
-      r'\\b(?:amount|for|debited\\s+by|credited\\s+with|purchase\\s+for)\\b|بمبلغ|مبلغ',
+      r'\b(?:amount|for|debited\s+by|credited\s+with|purchase\s+for)\b|بمبلغ|مبلغ',
       caseSensitive: false,
     ).hasMatch(prefix);
   }
