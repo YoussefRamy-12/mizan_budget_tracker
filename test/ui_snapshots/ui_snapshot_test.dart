@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:budget_glass/app/app_tab.dart';
 import 'package:budget_glass/app/home_shell.dart';
 import 'package:budget_glass/core/theme/app_theme.dart';
 import 'package:budget_glass/core/strings/app_strings.dart';
@@ -290,9 +291,9 @@ void main() {
     'goal_detail': (t) => pumpGoalScenario(t, 'detail'),
     'goal_contribution_sheet': (t) => pumpGoalScenario(t, 'contribution'),
     'goal_create_validation_error': (t) => pumpGoalScenario(t, 'form_error'),
-    'dashboard_empty': (t) => pumpShell(t, true, 0),
-    'dashboard_populated': (t) => pumpShell(t, false, 0),
-    'dashboard_buckets': (t) => pumpBucketShell(t, 0),
+    'dashboard_empty': (t) => pumpShell(t, true, AppTab.home),
+    'dashboard_populated': (t) => pumpShell(t, false, AppTab.home),
+    'dashboard_buckets': (t) => pumpBucketShell(t, AppTab.home),
     'add_transaction_sheet': pumpAdd,
     'quick_add_expense_sheet': pumpQuickAdd,
     'paste_review_single_expense': (t) =>
@@ -337,12 +338,14 @@ void main() {
           'Purchase at Unknown Shop EGP 125.00',
           history: transactions,
         ),
-    'transactions_empty': (t) => pumpShell(t, true, 1),
-    'transactions_populated': (t) => pumpShell(t, false, 1),
-    'budgets': (t) => pumpShell(t, false, 2),
-    'budgets_buckets': (t) => pumpBucketShell(t, 2),
-    'analytics_empty': (t) => pumpShell(t, true, 4),
-    'analytics_populated': (t) => pumpShell(t, false, 4),
+    'transactions_empty': (t) => pumpShell(t, true, AppTab.activity),
+    'transactions_populated': (t) => pumpShell(t, false, AppTab.activity),
+    'budgets': (t) => pumpShell(t, false, AppTab.budgets),
+    'budgets_buckets': (t) => pumpBucketShell(t, AppTab.budgets),
+    'analytics_empty': (t) => pumpShell(t, true, AppTab.analysis),
+    'analytics_populated': (t) => pumpShell(t, false, AppTab.analysis),
+    'navigation_five_items': (t) => pumpShell(t, false, AppTab.home),
+    'budgets_recurring_entry': (t) => pumpShell(t, false, AppTab.budgets),
     'backup': pumpBackup,
     'about': pumpAbout,
     'profile_menu': pumpMenu,
@@ -492,7 +495,7 @@ Future<void> pumpSetup(WidgetTester t, int step) async {
   ));
 }
 
-Future<void> pumpBucketShell(WidgetTester t, int tab) async {
+Future<void> pumpBucketShell(WidgetTester t, AppTab tab) async {
   await SharedPreferencesBudgetDataSource(prefs).saveState(
     BudgetStoredState(
       categories: bucketCategories,
@@ -520,17 +523,14 @@ Future<void> pumpBucketShell(WidgetTester t, int tab) async {
     activeViewport,
   ));
   await t.pumpAndSettle();
-  if (tab > 0) {
-    final labels = activeViewport.size.width >= 900
-        ? ['Overview', 'Transactions', 'Budgets', 'Goals', 'Budget Analysis']
-        : ['Home', 'Activity', 'Budgets', 'Goals', 'Analysis'];
-    final f = find.text(labels[tab]);
+  if (tab != AppTab.home) {
+    final f = find.text(tab.label);
     if (f.evaluate().isNotEmpty) await t.tap(f.last);
     await t.pumpAndSettle();
   }
 }
 
-Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
+Future<void> pumpShell(WidgetTester t, bool empty, AppTab tab) async {
   await t.pumpWidget(capture(
       scope(
           empty: empty,
@@ -818,35 +818,8 @@ Future<void> pumpAbout(WidgetTester t) async {
 }
 
 Future<void> pumpMenu(WidgetTester t) async {
-  await t.pumpWidget(capture(
-    MaterialApp(
-      theme: snapshotTheme(activeViewport),
-      home: Scaffold(
-        body: Center(
-          child: PopupMenuButton<String>(
-            tooltip: 'Appearance and information',
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'system', child: Text('System theme')),
-              PopupMenuItem(value: 'light', child: Text('Light theme')),
-              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'budget_plan',
-                child: Text('Manage budget plan'),
-              ),
-              PopupMenuItem(
-                value: 'export_plan',
-                child: Text('Export budget plan'),
-              ),
-              PopupMenuItem(value: 'about', child: Text('About Mizan')),
-            ],
-          ),
-        ),
-      ),
-    ),
-    activeViewport,
-  ));
-  await t.tap(find.byTooltip('Appearance and information'));
+  await pumpShell(t, false, AppTab.home);
+  await t.tap(find.byTooltip('Profile menu'));
   await t.pumpAndSettle();
 }
 
