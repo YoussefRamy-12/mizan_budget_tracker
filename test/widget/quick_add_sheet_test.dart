@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +36,9 @@ class FakeCategoryNotifier extends CategoryListNotifier {
 
 class FakeTransactionNotifier extends TransactionListNotifier {
   final List<MoneyTransaction> saved = [];
+  Completer<void>? saveGate;
+  bool returnFalse = false;
+  int addCalls = 0;
 
   @override
   Future<List<MoneyTransaction>> build() async => saved;
@@ -48,8 +52,60 @@ class FakeTransactionNotifier extends TransactionListNotifier {
     String note = '',
     DateTime? date,
     String? id,
-  }) async {
-    saved.add(MoneyTransaction.minorUnits(
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:budget_glass/core/strings/app_strings.dart';
+import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
+import 'package:budget_glass/features/categories/presentation/providers/category_providers.dart';
+import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
+import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
+import 'package:budget_glass/features/transactions/domain/services/quick_add_preview_calculator.dart';
+import 'package:budget_glass/features/transactions/presentation/dialogs/quick_add_sheet.dart';
+import 'package:budget_glass/features/transactions/presentation/providers/quick_add_providers.dart';
+import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
+
+final testCategories = [
+  BudgetCategory.minorUnits(
+    id: 'food',
+    name: 'Food',
+    iconCode: Icons.restaurant.codePoint,
+    colorValue: 0xFF008577,
+    monthlyLimitMinorUnits: 100000,
+  ),
+  BudgetCategory.minorUnits(
+    id: 'transport',
+    name: 'Transport',
+    iconCode: Icons.directions_bus.codePoint,
+    colorValue: 0xFF6750A4,
+    monthlyLimitMinorUnits: 50000,
+  ),
+];
+
+class FakeCategoryNotifier extends CategoryListNotifier {
+  @override
+  Future<List<BudgetCategory>> build() async => testCategories;
+}
+
+class FakeTransactionNotifier extends TransactionListNotifier {
+  final List<MoneyTransaction> saved = [];
+  Completer<void>? saveGate;
+  bool returnFalse = false;
+  int addCalls = 0;
+
+  @override
+  Future<List<MoneyTransaction>> build() async => saved;
+
+  @override
+  Future<bool> addTransaction({
+    required TxType type,
+    required String? categoryId,
+    required int amountMinorUnits,
+    required String title,
+    String note = '',
+    DateTime? date,
+    String? id,
       id: id ?? 'test-id',
       title: title,
       categoryId: categoryId ?? 'other',
@@ -125,6 +181,68 @@ void main() {
     await tester.tap(find.text(AppStrings.quickAddUndo));
     await tester.pumpAndSettle();
     expect(notifier.saved, isEmpty);
+  });
+
+
+  testWidgets('rapid category callback invocations save once and create one undo',
+      (tester) async {
+    final notifier = FakeTransactionNotifier()
+      ..saveGate = Completer<void>();
+    await tester.pumpWidget(testHost(notifier));
+    await tester.tap(find.text('Open quick add'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('quick-add-amount')), '125.50');
+
+    final chip = find.byKey(const ValueKey('quick-add-category-food'));
+    final callback = tester.widget<ActionChip>(chip).onPressed!;
+    callback();
+    callback();
+    await tester.pump();
+
+    expect(notifier.addCalls, 1);
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('quick-add-amount')),
+      ).enabled,
+      isFalse,
+    );
+    expect(tester.widget<ActionChip>(chip).onPressed, isNull);
+
+    notifier.saveGate!.complete();
+    await tester.pumpAndSettle();
+    expect(notifier.saved, hasLength(1));
+    expect(notifier.addCalls, 1);
+    expect(find.text(AppStrings.quickAddUndo), findsOneWidget);
+  });
+
+  testWidgets('failed category save re-enables the amount field and chips',
+      (tester) async {
+    final notifier = FakeTransactionNotifier()..returnFalse = true;
+    await tester.pumpWidget(testHost(notifier));
+    await tester.tap(find.text('Open quick add'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('quick-add-amount')), '125.50');
+    await tester.tap(find.byKey(const ValueKey('quick-add-category-food')));
+    await tester.pumpAndSettle();
+
+    expect(notifier.addCalls, 1);
+    expect(notifier.saved, isEmpty);
+    expect(find.text(AppStrings.quickAddSaveFailed), findsOneWidget);
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('quick-add-amount')),
+      ).enabled,
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<ActionChip>(
+              find.byKey(const ValueKey('quick-add-category-food')))
+          .onPressed,
+      isNotNull,
+    );
   });
 
   testWidgets('invalid amount shows inline error and retains typed value',
