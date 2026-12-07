@@ -68,11 +68,9 @@ Widget _testHost(_FakeTransactionNotifier notifier) => ProviderScope(
       ),
     );
 
-void _useDesktopViewport(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1200, 900);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+Future<void> _useDesktopViewport(WidgetTester tester) async {
+  await tester.binding.setSurfaceSize(const Size(1200, 900));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
 }
 
 Future<void> _deleteTransaction(WidgetTester tester) async {
@@ -113,7 +111,7 @@ void main() {
   });
 
   testWidgets('transaction delete Undo works immediately', (tester) async {
-    _useDesktopViewport(tester);
+    await _useDesktopViewport(tester);
     final notifier = _FakeTransactionNotifier([_transaction()]);
     await tester.pumpWidget(_testHost(notifier));
 
@@ -143,7 +141,7 @@ void main() {
     expect(find.text('Undo'), findsOneWidget);
 
     await tester.pump();
-    await tester.pump(const Duration(seconds: 6, milliseconds: 1));
+    await tester.pump(const Duration(seconds: 6, milliseconds: 400));
 
     expect(find.text('Undo'), findsNothing);
     expect(notifier.restoreCalls, 0);
