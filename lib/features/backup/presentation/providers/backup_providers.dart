@@ -238,6 +238,6 @@ class BackupService {
     _ref.invalidate(categoryListNotifierProvider);
     _ref.invalidate(transactionListNotifierProvider);
     _ref.invalidate(recurringRulesProvider);
-    _ref.invalidate(goalsProvider);
+    _ref.invalidate(allGoalProgressProvider);
   }
 }
