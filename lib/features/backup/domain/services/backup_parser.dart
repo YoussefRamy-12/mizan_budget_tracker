@@ -241,7 +241,8 @@ abstract final class BackupParser {
       if (sourceVersion < 5) row['goalId'] = null;
       final goalId = row['goalId'];
       if (sourceVersion == 5 &&
-          goalId != null && (goalId is! String || goalId.trim().isEmpty)) {
+          goalId != null &&
+          (goalId is! String || goalId.trim().isEmpty || type != 'expense')) {
         throw ValidationFailure('Transaction "$id" has an invalid goalId.');
       }
       transactions.add(MoneyTransaction.fromJson(row));
