@@ -178,7 +178,7 @@ Map<String, dynamic> _backup({
       },
     };
 
-const storageKeyForTest = SharedPreferencesBudgetDataSource.storageKey;\n\nvoid main() {
+void main() {
   group('v4 to v5 migration failure injection', () {
     const storageKey = SharedPreferencesBudgetDataSource.storageKey;
     const snapshotKey = SharedPreferencesBudgetDataSource.preV5SnapshotKey;
