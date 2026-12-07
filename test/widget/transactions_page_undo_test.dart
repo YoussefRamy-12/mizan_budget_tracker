@@ -118,7 +118,6 @@ void main() {
   testWidgets(
       'transaction delete Undo expires after six seconds and cannot restore transaction',
       (tester) async {
-    _useDesktopViewport(tester);
     final notifier = _FakeTransactionNotifier([_transaction()]);
     await tester.pumpWidget(_testHost(notifier));
 
