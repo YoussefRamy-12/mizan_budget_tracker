@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 const Duration minimumUndoSnackBarDuration = Duration(seconds: 5);
@@ -5,9 +7,9 @@ const Duration minimumUndoSnackBarDuration = Duration(seconds: 5);
 /// Shows an Undo action that remains available for [duration], then dismisses.
 ///
 /// Action-bearing SnackBars are persistent by default in Flutter. Setting
-/// [SnackBar.persist] to false is required for the duration timer to take
-/// effect. Undo affordances must remain visible for at least five seconds so
-/// they remain accessible to users who need more time to act.
+/// [SnackBar.persist] to false enables ScaffoldMessenger's normal timeout.
+/// The visibility fallback also covers route transitions where the messenger
+/// may not schedule its timeout until the owning route becomes current.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
   BuildContext context, {
   required Widget content,
@@ -25,17 +27,44 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
     );
   }
 
-  return ScaffoldMessenger.of(context).showSnackBar(
+  Timer? visibilityFallback;
+  var undoInvoked = false;
+  var closed = false;
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? controller;
+
+  controller = ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: content,
       duration: duration,
       persist: false,
       backgroundColor: backgroundColor,
       behavior: behavior,
+      onVisible: () {
+        // ScaffoldMessenger normally handles this timeout. This fallback
+        // starts only once this particular SnackBar is visible, so queued
+        // SnackBars retain their own full duration.
+        visibilityFallback = Timer(
+          duration + const Duration(milliseconds: 300),
+          () {
+            if (!closed && !undoInvoked) controller?.close();
+          },
+        );
+      },
       action: SnackBarAction(
         label: undoLabel,
-        onPressed: onUndo,
+        onPressed: () {
+          undoInvoked = true;
+          visibilityFallback?.cancel();
+          onUndo();
+        },
       ),
     ),
   );
+
+  controller.closed.whenComplete(() {
+    closed = true;
+    visibilityFallback?.cancel();
+  });
+
+  return controller;
 }
