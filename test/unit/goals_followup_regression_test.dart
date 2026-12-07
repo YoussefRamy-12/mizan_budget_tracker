@@ -69,8 +69,9 @@ class _RecordingBackend implements BudgetStorageBackend {
   @override
   Future<bool> setString(String key, String value) async {
     operations.add('write:$key');
-    if (key == throwOnWriteKey)
+    if (key == throwOnWriteKey) {
       throw writeError ?? StateError('injected write failure');
+    }
     if (key == returnFalseOnWriteKey) return false;
     values[key] = value;
     return true;
