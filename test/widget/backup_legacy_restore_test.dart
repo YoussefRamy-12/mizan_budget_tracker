@@ -87,7 +87,7 @@ void main() {
       categories: const [originalCategory],
       transactions: [originalTransaction],
       recurringRules: [originalRule],
-      goals: const [originalGoal],
+      goals: [originalGoal],
       settings: const {
         'setupCompleted': true,
         'setupStep': 'finish',
