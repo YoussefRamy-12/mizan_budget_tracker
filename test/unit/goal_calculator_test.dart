@@ -89,23 +89,23 @@ void main() {
 
   test('uses linear expectation or current-month contribution for on-track', () {
     final target = goal(
-      target: 3100,
+      target: 5900,
       createdAt: DateTime(2026, 1, 1),
-      targetDate: DateTime(2026, 1, 31),
+      targetDate: DateTime(2026, 2, 28),
     );
     final linear = GoalCalculator.calculate(
       goal: target,
-      transactions: [contribution('a', 1000, DateTime(2026, 1, 15))],
+      transactions: [contribution('a', 1600, DateTime(2026, 1, 15))],
       now: DateTime(2026, 1, 15),
     );
     expect(linear.status, GoalStatus.onTrack);
 
     final monthly = GoalCalculator.calculate(
       goal: target,
-      transactions: [contribution('b', 3100, DateTime(2026, 1, 15))],
+      transactions: [contribution('b', 3000, DateTime(2026, 1, 15))],
       now: DateTime(2026, 1, 15),
     );
-    expect(monthly.status, GoalStatus.completed);
+    expect(monthly.status, GoalStatus.onTrack);
   });
 
   test('returns overdue only when date passed and goal incomplete', () {
