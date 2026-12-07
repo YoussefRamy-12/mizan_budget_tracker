@@ -132,8 +132,9 @@ class FakeGoalRepository implements GoalRepository {
     archivedGoalId = id;
     archivedValue = isArchived;
     final index = goals.indexWhere((goal) => goal.id == id);
-    if (index >= 0)
+    if (index >= 0) {
       goals[index] = goals[index].copyWith(isArchived: isArchived);
+    }
   }
 
   @override
@@ -147,7 +148,7 @@ class FakeGoalRepository implements GoalRepository {
     contributionCalls++;
     final goal = goals.firstWhere((item) => item.id == goalId);
     final transaction = MoneyTransaction.minorUnits(
-      id: transactionId ?? 'contribution-${contributionCalls}',
+      id: transactionId ?? 'contribution-$contributionCalls',
       title: goal.name,
       categoryId: 'saving',
       amountMinorUnits: amountPiastres,
