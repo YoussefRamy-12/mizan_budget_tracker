@@ -23,9 +23,10 @@ import '../features/transactions/presentation/pages/transactions_page.dart';
 import '../features/recurring/presentation/pages/recurring_page.dart';
 import '../features/recurring/presentation/providers/recurring_providers.dart';
 import '../features/transactions/presentation/providers/transaction_providers.dart';
+import 'app_tab.dart';
 import 'theme_provider.dart';
 
-final currentTabProvider = StateProvider<int>((ref) => 0);
+final currentTabProvider = StateProvider<AppTab>((ref) => AppTab.home);
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
@@ -96,22 +97,21 @@ class _HomeShellState extends ConsumerState<HomeShell>
       );
     }
 
-    final pages = [
-      DashboardPage(
+    final pages = <AppTab, Widget>{
+      AppTab.home: DashboardPage(
         dark: dark,
-        onNavigateToActivity: () {
-          ref.read(currentTabProvider.notifier).state = 1;
-        },
-        onNavigateToGoals: () {
-          ref.read(currentTabProvider.notifier).state = 3;
+        onNavigateToTab: (tab) {
+          ref.read(currentTabProvider.notifier).state = tab;
         },
       ),
-      TransactionsPage(dark: dark),
-      BudgetsPage(dark: dark),
-      const GoalsPage(),
-      AnalysisPage(dark: dark),
-      const RecurringPage(),
-    ];
+      AppTab.activity: TransactionsPage(dark: dark),
+      AppTab.budgets: BudgetsPage(
+        dark: dark,
+        onOpenRecurringBills: () => _openRecurringBills(context),
+      ),
+      AppTab.goals: const GoalsPage(),
+      AppTab.analysis: AnalysisPage(dark: dark),
+    };
 
     return Scaffold(
       body: Stack(
@@ -164,7 +164,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
                             ),
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 1200),
-                              child: pages[currentTab],
+                              child: pages[currentTab]!, 
                             ),
                           ),
                         ),
@@ -177,51 +177,36 @@ class _HomeShellState extends ConsumerState<HomeShell>
           ),
         ],
       ),
-      floatingActionButton: currentTab == 5
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: () => QuickAddSheet.show(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Add expense'),
-              backgroundColor: AppColors.violet,
-              foregroundColor: Colors.white,
-            ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => QuickAddSheet.show(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Add expense'),
+        backgroundColor: AppColors.violet,
+        foregroundColor: Colors.white,
+      ),
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
-              selectedIndex: currentTab,
-              onDestinationSelected: (v) {
-                ref.read(currentTabProvider.notifier).state = v;
+              selectedIndex: AppTab.values.indexOf(currentTab),
+              onDestinationSelected: (index) {
+                ref.read(currentTabProvider.notifier).state =
+                    AppTab.values[index];
               },
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.grid_view_rounded),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.receipt_long_rounded),
-                  label: 'Activity',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.account_balance_wallet_outlined),
-                  label: 'Budgets',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.savings_outlined),
-                  label: 'Goals',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.insights_rounded),
-                  label: 'Analysis',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.event_repeat_outlined),
-                  label: 'Recurring',
-                ),
+              destinations: [
+                for (final tab in AppTab.values)
+                  NavigationDestination(
+                    icon: Icon(tab.icon),
+                    label: tab.label,
+                  ),
               ],
             ),
     );
   }
+
+  Future<void> _openRecurringBills(BuildContext context) =>
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const RecurringPage()),
+      );
 
   Widget _buildStartupError(
     BuildContext context,
@@ -340,7 +325,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
     WidgetRef ref,
     bool dark,
     bool wide,
-    int currentTab,
+    AppTab currentTab,
   ) {
     final month = ref.watch(selectedMonthProvider);
 
@@ -372,14 +357,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
           ],
           if (wide) ...[
             Text(
-              [
-                'Overview',
-                'Transactions',
-                'Budgets',
-                'Goals',
-                'Budget Analysis',
-                'Recurring'
-              ][currentTab],
+              currentTab.title,
               style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
             ),
             const Spacer(),
@@ -412,11 +390,12 @@ class _HomeShellState extends ConsumerState<HomeShell>
           ),
           const SizedBox(width: 4),
           PopupMenuButton<String>(
-            tooltip: 'Appearance and information',
-            icon: Icon(
-                dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
+            tooltip: 'Profile menu',
+            icon: const Icon(Icons.account_circle_outlined),
             onSelected: (value) async {
-              if (value == 'export_plan') {
+              if (value == 'recurring_bills') {
+                await _openRecurringBills(context);
+              } else if (value == 'export_plan') {
                 try {
                   await BudgetPlanFileService(
                     ref.read(budgetStorageDataSourceProvider),
@@ -455,6 +434,14 @@ class _HomeShellState extends ConsumerState<HomeShell>
               PopupMenuItem(value: 'dark', child: Text('Dark theme')),
               PopupMenuDivider(),
               PopupMenuItem(
+                value: 'recurring_bills',
+                child: Row(children: [
+                  Icon(Icons.event_repeat_outlined, size: 18),
+                  SizedBox(width: 10),
+                  Text(AppStrings.recurringBillsEntry),
+                ]),
+              ),
+              PopupMenuItem(
                 value: 'budget_plan',
                 child: Row(children: [
                   Icon(Icons.account_balance_wallet_outlined, size: 18),
@@ -491,22 +478,6 @@ class _HomeShellState extends ConsumerState<HomeShell>
     bool dark,
     int currentTab,
   ) {
-    const tabs = [
-      'Overview',
-      'Transactions',
-      'Budgets',
-      'Goals',
-      'Analysis',
-      'Recurring'
-    ];
-    const icons = [
-      Icons.grid_view_rounded,
-      Icons.receipt_long_rounded,
-      Icons.account_balance_wallet_outlined,
-      Icons.savings_outlined,
-      Icons.insights_rounded,
-      Icons.event_repeat_outlined,
-    ];
 
     return Container(
       width: 230,
@@ -545,14 +516,14 @@ class _HomeShellState extends ConsumerState<HomeShell>
             ],
           ),
           const SizedBox(height: 36),
-          ...tabs.asMap().entries.map((e) {
-            final isSelected = currentTab == e.key;
+          ...AppTab.values.map((tab) {
+            final isSelected = currentTab == tab;
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
                 onTap: () {
-                  ref.read(currentTabProvider.notifier).state = e.key;
+                  ref.read(currentTabProvider.notifier).state = tab;
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -568,13 +539,13 @@ class _HomeShellState extends ConsumerState<HomeShell>
                   child: Row(
                     children: [
                       Icon(
-                        icons[e.key],
+                        tab.icon,
                         color: isSelected ? AppColors.violet : null,
                         size: 20,
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        e.value,
+                        tab.label,
                         style: TextStyle(
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
