@@ -272,17 +272,28 @@ void main() {
 
   test('builds a 50,000-transaction index within a generous sanity budget',
       () async {
+    String suffix(int value) {
+      var remaining = value;
+      final result = StringBuffer();
+      do {
+        result.writeCharCode(97 + remaining % 26);
+        remaining ~/= 26;
+      } while (remaining > 0);
+      return result.toString();
+    }
+
     final transactions = List<MoneyTransaction>.generate(
       50000,
-      (i) => expense('bulk-$i', 'food', 'Imported Market $i'),
+      (i) => expense('bulk-$i', 'food', 'Imported Market ${suffix(i)}'),
       growable: false,
     );
     final stopwatch = Stopwatch()..start();
     final index = await buildIndex(transactions);
+    final suggestion = index.suggest('Imported');
     stopwatch.stop();
 
-    expect(index.suggest('Imported Market').confidence,
-        MerchantCategoryConfidence.confident);
+    expect(suggestion.confidence, MerchantCategoryConfidence.confident);
+    expect(suggestion.matchCount, 50000);
     expect(stopwatch.elapsed, lessThan(const Duration(seconds: 10)));
   });
 }
