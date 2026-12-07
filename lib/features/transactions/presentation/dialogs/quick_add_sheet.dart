@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/formatting/currency_formatters.dart';
 import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/app_design_tokens.dart';
+import '../../../../core/widgets/undo_snack_bar.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
@@ -124,34 +125,30 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       if (!saved) throw StateError('Quick Add transaction was not saved');
       if (!mounted || !widget.parentContext.mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(widget.parentContext).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.quickAddSaved(
-              CurrencyFormatters.formatMinorUnits(amount),
-              category.name,
-            ),
-          ),
-          duration: const Duration(seconds: 5),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(
-            label: AppStrings.quickAddUndo,
-            onPressed: () async {
-              try {
-                await notifier.deleteTransaction(transactionId);
-              } catch (_) {
-                if (widget.parentContext.mounted) {
-                  ScaffoldMessenger.of(widget.parentContext).showSnackBar(
-                    const SnackBar(
-                      content: Text(AppStrings.quickAddUndoFailed),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
-              }
-            },
+      showUndoSnackBar(
+        widget.parentContext,
+        content: Text(
+          AppStrings.quickAddSaved(
+            CurrencyFormatters.formatMinorUnits(amount),
+            category.name,
           ),
         ),
+        undoLabel: AppStrings.quickAddUndo,
+        onUndo: () async {
+          try {
+            await notifier.deleteTransaction(transactionId);
+          } catch (_) {
+            if (widget.parentContext.mounted) {
+              ScaffoldMessenger.of(widget.parentContext).showSnackBar(
+                const SnackBar(
+                  content: Text(AppStrings.quickAddUndoFailed),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+          }
+        },
+        duration: const Duration(seconds: 5),
       );
     } catch (_) {
       if (mounted) {
