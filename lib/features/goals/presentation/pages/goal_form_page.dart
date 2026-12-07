@@ -169,7 +169,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (available.isEmpty) ...[
-                  Icon(Icons.savings_outlined, size: 44, color: colors.onSurfaceVariant),
+                  Icon(Icons.savings_outlined, size: AppDesignTokens.space10, color: colors.onSurfaceVariant),
                   const SizedBox(height: AppDesignTokens.space3),
                   Text(AppStrings.goalNoSavingCategoryTitle,
                       style: Theme.of(context).textTheme.titleLarge,
