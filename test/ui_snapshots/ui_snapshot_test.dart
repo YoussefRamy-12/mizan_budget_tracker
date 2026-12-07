@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:budget_glass/app/home_shell.dart';
 import 'package:budget_glass/core/theme/app_theme.dart';
+import 'package:budget_glass/core/strings/app_strings.dart';
 import 'package:budget_glass/features/about/presentation/pages/about_screen.dart';
 import 'package:budget_glass/features/backup/presentation/dialogs/backup_dialog.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
@@ -282,6 +283,12 @@ void main() {
     'dashboard_buckets': (t) => pumpBucketShell(t, 0),
     'add_transaction_sheet': pumpAdd,
     'quick_add_expense_sheet': pumpQuickAdd,
+    'paste_review_single_expense': (t) =>
+        pumpPasteReview(t, 'Purchase at Metro EGP 125.00'),
+    'paste_review_multi_message': (t) =>
+        pumpPasteReview(t, snapshotTwoIpnMessages),
+    'paste_review_foreign_currency_warning': (t) =>
+        pumpPasteReview(t, 'Purchase at Store USD 10.00'),
     'transactions_empty': (t) => pumpShell(t, true, 1),
     'transactions_populated': (t) => pumpShell(t, false, 1),
     'budgets': (t) => pumpShell(t, false, 2),
@@ -541,6 +548,24 @@ Future<void> pumpQuickAdd(WidgetTester t) async {
     activeViewport,
   ));
   await t.tap(find.text('Open quick add'));
+  await t.pumpAndSettle();
+}
+
+const snapshotTwoIpnMessages =
+    'Transfer of EGP 35.50 has been instantly debited from your account XXX123 through IPN on 30-11-2026 14:00 with Ref. a1b2c3d4.\n'
+    'Transfer of EGP 5005.00 has been instantly debited from your account XXX123 through IPN on 30-11-2026 20:03 with Ref. e5f6a7b8.';
+
+Future<void> pumpPasteReview(WidgetTester t, String message) async {
+  await pumpQuickAdd(t);
+  final pasteAction = find.byKey(const ValueKey('quick-add-paste-message'));
+  await t.ensureVisible(pasteAction);
+  await t.tap(pasteAction);
+  await t.pumpAndSettle();
+  await t.enterText(find.byKey(const ValueKey('paste-message-input')), message);
+  await t.pump();
+  final parseAction = find.text(AppStrings.pasteParseAction);
+  await t.ensureVisible(parseAction);
+  await t.tap(parseAction);
   await t.pumpAndSettle();
 }
 

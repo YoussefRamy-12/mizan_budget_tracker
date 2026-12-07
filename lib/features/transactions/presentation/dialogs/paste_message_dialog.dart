@@ -34,6 +34,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
   final List<ParsedMessage> _parsedMessages = [];
+  final Set<String> _savedPasteTransactionIds = {};
   int _currentIndex = 0;
   bool _allowPop = false;
 
@@ -231,6 +232,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
         if (mounted) setState(() => _saving = false);
         return;
       }
+      _savedPasteTransactionIds.add(id);
 
       if (_currentIndex + 1 < _parsedMessages.length) {
         final now = ref.read(safeToSpendClockProvider)();
@@ -279,6 +281,9 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
           tx.date.day != _date.day) {
         return false;
       }
+      // Earlier items saved from this same paste are duplicates by amount and
+      // date, even when their extracted merchant notes differ.
+      if (_savedPasteTransactionIds.contains(tx.id)) return true;
       final existing =
           (tx.note.isNotEmpty ? tx.note : tx.title).trim().toLowerCase();
       if (note.isEmpty || existing.isEmpty) {

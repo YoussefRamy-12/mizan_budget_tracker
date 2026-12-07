@@ -230,6 +230,64 @@ Transfer of EGP 5005.00 has been instantly debited from your account XXX123 thro
     expect(output, isNot(contains('123456789012')));
     expect(output, isNot(contains('19888')));
   });
+
+  group('balance phrasing robustness', () {
+    const transaction = 'Purchase at Store EGP 12.50';
+    final cases = <({String id, String phrase, int balancePiastres})>[
+      (
+        id: '01',
+        phrase: 'available balance after this transaction is EGP 371.17',
+        balancePiastres: 37117,
+      ),
+      (
+        id: '02',
+        phrase: 'Current balance: 371.17 EGP',
+        balancePiastres: 37117,
+      ),
+      (
+        id: '03',
+        phrase: 'Your balance is now 1,240.50',
+        balancePiastres: 124050,
+      ),
+      (
+        id: '04',
+        phrase: 'الرصيد الحالي 371.17 جم',
+        balancePiastres: 37117,
+      ),
+      (
+        id: '05',
+        phrase: 'رصيدك المتاح بعد العملية 371.17 جم',
+        balancePiastres: 37117,
+      ),
+    ];
+
+    for (final item in cases) {
+      for (final balanceBefore in [true, false]) {
+        final order = balanceBefore ? 'before' : 'after';
+        test('balance-phrasing-${item.id}-$order never selects the balance',
+            () {
+          final message = balanceBefore
+              ? '${item.phrase}. $transaction'
+              : '$transaction. ${item.phrase}';
+          final result = BankMessageParser.parseMessages(
+            message,
+            clock: () => today,
+          ).single;
+
+          expect(
+            result.amountPiastres == 1250 ||
+                (result.amountPiastres == null &&
+                    result.confidence == ParseConfidence.low),
+            isTrue,
+            reason:
+                'Expected the transaction amount or an ambiguous low-confidence result: $message; got ${result.amountPiastres} / ${result.confidence}',
+          );
+          expect(result.amountPiastres, isNot(item.balancePiastres),
+              reason: 'A balance value must never be selected: $message');
+        });
+      }
+    }
+  });
 }
 
 class _Fixture {
