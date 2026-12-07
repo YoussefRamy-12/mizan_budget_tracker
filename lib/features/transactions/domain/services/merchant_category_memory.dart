@@ -41,7 +41,7 @@ class MerchantCategorySuggestion {
 /// prevents a generic one-token key such as "cafe" from matching a longer
 /// merchant description by accident.
 class MerchantCategoryMemoryIndex {
-  MerchantCategoryMemoryIndex._(this._matches);
+  MerchantCategoryMemoryIndex._(this._matches, this._categoriesById);
 
   static const int lookbackMonths = 12;
   static const int recentWindowDays = 30;
@@ -106,6 +106,7 @@ class MerchantCategoryMemoryIndex {
   };
 
   final Map<String, Map<String, _CategoryMatches>> _matches;
+  final Map<String, BudgetCategory> _categoriesById;
 
   /// Builds the index in bounded chunks, yielding between chunks so a large
   /// import does not monopolize the UI event loop. Riverpod memoizes the
@@ -171,7 +172,7 @@ class MerchantCategoryMemoryIndex {
       }
     }
 
-    return MerchantCategoryMemoryIndex._(index);
+    return MerchantCategoryMemoryIndex._(index, activeCategories);
   }
 
   /// Shared merchant/note normalization used for both index keys and queries.
@@ -300,33 +301,7 @@ class MerchantCategoryMemoryIndex {
     );
   }
 
-  BudgetCategory _categoryForId(String id) {
-    // Every indexed category ID was validated against the active category set
-    // during build. The category object is retained on the aggregate.
-    return _categoryById[id]!;
-  }
-
-  late final Map<String, BudgetCategory> _categoryById = {
-    for (final entry in _matches.values)
-      for (final id in entry.keys)
-        id: _activeCategoriesById[id]!,
-  };
-
-  // The immutable active category map is captured from the aggregate index.
-  // These late maps are initialized from the build-time category objects.
-  late final Map<String, BudgetCategory> _activeCategoriesById =
-      _categoryObjects;
-
-  late final Map<String, BudgetCategory> _categoryObjects = {
-    for (final entry in _matches.values)
-      for (final id in entry.keys)
-        id: _categoriesForIndex[id]!,
-  };
-
-  late final Map<String, BudgetCategory> _categoriesForIndex =
-      _categoryMapFromAggregates;
-
-  late final Map<String, BudgetCategory> _categoryMapFromAggregates = {};
+  BudgetCategory _categoryForId(String id) => _categoriesById[id]!;
 
   static bool _matchesByTokens(String query, String candidate) {
     if (query == candidate) return true;
