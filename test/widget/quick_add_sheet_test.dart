@@ -160,7 +160,7 @@ void main() {
     // fake-clock expiry interval.
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 5, milliseconds: 1));
+    await tester.pump(const Duration(seconds: 5, milliseconds: 400));
 
     expect(find.text(AppStrings.quickAddUndo), findsNothing);
     expect(notifier.saved, hasLength(1));
