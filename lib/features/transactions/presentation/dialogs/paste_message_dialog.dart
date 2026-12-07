@@ -101,12 +101,14 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
       _clipboardMessage = null;
     });
     final now = ref.read(safeToSpendClockProvider)();
-    final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
-    final ranked =
-        ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ?? categories;
     try {
       final memory = await ref.read(merchantCategoryMemoryIndexProvider.future);
       if (!mounted) return;
+      final categories =
+          ref.read(categoryListNotifierProvider).valueOrNull ?? [];
+      final ranked =
+          ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ??
+              categories;
       setState(() {
         _parsedMessages
           ..clear()
@@ -305,14 +307,14 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
 
       if (_currentIndex + 1 < _parsedMessages.length) {
         final now = ref.read(safeToSpendClockProvider)();
+        final memory =
+            await ref.read(merchantCategoryMemoryIndexProvider.future);
+        if (!mounted) return;
         final categories =
             ref.read(categoryListNotifierProvider).valueOrNull ?? [];
         final ranked =
             ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ??
                 categories;
-        final memory =
-            await ref.read(merchantCategoryMemoryIndexProvider.future);
-        if (!mounted) return;
         setState(() {
           _currentIndex++;
           _saving = false;
