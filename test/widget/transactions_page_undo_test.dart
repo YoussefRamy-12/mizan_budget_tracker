@@ -64,6 +64,7 @@ Widget _testHost(_FakeTransactionNotifier notifier) => ProviderScope(
     );
 
 Future<void> _deleteTransaction(WidgetTester tester) async {
+  await tester.pumpAndSettle();
   await tester.tap(find.byIcon(Icons.more_vert));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Delete transaction'));
