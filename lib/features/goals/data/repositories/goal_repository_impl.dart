@@ -152,7 +152,7 @@ class GoalRepositoryImpl implements GoalRepository {
       amountMinorUnits: amountPiastres,
       type: TxType.expense,
       date: date,
-      note: note.trim().isEmpty ? 'Contribution to ${goal.name}' : note.trim(),
+      note: note.trim().isEmpty ? goal.name : note.trim(),
       goalId: goalId,
     );
     await _storage.saveState(

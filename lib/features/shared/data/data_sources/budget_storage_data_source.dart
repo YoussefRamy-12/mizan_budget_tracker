@@ -52,9 +52,44 @@ abstract class BudgetStorageDataSource {
   Future<void> saveState(BudgetStoredState state);
 }
 
+/// Minimal string-storage seam. SharedPreferences remains the production
+/// default; tests can inject a deterministic backend for failure scenarios.
+abstract interface class BudgetStorageBackend {
+  Future<void> reload();
+  String? getString(String key);
+  Future<bool> setString(String key, String value);
+  Future<bool> remove(String key);
+}
+
+class SharedPreferencesBudgetStorageBackend implements BudgetStorageBackend {
+  SharedPreferencesBudgetStorageBackend(this._preferences);
+
+  final SharedPreferences _preferences;
+
+  @override
+  Future<void> reload() => _preferences.reload();
+
+  @override
+  String? getString(String key) => _preferences.getString(key);
+
+  @override
+  Future<bool> setString(String key, String value) =>
+      _preferences.setString(key, value);
+
+  @override
+  Future<bool> remove(String key) => _preferences.remove(key);
+}
+
 class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
-  SharedPreferencesBudgetDataSource(this._prefs);
-  final SharedPreferences _prefs;
+  SharedPreferencesBudgetDataSource(
+    SharedPreferences preferences, {
+    BudgetStorageBackend? backend,
+  }) : _storage = backend ?? SharedPreferencesBudgetStorageBackend(preferences);
+
+  /// Creates a data source with an injected backend, primarily for tests.
+  SharedPreferencesBudgetDataSource.withBackend(this._storage);
+
+  final BudgetStorageBackend _storage;
   static const String storageKey = 'mizan_budget_state_v1';
   // SharedPreferences web prefixes keys in localStorage with "flutter.".
   static const String browserStorageKey = 'flutter.mizan_budget_state_v1';
@@ -70,8 +105,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
   @override
   Future<BudgetStoredState> loadState() async {
-    await _prefs.reload();
-    final raw = _prefs.getString(storageKey);
+    await _storage.reload();
+    final raw = _storage.getString(storageKey);
     if (raw == null) {
       const fresh = BudgetStoredState(
         categories: [],
@@ -114,7 +149,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       if (version == 1) {
         final migratedV2 = _migrateV1(map);
         _validateV2(migratedV2);
-        if (_prefs.getString(recoverySnapshotKey) == null) {
+        if (_storage.getString(recoverySnapshotKey) == null) {
           await _saveSnapshot(recoverySnapshotKey, raw);
         }
         map = migratedV2;
@@ -124,7 +159,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
       if (version == 2) {
         _validateV2(map);
-        if (_prefs.getString(preV3SnapshotKey) == null) {
+        if (_storage.getString(preV3SnapshotKey) == null) {
           // The exact source payload is retained before the v2 -> v3 write.
           await _saveSnapshot(preV3SnapshotKey, migrationRaw);
         }
@@ -143,7 +178,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
       if (version == 3) {
         _validateV3(map);
-        if (_prefs.getString(preV4SnapshotKey) == null) {
+        if (_storage.getString(preV4SnapshotKey) == null) {
           // Preserve the exact pre-upgrade payload before the schema v4 write.
           await _saveSnapshot(preV4SnapshotKey, originalRaw);
         }
@@ -161,7 +196,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
       if (version == 4) {
         _validateV4(map);
-        if (_prefs.getString(preV5SnapshotKey) == null) {
+        if (_storage.getString(preV5SnapshotKey) == null) {
           // Preserve the exact v4 payload before adding goal metadata.
           await _saveSnapshot(preV5SnapshotKey, migrationRaw);
         }
@@ -237,7 +272,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
   Future<void> _saveSnapshot(String key, String raw) async {
     try {
-      final saved = await _prefs.setString(key, raw);
+      final saved = await _storage.setString(key, raw);
       if (!saved) {
         throw const StorageFailure(
           'Could not preserve the pre-migration recovery snapshot. Migration was not applied.',
@@ -247,10 +282,10 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       if (error is StorageFailure) rethrow;
       if (_isQuotaExceeded(error)) {
         throw const StorageFailure(
-          'Your browser storage is full. Export a backup and free up storage before migrating your budget.',
+          'Your browser storage is full. Nothing was changed. Export a backup and free up storage before retrying the migration.',
         );
       }
-      throw StorageFailure('Could not save migration snapshot: $error');
+      throw StorageFailure('Could not save migration snapshot. Migration was not applied and the original data was not changed: $error');
     }
   }
 
@@ -538,7 +573,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
   Future<void> _writePayload(Map<String, dynamic> payload) async {
     try {
-      final ok = await _prefs.setString(storageKey, jsonEncode(payload));
+      final ok = await _storage.setString(storageKey, jsonEncode(payload));
       if (!ok) throw const StorageFailure('Failed to persist budget state');
     } catch (error) {
       if (error is StorageFailure) rethrow;
@@ -560,8 +595,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
   @override
   Future<void> saveState(BudgetStoredState state) async {
-    await _prefs.reload();
-    final raw = _prefs.getString(storageKey);
+    await _storage.reload();
+    final raw = _storage.getString(storageKey);
     if (raw != null) {
       final decoded = jsonDecode(raw);
       if (decoded is Map) {
