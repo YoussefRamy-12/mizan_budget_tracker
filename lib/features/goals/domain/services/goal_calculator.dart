@@ -80,7 +80,7 @@ abstract final class GoalCalculator {
     } else {
       final totalDays = target.difference(goal.createdAt).inDays + 1;
       final elapsedDays = today.difference(goal.createdAt).inDays + 1;
-      final boundedElapsed = elapsedDays.clamp(0, totalDays);
+      final boundedElapsed = elapsedDays.clamp(0, totalDays).toInt();
       final expected = totalDays <= 0
           ? goal.targetPiastres
           : ((BigInt.from(goal.targetPiastres) * BigInt.from(boundedElapsed) +
