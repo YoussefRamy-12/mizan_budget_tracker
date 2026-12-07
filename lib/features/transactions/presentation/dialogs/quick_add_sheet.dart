@@ -87,6 +87,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   }
 
   Future<void> _save(BudgetCategory category) async {
+    // Guard synchronously as well as disabling the rebuilt controls: a stale
+    // chip callback can still be invoked before Flutter completes the frame.
+    if (_isSaving) return;
+
     final amountError = _validateAmount();
     if (amountError != null) {
       setState(() {
@@ -108,7 +112,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     final notifier = ref.read(transactionListNotifierProvider.notifier);
     try {
       final note = _noteController.text.trim();
-      await notifier.addTransaction(
+      final saved = await notifier.addTransaction(
         type: TxType.expense,
         categoryId: category.id,
         amountMinorUnits: amount,
@@ -117,6 +121,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         date: _date,
         id: transactionId,
       );
+      if (!saved) throw StateError('Quick Add transaction was not saved');
       if (!mounted || !widget.parentContext.mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(widget.parentContext).showSnackBar(
