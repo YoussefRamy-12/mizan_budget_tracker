@@ -43,6 +43,7 @@ void main() {
       resolvedCategoryId: 'savings',
     );
     expect(result.savedPiastres, 13000);
+    expect(result.contributedThisMonth, 6000);
     expect(result.remainingPiastres, 0);
     expect(result.progressFraction, 1);
     expect(result.isCompleted, isTrue);
