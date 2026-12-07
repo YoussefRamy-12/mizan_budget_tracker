@@ -41,7 +41,11 @@ class MerchantCategorySuggestion {
 /// prevents a generic one-token key such as "cafe" from matching a longer
 /// merchant description by accident.
 class MerchantCategoryMemoryIndex {
-  MerchantCategoryMemoryIndex._(this._matches, this._categoriesById);
+  MerchantCategoryMemoryIndex._(
+    this._matches,
+    this._categoriesById,
+    this._keysByToken,
+  );
 
   static const int lookbackMonths = 12;
   static const int recentWindowDays = 30;
@@ -107,6 +111,7 @@ class MerchantCategoryMemoryIndex {
 
   final Map<String, Map<String, _CategoryMatches>> _matches;
   final Map<String, BudgetCategory> _categoriesById;
+  final Map<String, Set<String>> _keysByToken;
 
   /// Builds the index in bounded chunks, yielding between chunks so a large
   /// import does not monopolize the UI event loop. Riverpod memoizes the
@@ -127,6 +132,7 @@ class MerchantCategoryMemoryIndex {
     final today = DateTime(now.year, now.month, now.day);
     final firstDay = DateTime(now.year - lookbackMonths, now.month, now.day);
     final index = <String, Map<String, _CategoryMatches>>{};
+    final keysByToken = <String, Set<String>>{};
 
     for (var start = 0; start < transactions.length; start += chunkSize) {
       final end = (start + chunkSize < transactions.length)
@@ -158,7 +164,14 @@ class MerchantCategoryMemoryIndex {
             : ageDays <= middleWindowDays
                 ? middleWeight
                 : olderWeight;
-        final byCategory = index.putIfAbsent(key, () => {});
+        var byCategory = index[key];
+        if (byCategory == null) {
+          byCategory = <String, _CategoryMatches>{};
+          index[key] = byCategory;
+          for (final token in key.split(' ').toSet()) {
+            keysByToken.putIfAbsent(token, () => <String>{}).add(key);
+          }
+        }
         final aggregate = byCategory.putIfAbsent(
           transaction.categoryId,
           () => _CategoryMatches(),
@@ -172,7 +185,7 @@ class MerchantCategoryMemoryIndex {
       }
     }
 
-    return MerchantCategoryMemoryIndex._(index, activeCategories);
+    return MerchantCategoryMemoryIndex._(index, activeCategories, keysByToken);
   }
 
   /// Shared merchant/note normalization used for both index keys and queries.
@@ -243,17 +256,19 @@ class MerchantCategoryMemoryIndex {
     Map<String, _CategoryMatches>? matchingKeys = _matches[query];
     if (matchingKeys == null) {
       final matching = <String, _CategoryMatches>{};
-      for (final entry in _matches.entries) {
-        if (_matchesByTokens(query, entry.key)) {
-          for (final categoryEntry in entry.value.entries) {
-            final aggregate = matching.putIfAbsent(
-              categoryEntry.key,
-              () => _CategoryMatches(),
-            );
-            aggregate
-              ..matchCount += categoryEntry.value.matchCount
-              ..weightedMatches += categoryEntry.value.weightedMatches;
-          }
+      final possibleKeys = <String>{};
+      for (final token in query.split(' ')) {
+        possibleKeys.addAll(_keysByToken[token] ?? const <String>{});
+      }
+      for (final key in possibleKeys) {
+        if (!_matchesByTokens(query, key)) continue;
+        for (final categoryEntry in _matches[key]!.entries) {
+          final aggregate = matching.putIfAbsent(
+            categoryEntry.key,
+            () => _CategoryMatches(),
+          );
+          aggregate.matchCount += categoryEntry.value.matchCount;
+          aggregate.weightedMatches += categoryEntry.value.weightedMatches;
         }
       }
       matchingKeys = matching.isEmpty ? null : matching;
