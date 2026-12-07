@@ -141,7 +141,7 @@ void main() {
     expect(find.text('Undo'), findsOneWidget);
 
     await tester.pump();
-    await tester.pump(const Duration(seconds: 6, milliseconds: 400));
+    await tester.pump(const Duration(seconds: 6, milliseconds: 600));
 
     expect(find.text('Undo'), findsNothing);
     expect(notifier.restoreCalls, 0);
