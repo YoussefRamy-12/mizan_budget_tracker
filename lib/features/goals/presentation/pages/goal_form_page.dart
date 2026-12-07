@@ -207,7 +207,6 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                     key: const ValueKey('goal-name'),
                     controller: _nameController,
                     enabled: !_saving,
-                    maxLength: 40,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(
                       labelText: AppStrings.goalNameLabel,
