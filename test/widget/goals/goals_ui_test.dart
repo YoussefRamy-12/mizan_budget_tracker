@@ -775,7 +775,7 @@ void main() {
 
       expect(find.text(AppStrings.quickAddUndo), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(AppStrings.quickAddUndo), findsNothing);
       expect(notifier.deletedIds, isEmpty);
       expect(repository.transactions, hasLength(1));
@@ -807,16 +807,7 @@ void main() {
           'setupStep': 'finish',
           'monthlyIncomeMinor': 0,
           'currency': 'EGP',
-          'plan': {
-            'buckets': [
-              {
-                'id': 'savings',
-                'name': 'Savings',
-                'type': 'saving',
-                'categoryIds': ['saving'],
-              },
-            ],
-          },
+          'plan': null,
           'draft': null,
           'lastBackupExportedAt': null,
         },
