@@ -244,4 +244,5 @@ abstract final class AppStrings {
   static String goalSummaryCount(int count) => count == 1 ? '1 active goal' : '$count active goals';
   static const goalSummaryTitle = 'Your goals';
   static const goalSummaryOpen = 'View goals';
+  static const goalDateBeforeCreation = 'Choose a date on or after this goal was created.';
 }
