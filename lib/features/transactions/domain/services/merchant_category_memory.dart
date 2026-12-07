@@ -130,7 +130,7 @@ class MerchantCategoryMemoryIndex {
       for (final category in categories) category.id: category
     };
     final today = DateTime(now.year, now.month, now.day);
-    final firstDay = DateTime(now.year - lookbackMonths, now.month, now.day);
+    final firstDay = DateTime(now.year, now.month - lookbackMonths, now.day);
     final index = <String, Map<String, _CategoryMatches>>{};
     final keysByToken = <String, Set<String>>{};
 
