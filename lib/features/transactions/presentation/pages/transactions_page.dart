@@ -6,6 +6,7 @@ import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/undo_snack_bar.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../dialogs/add_transaction_dialog.dart';
 import '../dialogs/quick_add_sheet.dart';
@@ -109,36 +110,32 @@ class TransactionsPage extends ConsumerWidget {
                           .read(transactionListNotifierProvider.notifier)
                           .deleteTransaction(t.id);
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Transaction "${t.title}" deleted'),
-                            duration: const Duration(seconds: 6),
-                            backgroundColor: AppColors.coral,
-                            behavior: SnackBarBehavior.floating,
-                            action: SnackBarAction(
-                              label: 'Undo',
-                              onPressed: () async {
-                                try {
-                                  await ref
-                                      .read(transactionListNotifierProvider
-                                          .notifier)
-                                      .restoreTransaction(t);
-                                } catch (error) {
-                                  if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Could not restore transaction: $error',
-                                        ),
-                                        backgroundColor: AppColors.coral,
-                                        behavior: SnackBarBehavior.floating,
-                                      ),
-                                    );
-                                  }
-                                }
-                              },
-                            ),
-                          ),
+                        showUndoSnackBar(
+                          context,
+                          content:
+                              Text('Transaction "${t.title}" deleted'),
+                          undoLabel: 'Undo',
+                          duration: const Duration(seconds: 6),
+                          backgroundColor: AppColors.coral,
+                          onUndo: () async {
+                            try {
+                              await ref
+                                  .read(transactionListNotifierProvider.notifier)
+                                  .restoreTransaction(t);
+                            } catch (error) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Could not restore transaction: $error',
+                                    ),
+                                    backgroundColor: AppColors.coral,
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              }
+                            }
+                          },
                         );
                       }
                     } catch (e) {
