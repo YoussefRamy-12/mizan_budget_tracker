@@ -81,7 +81,7 @@ void main() {
     });
   });
 
-  test('backup v4 round-trips settings while parser retains legacy support',
+  test('backup v5 round-trips settings while parser retains legacy support',
       () {
     final json = BackupParser.serializeBackup(
       categories: [
@@ -104,7 +104,7 @@ void main() {
       },
     );
     final parsed = BackupParser.parseAndValidate(json);
-    expect(parsed.version, 4);
+    expect(parsed.version, 5);
     expect(parsed.settings['monthlyIncomeMinor'], 123456);
     expect(parsed.settings['currency'], 'EGP');
   });
