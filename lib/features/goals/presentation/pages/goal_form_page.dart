@@ -236,30 +236,36 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                   InputDecorator(
                     decoration: const InputDecoration(
                         labelText: AppStrings.goalTargetDateLabel),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(_targetDate == null
-                              ? AppStrings.goalNoTargetDate
-                              : MaterialLocalizations.of(context)
-                                  .formatMediumDate(_targetDate!)),
+                        Text(_targetDate == null
+                            ? AppStrings.goalNoTargetDate
+                            : MaterialLocalizations.of(context)
+                                .formatMediumDate(_targetDate!)),
+                        const SizedBox(height: AppDesignTokens.space1),
+                        Wrap(
+                          spacing: AppDesignTokens.space1,
+                          runSpacing: AppDesignTokens.space1,
+                          children: [
+                            TextButton(
+                              onPressed: _saving ? null : _pickDate,
+                              style: TextButton.styleFrom(
+                                  minimumSize: const Size(48, 48)),
+                              child: Text(_targetDate == null
+                                  ? AppStrings.goalChooseDate
+                                  : AppStrings.goalChangeDate),
+                            ),
+                            if (_targetDate != null)
+                              IconButton(
+                                tooltip: AppStrings.goalClearDate,
+                                onPressed: _saving
+                                    ? null
+                                    : () => setState(() => _targetDate = null),
+                                icon: const Icon(Icons.close),
+                              ),
+                          ],
                         ),
-                        TextButton(
-                          onPressed: _saving ? null : _pickDate,
-                          style: TextButton.styleFrom(
-                              minimumSize: const Size(48, 48)),
-                          child: Text(_targetDate == null
-                              ? AppStrings.goalChooseDate
-                              : AppStrings.goalChangeDate),
-                        ),
-                        if (_targetDate != null)
-                          IconButton(
-                            tooltip: AppStrings.goalClearDate,
-                            onPressed: _saving
-                                ? null
-                                : () => setState(() => _targetDate = null),
-                            icon: const Icon(Icons.close),
-                          ),
                       ],
                     ),
                   ),
