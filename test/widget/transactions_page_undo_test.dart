@@ -54,8 +54,13 @@ Widget _testHost(_FakeTransactionNotifier notifier) => ProviderScope(
         categoryListNotifierProvider.overrideWith(_FakeCategoryNotifier.new),
         transactionListNotifierProvider.overrideWith(() => notifier),
       ],
-      child: const MaterialApp(
-        home: Scaffold(
+      child: MaterialApp(
+        theme: ThemeData(
+          dialogTheme: const DialogThemeData(
+            constraints: BoxConstraints(minWidth: 400, maxWidth: 600),
+          ),
+        ),
+        home: const Scaffold(
           body: SingleChildScrollView(
             child: TransactionsPage(dark: false),
           ),
