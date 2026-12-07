@@ -289,6 +289,42 @@ void main() {
         pumpPasteReview(t, snapshotTwoIpnMessages),
     'paste_review_foreign_currency_warning': (t) =>
         pumpPasteReview(t, 'Purchase at Store USD 10.00'),
+    'paste_memory_confident': (t) => pumpMerchantMemoryPasteReview(
+          t,
+          'Purchase at Metro EGP 125.00',
+          history: [
+            for (var i = 0; i < 3; i++)
+              MoneyTransaction.minorUnits(
+                id: 'memory-metro-$i',
+                title: 'Metro',
+                categoryId: 'food',
+                amountMinorUnits: 12500,
+                type: TxType.expense,
+                date: DateTime(2026, 3, 1 + i),
+                note: 'Metro',
+              ),
+          ],
+        ),
+    'paste_memory_tentative': (t) => pumpMerchantMemoryPasteReview(
+          t,
+          'Purchase at Corner Cafe EGP 125.00',
+          history: [
+            MoneyTransaction.minorUnits(
+              id: 'memory-cafe',
+              title: 'Corner Cafe',
+              categoryId: 'food',
+              amountMinorUnits: 12500,
+              type: TxType.expense,
+              date: DateTime(2026, 3, 1),
+              note: 'Corner Cafe',
+            ),
+          ],
+        ),
+    'paste_memory_no_suggestion': (t) => pumpMerchantMemoryPasteReview(
+          t,
+          'Purchase at Unknown Shop EGP 125.00',
+          history: transactions,
+        ),
     'transactions_empty': (t) => pumpShell(t, true, 1),
     'transactions_populated': (t) => pumpShell(t, false, 1),
     'budgets': (t) => pumpShell(t, false, 2),
@@ -357,17 +393,17 @@ ProviderScope scope({
   required bool empty,
   required Widget child,
   bool bucketed = false,
+  List<BudgetCategory>? categoriesOverride,
+  List<MoneyTransaction>? transactionsOverride,
 }) {
   final fixtureCategories = empty
       ? const <BudgetCategory>[]
-      : bucketed
-          ? bucketCategories
-          : categories;
+      : categoriesOverride ??
+          (bucketed ? bucketCategories : categories);
   final fixtureTransactions = empty
       ? const <MoneyTransaction>[]
-      : bucketed
-          ? bucketTransactions
-          : transactions;
+      : transactionsOverride ??
+          (bucketed ? bucketTransactions : transactions);
   return ProviderScope(overrides: [
     sharedPreferencesProvider.overrideWith((ref) => prefs),
     safeToSpendClockProvider.overrideWith((ref) => () => snapshotDate),
@@ -557,6 +593,59 @@ const snapshotTwoIpnMessages =
 
 Future<void> pumpPasteReview(WidgetTester t, String message) async {
   await pumpQuickAdd(t);
+  final pasteAction = find.byKey(const ValueKey('quick-add-paste-message'));
+  await t.ensureVisible(pasteAction);
+  await t.tap(pasteAction);
+  await t.pumpAndSettle();
+  await t.enterText(find.byKey(const ValueKey('paste-message-input')), message);
+  await t.pump();
+  final parseAction = find.text(AppStrings.pasteParseAction);
+  await t.ensureVisible(parseAction);
+  await t.tap(parseAction);
+  await t.pumpAndSettle();
+}
+
+Future<void> pumpMerchantMemoryPasteReview(
+  WidgetTester t,
+  String message, {
+  required List<MoneyTransaction> history,
+}) async {
+  await SharedPreferencesBudgetDataSource(prefs).saveState(
+    BudgetStoredState(
+      categories: categories,
+      transactions: history,
+      recurringRules: const [],
+      settings: const {
+        'setupCompleted': true,
+        'setupStep': 'finish',
+        'monthlyIncomeMinor': 2500000,
+        'currency': 'EGP',
+        'plan': null,
+        'draft': null,
+      },
+    ),
+  );
+  await t.pumpWidget(capture(
+    scope(
+      empty: false,
+      categoriesOverride: categories,
+      transactionsOverride: history,
+      child: MaterialApp(
+        theme: snapshotTheme(activeViewport),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: FilledButton(
+              onPressed: () => QuickAddSheet.show(context),
+              child: const Text('Open quick add'),
+            ),
+          ),
+        ),
+      ),
+    ),
+    activeViewport,
+  ));
+  await t.tap(find.text('Open quick add'));
+  await t.pumpAndSettle();
   final pasteAction = find.byKey(const ValueKey('quick-add-paste-message'));
   await t.ensureVisible(pasteAction);
   await t.tap(pasteAction);
