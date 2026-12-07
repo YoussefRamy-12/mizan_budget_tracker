@@ -11,6 +11,7 @@ import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../domain/entities/tx_type.dart';
 import '../../domain/services/quick_add_amount_parser.dart';
 import 'add_transaction_dialog.dart';
+import 'paste_message_dialog.dart';
 import '../providers/quick_add_providers.dart';
 import '../providers/transaction_providers.dart';
 
@@ -278,6 +279,19 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                         hintText: AppStrings.quickAddAmountHint,
                         prefixText: AppStrings.egpPrefix,
                         errorText: _amountError,
+                      ),
+                    ),
+                    const SizedBox(height: AppDesignTokens.space2),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        key: const ValueKey('quick-add-paste-message'),
+                        onPressed: _isSaving
+                            ? null
+                            : () =>
+                                PasteMessageDialog.show(widget.parentContext),
+                        icon: const Icon(Icons.content_paste),
+                        label: const Text(AppStrings.pasteMessageAction),
                       ),
                     ),
                     if (previewAsync != null) ...[
