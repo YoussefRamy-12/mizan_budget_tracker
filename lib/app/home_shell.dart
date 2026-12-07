@@ -333,6 +333,132 @@ class _HomeShellState extends ConsumerState<HomeShell>
     AppTab currentTab,
   ) {
     final month = ref.watch(selectedMonthProvider);
+    final monthSwitcher = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Previous month',
+          onPressed: () {
+            ref.read(selectedMonthProvider.notifier).state =
+                DateTime(month.year, month.month - 1);
+          },
+          icon: const Icon(Icons.chevron_left),
+        ),
+        Text(
+          DateFormat('MMM yyyy').format(month),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        IconButton(
+          tooltip: 'Next month',
+          onPressed: () {
+            ref.read(selectedMonthProvider.notifier).state =
+                DateTime(month.year, month.month + 1);
+          },
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ],
+    );
+    final backupButton = IconButton(
+      tooltip: 'Backup & Restore',
+      onPressed: () => BackupDialog.show(context),
+      icon: const Icon(Icons.backup_outlined),
+    );
+    final profileMenu = PopupMenuButton<String>(
+      tooltip: 'Profile menu',
+      icon: const Icon(Icons.account_circle_outlined),
+      onSelected: (value) async {
+        if (value == 'recurring_bills') {
+          await _openRecurringBills(context);
+        } else if (value == 'export_plan') {
+          try {
+            await BudgetPlanFileService(
+              ref.read(budgetStorageDataSourceProvider),
+            ).downloadCurrentPlan();
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text(QuickSetupStrings.backupExportStarted)),
+              );
+            }
+          } catch (error) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text('${QuickSetupStrings.exportFailed} $error')),
+              );
+            }
+          }
+        } else if (value == 'about') {
+          AboutScreen.show(context);
+        } else if (value == 'budget_plan') {
+          BudgetPlanManagementDialog.show(context, ref);
+        } else {
+          final mode = switch (value) {
+            'light' => ThemeMode.light,
+            'dark' => ThemeMode.dark,
+            _ => ThemeMode.system,
+          };
+          ref.read(themeModeProvider.notifier).state = mode;
+        }
+      },
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 'system', child: Text('System theme')),
+        PopupMenuItem(value: 'light', child: Text('Light theme')),
+        PopupMenuItem(value: 'dark', child: Text('Dark theme')),
+        PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'recurring_bills',
+          child: Row(children: [
+            Icon(Icons.event_repeat_outlined, size: 18),
+            SizedBox(width: 10),
+            Text(AppStrings.recurringBillsEntry),
+          ]),
+        ),
+        PopupMenuItem(
+          value: 'budget_plan',
+          child: Row(children: [
+            Icon(Icons.account_balance_wallet_outlined, size: 18),
+            SizedBox(width: 10),
+            Text(QuickSetupStrings.menuBudgetPlan),
+          ]),
+        ),
+        PopupMenuItem(
+          value: 'export_plan',
+          child: Row(children: [
+            Icon(Icons.file_download_outlined, size: 18),
+            SizedBox(width: 10),
+            Text(QuickSetupStrings.exportBudgetPlan),
+          ]),
+        ),
+        PopupMenuItem(
+          value: 'about',
+          child: Row(children: [
+            Icon(Icons.info_outline_rounded, size: 18),
+            SizedBox(width: 10),
+            Text('About Mizan'),
+          ]),
+        ),
+      ],
+    );
+    final brand = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: AppColors.violet,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.auto_graph_rounded, color: Colors.white),
+        ),
+        const SizedBox(width: 10),
+        const Text(
+          'mizan',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+        ),
+      ],
+    );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -341,139 +467,45 @@ class _HomeShellState extends ConsumerState<HomeShell>
         wide ? 28 : 18,
         10,
       ),
-      child: Row(
-        children: [
-          if (!wide) ...[
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColors.violet,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.auto_graph_rounded, color: Colors.white),
+      child: wide
+          ? Row(
+              children: [
+                Text(
+                  currentTab.title,
+                  style: const TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Spacer(),
+                monthSwitcher,
+                const SizedBox(width: 4),
+                backupButton,
+                const SizedBox(width: 4),
+                profileMenu,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    brand,
+                    const Spacer(),
+                    profileMenu,
+                  ],
+                ),
+                const SizedBox(height: AppDesignTokens.space2),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    monthSwitcher,
+                    const SizedBox(width: 4),
+                    backupButton,
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(width: 10),
-            const Text(
-              'mizan',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-            ),
-            const Spacer(),
-          ],
-          if (wide) ...[
-            Text(
-              currentTab.title,
-              style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
-            ),
-            const Spacer(),
-          ],
-          IconButton(
-            tooltip: 'Previous month',
-            onPressed: () {
-              ref.read(selectedMonthProvider.notifier).state =
-                  DateTime(month.year, month.month - 1);
-            },
-            icon: const Icon(Icons.chevron_left),
-          ),
-          Text(
-            DateFormat('MMM yyyy').format(month),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          IconButton(
-            tooltip: 'Next month',
-            onPressed: () {
-              ref.read(selectedMonthProvider.notifier).state =
-                  DateTime(month.year, month.month + 1);
-            },
-            icon: const Icon(Icons.chevron_right),
-          ),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'Backup & Restore',
-            onPressed: () => BackupDialog.show(context),
-            icon: const Icon(Icons.backup_outlined),
-          ),
-          const SizedBox(width: 4),
-          PopupMenuButton<String>(
-            tooltip: 'Profile menu',
-            icon: const Icon(Icons.account_circle_outlined),
-            onSelected: (value) async {
-              if (value == 'recurring_bills') {
-                await _openRecurringBills(context);
-              } else if (value == 'export_plan') {
-                try {
-                  await BudgetPlanFileService(
-                    ref.read(budgetStorageDataSourceProvider),
-                  ).downloadCurrentPlan();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(QuickSetupStrings.backupExportStarted)),
-                    );
-                  }
-                } catch (error) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                          content:
-                              Text('${QuickSetupStrings.exportFailed} $error')),
-                    );
-                  }
-                }
-              } else if (value == 'about') {
-                AboutScreen.show(context);
-              } else if (value == 'budget_plan') {
-                BudgetPlanManagementDialog.show(context, ref);
-              } else {
-                final mode = switch (value) {
-                  'light' => ThemeMode.light,
-                  'dark' => ThemeMode.dark,
-                  _ => ThemeMode.system,
-                };
-                ref.read(themeModeProvider.notifier).state = mode;
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'system', child: Text('System theme')),
-              PopupMenuItem(value: 'light', child: Text('Light theme')),
-              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'recurring_bills',
-                child: Row(children: [
-                  Icon(Icons.event_repeat_outlined, size: 18),
-                  SizedBox(width: 10),
-                  Text(AppStrings.recurringBillsEntry),
-                ]),
-              ),
-              PopupMenuItem(
-                value: 'budget_plan',
-                child: Row(children: [
-                  Icon(Icons.account_balance_wallet_outlined, size: 18),
-                  SizedBox(width: 10),
-                  Text(QuickSetupStrings.menuBudgetPlan),
-                ]),
-              ),
-              PopupMenuItem(
-                value: 'export_plan',
-                child: Row(children: [
-                  Icon(Icons.file_download_outlined, size: 18),
-                  SizedBox(width: 10),
-                  Text(QuickSetupStrings.exportBudgetPlan),
-                ]),
-              ),
-              PopupMenuItem(
-                value: 'about',
-                child: Row(children: [
-                  Icon(Icons.info_outline_rounded, size: 18),
-                  SizedBox(width: 10),
-                  Text('About Mizan'),
-                ]),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
