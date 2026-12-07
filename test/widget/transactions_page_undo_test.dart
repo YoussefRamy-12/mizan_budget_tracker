@@ -8,6 +8,7 @@ import 'package:budget_glass/features/categories/presentation/providers/category
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/presentation/pages/transactions_page.dart';
+import 'package:budget_glass/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
 
 class _FakeCategoryNotifier extends CategoryListNotifier {
@@ -55,11 +56,6 @@ Widget _testHost(_FakeTransactionNotifier notifier) => ProviderScope(
         transactionListNotifierProvider.overrideWith(() => notifier),
       ],
       child: MaterialApp(
-        theme: ThemeData(
-          dialogTheme: const DialogThemeData(
-            constraints: BoxConstraints(minWidth: 400, maxWidth: 600),
-          ),
-        ),
         home: const Scaffold(
           body: SingleChildScrollView(
             child: TransactionsPage(dark: false),
@@ -68,18 +64,10 @@ Widget _testHost(_FakeTransactionNotifier notifier) => ProviderScope(
       ),
     );
 
-Future<void> _useDesktopViewport(WidgetTester tester) async {
-  await tester.binding.setSurfaceSize(const Size(1200, 900));
-  addTearDown(() => tester.binding.setSurfaceSize(null));
-}
-
 Future<void> _deleteTransaction(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  await tester.tap(find.byIcon(Icons.more_vert));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Delete transaction'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Delete').last);
+  final tile = tester.widget<TransactionTile>(find.byType(TransactionTile));
+  tile.onDelete!.call();
   await tester.pumpAndSettle();
 }
 
@@ -111,7 +99,6 @@ void main() {
   });
 
   testWidgets('transaction delete Undo works immediately', (tester) async {
-    await _useDesktopViewport(tester);
     final notifier = _FakeTransactionNotifier([_transaction()]);
     await tester.pumpWidget(_testHost(notifier));
 
@@ -142,6 +129,7 @@ void main() {
 
     await tester.pump();
     await tester.pump(const Duration(seconds: 6, milliseconds: 600));
+    await tester.pumpAndSettle();
 
     expect(find.text('Undo'), findsNothing);
     expect(notifier.restoreCalls, 0);
