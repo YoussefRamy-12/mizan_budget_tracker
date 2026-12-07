@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:budget_glass/features/categories/presentation/providers/category_providers.dart';
 import 'package:budget_glass/core/errors/failures.dart';
 import 'package:budget_glass/core/money/money_units.dart';
 import 'package:budget_glass/features/backup/domain/services/backup_parser.dart';
@@ -9,6 +11,7 @@ import 'package:budget_glass/features/goals/data/repositories/goal_repository_im
 import 'package:budget_glass/features/goals/domain/entities/goal.dart';
 import 'package:budget_glass/features/goals/domain/services/goal_calculator.dart';
 import 'package:budget_glass/features/shared/data/data_sources/budget_storage_data_source.dart';
+import 'package:budget_glass/features/shared/presentation/providers/storage_providers.dart';
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/domain/services/csv_exporter.dart';
@@ -175,7 +178,7 @@ Map<String, dynamic> _backup({
       },
     };
 
-void main() {
+const storageKeyForTest = SharedPreferencesBudgetDataSource.storageKey;\n\nvoid main() {
   group('v4 to v5 migration failure injection', () {
     const storageKey = SharedPreferencesBudgetDataSource.storageKey;
     const snapshotKey = SharedPreferencesBudgetDataSource.preV5SnapshotKey;
@@ -287,6 +290,38 @@ void main() {
       expect(backend.values.containsKey(snapshotKey), isFalse);
       expect(backend.operations, isNot(contains('write:$storageKey')));
     });
+  });
+
+  test('snapshot failure becomes a readable provider error state', () async {
+    final original = jsonEncode(_v4Payload());
+    final backend = _RecordingBackend({storageKeyForTest: original})
+      ..throwOnWriteKey = SharedPreferencesBudgetDataSource.preV5SnapshotKey;
+    final storage = SharedPreferencesBudgetDataSource.withBackend(backend);
+    final container = ProviderContainer(
+      overrides: [
+        budgetStorageDataSourceProvider.overrideWithValue(storage),
+        storageChangesProvider.overrideWith(
+          (ref) => const Stream<int>.empty(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await expectLater(
+      container.read(categoryListNotifierProvider.future),
+      throwsA(isA<StorageFailure>().having(
+        (failure) => failure.message,
+        'message',
+        contains('original data was not changed'),
+      )),
+    );
+    final providerState = container.read(categoryListNotifierProvider);
+    expect(providerState.hasError, isTrue);
+    expect(providerState.error, isA<StorageFailure>());
+    expect(
+      providerState.error.toString(),
+      contains('original data was not changed'),
+    );
   });
 
   group('goal validation boundaries on backup import', () {
