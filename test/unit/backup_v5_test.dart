@@ -50,7 +50,7 @@ Map<String, dynamic> legacyBackup(int version) {
 }
 
 void main() {
-  final category = BudgetCategory.minorUnits(
+  const category = BudgetCategory.minorUnits(
     id: 'savings',
     name: 'Savings',
     iconCode: 1,
