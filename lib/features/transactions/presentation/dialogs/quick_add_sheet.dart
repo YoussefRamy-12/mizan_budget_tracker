@@ -124,9 +124,15 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       );
       if (!saved) throw StateError('Quick Add transaction was not saved');
       if (!mounted || !widget.parentContext.mounted) return;
+      final parentContext = widget.parentContext;
+      final sheetRoute = ModalRoute.of(context);
       Navigator.of(context).pop();
+      // Wait until the modal route is fully removed. ScaffoldMessenger only
+      // starts a SnackBar's timeout while its owning route is current.
+      await sheetRoute?.completed;
+      if (!parentContext.mounted) return;
       showUndoSnackBar(
-        widget.parentContext,
+        parentContext,
         content: Text(
           AppStrings.quickAddSaved(
             CurrencyFormatters.formatMinorUnits(amount),
@@ -138,8 +144,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           try {
             await notifier.deleteTransaction(transactionId);
           } catch (_) {
-            if (widget.parentContext.mounted) {
-              ScaffoldMessenger.of(widget.parentContext).showSnackBar(
+            if (parentContext.mounted) {
+              ScaffoldMessenger.of(parentContext).showSnackBar(
                 const SnackBar(
                   content: Text(AppStrings.quickAddUndoFailed),
                   behavior: SnackBarBehavior.floating,
