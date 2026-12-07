@@ -151,6 +151,10 @@ void main() {
 
     expect(notifier.saved, hasLength(1));
     expect(find.text(AppStrings.quickAddUndo), findsOneWidget);
+    expect(
+      tester.widget<SnackBar>(find.byType(SnackBar)).persist,
+      isFalse,
+    );
 
     // Let the SnackBar's entrance transition complete before starting the
     // fake-clock expiry interval.
