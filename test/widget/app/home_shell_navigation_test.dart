@@ -54,6 +54,7 @@ class _FakeRecurringRules extends RecurringRulesNotifier {
 Future<void> _pumpHomeShell(
   WidgetTester tester, {
   required Size size,
+  AppTab initialTab = AppTab.home,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -66,6 +67,7 @@ Future<void> _pumpHomeShell(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWith((ref) => preferences),
+        currentTabProvider.overrideWith((ref) => initialTab),
         safeToSpendClockProvider.overrideWith((ref) => () => _fixedNow),
         categoryListNotifierProvider.overrideWith(_FakeCategories.new),
         transactionListNotifierProvider.overrideWith(_FakeTransactions.new),
@@ -133,7 +135,11 @@ void main() {
     testWidgets(
         'Budgets recurring bills entry pushes RecurringPage and keeps due soon indicator',
         (tester) async {
-      await _pumpHomeShell(tester, size: const Size(1280, 800));
+      await _pumpHomeShell(
+        tester,
+        size: const Size(375, 812),
+        initialTab: AppTab.budgets,
+      );
 
       await tester.tap(find.text(AppTab.budgets.label).last);
       await tester.pumpAndSettle();
