@@ -26,14 +26,14 @@ class GoalDetailPage extends ConsumerWidget {
       appBar: AppBar(title: const Text(AppStrings.goalDetailTitle)),
       body: goalsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => Center(child: Text(AppStrings.goalLoadFailed)),
+        error: (_, __) => const Center(child: Text(AppStrings.goalLoadFailed)),
         data: (goals) {
           final matches = goals.where((item) => item.goal.id == goalId);
           if (matches.isEmpty) {
-            return Center(child: Text(AppStrings.goalNotFound));
+            return const Center(child: Text(AppStrings.goalNotFound));
           }
           final progress = matches.first;
-          final linked = (transactionsAsync.valueOrNull ?? [])
+          final linked = (transactionsAsync.valueOrNull ?? const <MoneyTransaction>[])
               .where((tx) => tx.goalId == goalId)
               .toList()
             ..sort((a, b) {
@@ -114,7 +114,7 @@ class GoalDetailPage extends ConsumerWidget {
                   GlassCard(
                     dark: Theme.of(context).brightness == Brightness.dark,
                     padding: const EdgeInsets.all(AppDesignTokens.space4),
-                    child: Text(AppStrings.goalNoContributions,
+                    child: const Text(AppStrings.goalNoContributions,
                         textAlign: TextAlign.center),
                   )
                 else
