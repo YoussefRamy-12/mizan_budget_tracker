@@ -245,4 +245,5 @@ abstract final class AppStrings {
   static const goalSummaryTitle = 'Your goals';
   static const goalSummaryOpen = 'View goals';
   static const goalDateBeforeCreation = 'Choose a date on or after this goal was created.';
+  static const goalSuggestedMonthlyUnavailable = 'No monthly suggestion is available for a past target date.';
 }
