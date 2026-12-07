@@ -508,7 +508,9 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       final row = item as Map;
       final goalId = row['goalId'];
       if (goalId != null &&
-          (goalId is! String || !goalIds.contains(goalId))) {
+          (goalId is! String ||
+              !goalIds.contains(goalId) ||
+              row['type'] != 'expense')) {
         throw const FormatException(
             'Transaction references an unknown goal');
       }
