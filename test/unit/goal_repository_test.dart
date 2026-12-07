@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/goals/data/repositories/goal_repository_impl.dart';
 import 'package:budget_glass/features/transactions/data/repositories/transaction_repository_impl.dart';
-import 'package:budget_glass/features/goals/domain/entities/goal.dart';
 import 'package:budget_glass/features/goals/domain/services/goal_calculator.dart';
 import 'package:budget_glass/features/shared/data/data_sources/budget_storage_data_source.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
