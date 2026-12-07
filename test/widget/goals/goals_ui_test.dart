@@ -1,9 +1,16 @@
 import 'dart:async';
 
+import 'package:budget_glass/app/app_tab.dart';
+import 'package:budget_glass/core/formatting/currency_formatters.dart';
+import 'package:budget_glass/core/strings/app_strings.dart';
 import 'package:budget_glass/core/theme/app_theme.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
+import 'package:budget_glass/features/categories/presentation/providers/category_providers.dart';
+import 'package:budget_glass/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:budget_glass/features/dashboard/presentation/providers/safe_to_spend_providers.dart';
 import 'package:budget_glass/features/goals/domain/entities/goal.dart';
 import 'package:budget_glass/features/goals/domain/repositories/goal_repository.dart';
+import 'package:budget_glass/features/goals/data/repositories/goal_repository_impl.dart';
 import 'package:budget_glass/features/goals/domain/services/goal_calculator.dart';
 import 'package:budget_glass/features/goals/presentation/pages/goal_detail_page.dart';
 import 'package:budget_glass/features/goals/presentation/pages/goal_form_page.dart';
@@ -15,6 +22,10 @@ import 'package:budget_glass/features/transactions/domain/entities/money_transac
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/domain/services/quick_add_amount_parser.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
+import 'package:budget_glass/features/shared/data/data_sources/budget_storage_data_source.dart';
+import 'package:budget_glass/features/shared/presentation/providers/storage_providers.dart';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -183,18 +194,52 @@ class FakeTransactionNotifier extends TransactionListNotifier {
   }
 }
 
+
+class FakeCategoryListNotifier extends CategoryListNotifier {
+  FakeCategoryListNotifier(this.rows);
+
+  final List<BudgetCategory> rows;
+
+  @override
+  Future<List<BudgetCategory>> build() async => rows;
+}
+
+class MemoryBudgetStorageBackend implements BudgetStorageBackend {
+  String? raw;
+
+  @override
+  Future<void> reload() async {}
+
+  @override
+  String? getString(String key) =>
+      key == SharedPreferencesBudgetDataSource.storageKey ? raw : null;
+
+  @override
+  Future<bool> setString(String key, String value) async {
+    if (key == SharedPreferencesBudgetDataSource.storageKey) raw = value;
+    return true;
+  }
+
+  @override
+  Future<bool> remove(String key) async {
+    if (key == SharedPreferencesBudgetStorageBackend.storageKey) raw = null;
+    return true;
+  }
+}
+
 Widget testApp(
   Widget child, {
   required FakeGoalRepository repository,
   List<GoalProgress> goals = const [],
   List<BudgetCategory> categories = const [savingCategory],
   FakeTransactionNotifier? transactions,
+  DateTime Function()? clock,
 }) {
   return ProviderScope(
     key: UniqueKey(),
     overrides: [
       goalRepositoryProvider.overrideWithValue(repository),
-      goalClockProvider.overrideWith((ref) => () => fixedNow),
+      goalClockProvider.overrideWith((ref) => clock ?? () => fixedNow),
       allGoalProgressProvider.overrideWith((ref) async => goals),
       savingGoalCategoriesProvider.overrideWith((ref) async => categories),
       if (transactions != null)
@@ -521,6 +566,314 @@ void main() {
       expect(find.text('Your goals'), findsOneWidget);
       expect(find.text('1 active goal'), findsOneWidget);
     });
+
+    testWidgets(
+        'goal name accepts one and forty characters and rejects forty-one, empty, and whitespace',
+        (tester) async {
+      Future<void> submitName(String name, {required bool accepted}) async {
+        final repository = FakeGoalRepository();
+        await tester.pumpWidget(testApp(
+          const GoalFormPage(),
+          repository: repository,
+        ));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const ValueKey('goal-name')), name);
+        await tester.enterText(
+          find.byKey(const ValueKey('goal-target-amount')),
+          '1',
+        );
+        await tester.tap(find.text(AppStrings.goalSave));
+        await tester.pumpAndSettle();
+        expect(repository.goals.isNotEmpty, accepted, reason: 'name length ${name.length}');
+        if (!accepted) {
+          expect(
+            find.text(name.trim().isEmpty
+                ? AppStrings.goalNameRequired
+                : AppStrings.goalNameTooLong),
+            findsOneWidget,
+          );
+        }
+      }
+
+      await submitName('A', accepted: true);
+      await submitName(List.filled(40, 'A').join(), accepted: true);
+      await submitName(List.filled(41, 'A').join(), accepted: false);
+      await submitName('', accepted: false);
+      await submitName('   ', accepted: false);
+    });
+
+    test('amount parser accepts grouped and two-decimal values and rejects invalid boundaries', () {
+      expect(QuickAddAmountParser.parse('1,500'), 150000);
+      expect(QuickAddAmountParser.parse('12.34'), 1234);
+      expect(QuickAddAmountParser.parse('1,000,000.00'), 100000000);
+      expect(() => QuickAddAmountParser.parse('12.345'), throwsFormatException);
+      expect(() => QuickAddAmountParser.parse('0'), throwsFormatException);
+      expect(() => QuickAddAmountParser.parse('-1'), throwsFormatException);
+      expect(() => QuickAddAmountParser.parse('1,000,000.01'), throwsFormatException);
+    });
+
+    testWidgets('submitting a newly past target date shows inline error and saves nothing',
+        (tester) async {
+      var clock = fixedNow;
+      final repository = FakeGoalRepository();
+      await tester.pumpWidget(testApp(
+        const GoalFormPage(),
+        repository: repository,
+        clock: () => clock,
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(AppStrings.goalChooseDate));
+      await tester.pumpAndSettle();
+      final calendar = tester.widget<CalendarDatePicker>(
+        find.byType(CalendarDatePicker),
+      );
+      calendar.onDateChanged(DateTime(2026, 12, 8));
+      await tester.pump();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      clock = DateTime(2026, 12, 9, 12);
+      await tester.enterText(find.byKey(const ValueKey('goal-name')), 'Trip');
+      await tester.enterText(
+        find.byKey(const ValueKey('goal-target-amount')),
+        '100',
+      );
+      await tester.tap(find.text(AppStrings.goalSave));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.goalDateMustBeTodayOrLater), findsOneWidget);
+      expect(repository.goals, isEmpty);
+    });
+
+    testWidgets(
+        'contribution sheet suggested chip prefills amount, defaults to today, and saves optional note',
+        (tester) async {
+      final goal = makeGoal(
+        target: 1200000,
+        targetDate: DateTime(2027, 3, 31),
+      );
+      final progress = makeProgress(goal);
+      final repository = FakeGoalRepository([goal]);
+      MoneyTransaction? result;
+      await tester.pumpWidget(testApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                result = await GoalContributionSheet.show(context, progress);
+              },
+              child: const Text('Open contribution'),
+            ),
+          ),
+        ),
+        repository: repository,
+      ));
+      await tester.tap(find.text('Open contribution'));
+      await tester.pumpAndSettle();
+
+      final amountField = tester.widget<TextField>(
+        find.byKey(const ValueKey('goal-contribution-amount')),
+      );
+      expect(amountField.controller!.text, '3000');
+      expect(
+        find.text(AppStrings.goalContributionDate(
+          DateFormat.yMMMd().format(fixedNow),
+        )),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey('goal-contribution-amount')),
+        '',
+      );
+      await tester.tap(find.byType(ActionChip));
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(
+          find.byKey(const ValueKey('goal-contribution-amount')),
+        ).controller!.text,
+        '3000',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('goal-contribution-note')),
+        'Monthly saving',
+      );
+      await tester.tap(find.text(AppStrings.goalSaveContribution));
+      await tester.pumpAndSettle();
+
+      expect(result, isNotNull);
+      expect(repository.lastContribution!.amountMinorUnits, 300000);
+      expect(repository.lastContribution!.date, DateTime(2026, 12, 7));
+      expect(repository.lastContribution!.note, 'Monthly saving');
+    });
+
+    testWidgets('goal contributions are displayed newest first', (tester) async {
+      final goal = makeGoal();
+      final older = MoneyTransaction.minorUnits(
+        id: 'older',
+        title: goal.name,
+        categoryId: 'saving',
+        amountMinorUnits: 1000,
+        type: TxType.expense,
+        date: DateTime(2026, 12, 5),
+        note: 'Older contribution',
+        goalId: goal.id,
+      );
+      final newer = MoneyTransaction.minorUnits(
+        id: 'newer',
+        title: goal.name,
+        categoryId: 'saving',
+        amountMinorUnits: 2000,
+        type: TxType.expense,
+        date: DateTime(2026, 12, 6),
+        note: 'Newest contribution',
+        goalId: goal.id,
+      );
+      await tester.pumpWidget(testApp(
+        GoalDetailPage(goalId: goal.id),
+        repository: FakeGoalRepository([goal]),
+        goals: [makeProgress(goal)],
+        transactions: FakeTransactionNotifier([older, newer]),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Newest contribution'), findsOneWidget);
+      expect(find.text('Older contribution'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Newest contribution')).dy,
+        lessThan(tester.getTopLeft(find.text('Older contribution')).dy),
+      );
+    });
+
+    testWidgets('contribution Undo expires after five seconds', (tester) async {
+      final goal = makeGoal(targetDate: DateTime(2027, 1, 31));
+      final repository = FakeGoalRepository([goal]);
+      final notifier = FakeTransactionNotifier([]);
+      await tester.pumpWidget(testApp(
+        GoalDetailPage(goalId: goal.id),
+        repository: repository,
+        goals: [makeProgress(goal)],
+        transactions: notifier,
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(AppStrings.goalAddContributionAction));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('goal-contribution-amount')),
+        '12.50',
+      );
+      await tester.tap(find.text(AppStrings.goalSaveContribution));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.quickAddUndo), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(find.text(AppStrings.quickAddUndo), findsNothing);
+      expect(notifier.deletedIds, isEmpty);
+      expect(repository.transactions, hasLength(1));
+    });
+
+    test('real goal repository deletion detaches contribution without changing transaction data', () async {
+      final backend = MemoryBudgetStorageBackend();
+      final storage = SharedPreferencesBudgetDataSource.withBackend(backend);
+      final goal = makeGoal();
+      final date = DateTime(2026, 12, 3, 9, 30);
+      final contribution = MoneyTransaction.minorUnits(
+        id: 'real-repository-contribution',
+        title: goal.name,
+        categoryId: 'saving',
+        amountMinorUnits: 12345,
+        type: TxType.expense,
+        date: date,
+        note: 'Preserve this contribution',
+        goalId: goal.id,
+      );
+      await storage.saveState(BudgetStoredState(
+        categories: const [savingCategory],
+        transactions: [contribution],
+        goals: [goal],
+        settings: const {
+          'setupCompleted': true,
+          'setupStep': 'finish',
+          'monthlyIncomeMinor': 0,
+          'currency': 'EGP',
+          'plan': {
+            'buckets': [
+              {
+                'id': 'savings',
+                'name': 'Savings',
+                'type': 'saving',
+                'categoryIds': ['saving'],
+              },
+            ],
+          },
+          'draft': null,
+          'lastBackupExportedAt': null,
+        },
+      ));
+
+      await GoalRepositoryImpl(storage).deleteGoal(goal.id);
+      final persisted = await storage.loadState();
+      expect(persisted.goals, isEmpty);
+      expect(persisted.transactions, hasLength(1));
+      final detached = persisted.transactions.single;
+      expect(detached.amountMinorUnits, contribution.amountMinorUnits);
+      expect(detached.categoryId, contribution.categoryId);
+      expect(detached.type, contribution.type);
+      expect(detached.date, contribution.date);
+      expect(detached.note, contribution.note);
+      expect(detached.goalId, isNull);
+    });
+
+    testWidgets('real DashboardPage hides goals without active goals and navigates with AppTab',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final goal = makeProgress(makeGoal());
+      AppTab? selectedTab;
+
+      Future<void> pumpDashboard(List<GoalProgress> goals) async {
+        await tester.pumpWidget(ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            sharedPreferencesProvider.overrideWith((ref) => prefs),
+            categoryListNotifierProvider.overrideWith(
+              () => FakeCategoryListNotifier([savingCategory]),
+            ),
+            transactionListNotifierProvider.overrideWith(
+              () => FakeTransactionNotifier([]),
+            ),
+            goalClockProvider.overrideWith((ref) => () => fixedNow),
+            allGoalProgressProvider.overrideWith((ref) async => goals),
+            savingGoalCategoriesProvider.overrideWith(
+              (ref) async => [savingCategory],
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.buildTheme(Brightness.light),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: DashboardPage(
+                  dark: false,
+                  onNavigateToTab: (tab) => selectedTab = tab,
+                ),
+              ),
+            ),
+          ),
+        ));
+        await tester.pumpAndSettle();
+      }
+
+      await pumpDashboard([]);
+      expect(find.text(AppStrings.goalSummaryTitle), findsNothing);
+      await pumpDashboard([goal]);
+      expect(find.text(AppStrings.goalSummaryTitle), findsOneWidget);
+      await tester.tap(find.text(AppStrings.goalSummaryTitle));
+      expect(selectedTab, AppTab.goals);
+    });
+
   });
 }
 
