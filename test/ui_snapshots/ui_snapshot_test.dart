@@ -344,7 +344,7 @@ void main() {
     'budgets_buckets': (t) => pumpBucketShell(t, AppTab.budgets),
     'analytics_empty': (t) => pumpShell(t, true, AppTab.analysis),
     'analytics_populated': (t) => pumpShell(t, false, AppTab.analysis),
-    'navigation_five_items': (t) => pumpShell(t, false, AppTab.home),
+    'navigation_five_items': (t) => pumpShell(t, false, AppTab.budgets),
     'budgets_recurring_entry': (t) => pumpShell(t, false, AppTab.budgets),
     'backup': pumpBackup,
     'about': pumpAbout,
@@ -415,6 +415,7 @@ ProviderScope scope({
   bool bucketed = false,
   List<BudgetCategory>? categoriesOverride,
   List<MoneyTransaction>? transactionsOverride,
+  AppTab? selectedTab,
 }) {
   final fixtureCategories = empty
       ? const <BudgetCategory>[]
@@ -423,6 +424,8 @@ ProviderScope scope({
       ? const <MoneyTransaction>[]
       : transactionsOverride ?? (bucketed ? bucketTransactions : transactions);
   return ProviderScope(overrides: [
+    if (selectedTab != null)
+      currentTabProvider.overrideWith((ref) => selectedTab),
     sharedPreferencesProvider.overrideWith((ref) => prefs),
     safeToSpendClockProvider.overrideWith((ref) => () => snapshotDate),
     categoryListNotifierProvider
@@ -515,6 +518,7 @@ Future<void> pumpBucketShell(WidgetTester t, AppTab tab) async {
     scope(
       empty: false,
       bucketed: true,
+      selectedTab: tab,
       child: MaterialApp(
         theme: snapshotTheme(activeViewport),
         home: const HomeShell(),
@@ -523,26 +527,17 @@ Future<void> pumpBucketShell(WidgetTester t, AppTab tab) async {
     activeViewport,
   ));
   await t.pumpAndSettle();
-  if (tab != AppTab.home) {
-    final f = find.text(tab.label);
-    if (f.evaluate().isNotEmpty) await t.tap(f.last);
-    await t.pumpAndSettle();
-  }
 }
 
 Future<void> pumpShell(WidgetTester t, bool empty, AppTab tab) async {
   await t.pumpWidget(capture(
       scope(
           empty: empty,
+          selectedTab: tab,
           child: MaterialApp(
               theme: snapshotTheme(activeViewport), home: const HomeShell())),
       activeViewport));
   await t.pumpAndSettle();
-  if (tab != AppTab.home) {
-    final f = find.text(tab.label);
-    if (f.evaluate().isNotEmpty) await t.tap(f.last);
-    await t.pumpAndSettle();
-  }
 }
 
 Future<void> pumpAdd(WidgetTester t) async {
@@ -815,7 +810,7 @@ Future<void> pumpAbout(WidgetTester t) async {
 }
 
 Future<void> pumpMenu(WidgetTester t) async {
-  await pumpShell(t, false, AppTab.home);
+  await pumpShell(t, false, AppTab.budgets);
   await t.tap(find.byTooltip('Profile menu'));
   await t.pumpAndSettle();
 }
