@@ -227,21 +227,29 @@ class _GoalContributionSheetState extends ConsumerState<GoalContributionSheet> {
                       ),
                     ),
                     const SizedBox(height: AppDesignTokens.space2),
-                    Row(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.calendar_today_outlined,
-                            size: AppDesignTokens.iconSmall),
-                        const SizedBox(width: AppDesignTokens.space2),
-                        Expanded(
-                          child: Text(AppStrings.goalContributionDate(
-                            DateFormat.yMMMd().format(_date),
-                          )),
+                        Row(
+                          children: [
+                            const Icon(Icons.calendar_today_outlined,
+                                size: AppDesignTokens.iconSmall),
+                            const SizedBox(width: AppDesignTokens.space2),
+                            Expanded(
+                              child: Text(AppStrings.goalContributionDate(
+                                DateFormat.yMMMd().format(_date),
+                              )),
+                            ),
+                          ],
                         ),
-                        TextButton(
-                          onPressed: _saving ? null : _pickDate,
-                          style: TextButton.styleFrom(
-                              minimumSize: const Size(48, 48)),
-                          child: const Text(AppStrings.goalChangeDate),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton(
+                            onPressed: _saving ? null : _pickDate,
+                            style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48)),
+                            child: const Text(AppStrings.goalChangeDate),
+                          ),
                         ),
                       ],
                     ),
