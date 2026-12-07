@@ -540,8 +540,8 @@ Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
   await t.pumpAndSettle();
   if (tab > 0) {
     final labels = activeViewport.size.width >= 900
-        ? ['Overview', 'Transactions', 'Budgets', 'Analysis']
-        : ['Home', 'Activity', 'Budgets', 'Analysis'];
+        ? ['Overview', 'Transactions', 'Budgets', 'Goals', 'Analysis']
+        : ['Home', 'Activity', 'Budgets', 'Goals', 'Analysis'];
     final f = find.text(labels[tab]);
     if (f.evaluate().isNotEmpty) await t.tap(f.last);
     await t.pumpAndSettle();
