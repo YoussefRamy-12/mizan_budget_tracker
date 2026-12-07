@@ -45,24 +45,20 @@ abstract final class GoalCalculator {
     );
     final today = dateOnly(now);
     final thisMonth = linked
-        .where((tx) =>
-            tx.date.year == today.year && tx.date.month == today.month)
+        .where(
+            (tx) => tx.date.year == today.year && tx.date.month == today.month)
         .fold<int>(0, (sum, tx) => sum + tx.amountMinorUnits);
-    final remaining = saved >= goal.targetPiastres
-        ? 0
-        : goal.targetPiastres - saved;
+    final remaining =
+        saved >= goal.targetPiastres ? 0 : goal.targetPiastres - saved;
     final completed = saved >= goal.targetPiastres;
-    final fraction =
-        (saved / goal.targetPiastres).clamp(0.0, 1.0).toDouble();
+    final fraction = (saved / goal.targetPiastres).clamp(0.0, 1.0).toDouble();
 
     final target = goal.targetDate;
     int? monthsLeft;
     int? suggested;
     if (target != null) {
-      monthsLeft = (target.year - today.year) * 12 +
-          target.month -
-          today.month +
-          1;
+      monthsLeft =
+          (target.year - today.year) * 12 + target.month - today.month + 1;
       if (!target.isBefore(today) && monthsLeft < 1) monthsLeft = 1;
       if (monthsLeft > 0) {
         suggested = remaining ~/ monthsLeft;
@@ -87,10 +83,10 @@ abstract final class GoalCalculator {
                       BigInt.from(totalDays - 1)) ~/
                   BigInt.from(totalDays))
               .toInt();
-      status = saved >= expected ||
-              (suggested != null && thisMonth >= suggested)
-          ? GoalStatus.onTrack
-          : GoalStatus.behind;
+      status =
+          saved >= expected || (suggested != null && thisMonth >= suggested)
+              ? GoalStatus.onTrack
+              : GoalStatus.behind;
     }
 
     return GoalProgress(

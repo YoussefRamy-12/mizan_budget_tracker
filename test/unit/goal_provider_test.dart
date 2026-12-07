@@ -16,7 +16,10 @@ void main() {
     final storage = SharedPreferencesBudgetDataSource(prefs);
     final state = await storage.loadState();
     final category = BudgetCategory.minorUnits(
-      id: 'savings', name: 'Savings', iconCode: 1, colorValue: 1,
+      id: 'savings',
+      name: 'Savings',
+      iconCode: 1,
+      colorValue: 1,
       monthlyLimitMinorUnits: 0,
     );
     final settings = {
@@ -27,8 +30,13 @@ void main() {
       'plan': {
         'name': 'Plan',
         'buckets': [
-          {'id': 'saving', 'name': 'Saving', 'type': 'saving',
-            'percentage': 100, 'categoryIds': ['savings']},
+          {
+            'id': 'saving',
+            'name': 'Saving',
+            'type': 'saving',
+            'percentage': 100,
+            'categoryIds': ['savings']
+          },
         ],
       },
       'draft': null,
@@ -37,12 +45,18 @@ void main() {
       categories: [category],
       goals: [
         Goal(
-          id: 'active', name: 'Active', targetPiastres: 10000,
-          categoryId: 'savings', createdAt: DateTime(2026, 1, 1),
+          id: 'active',
+          name: 'Active',
+          targetPiastres: 10000,
+          categoryId: 'savings',
+          createdAt: DateTime(2026, 1, 1),
         ),
         Goal(
-          id: 'archived', name: 'Archived', targetPiastres: 10000,
-          categoryId: 'savings', createdAt: DateTime(2026, 1, 1),
+          id: 'archived',
+          name: 'Archived',
+          targetPiastres: 10000,
+          categoryId: 'savings',
+          createdAt: DateTime(2026, 1, 1),
           isArchived: true,
         ),
       ],

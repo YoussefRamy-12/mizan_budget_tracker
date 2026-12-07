@@ -85,7 +85,8 @@ void main() {
     expect(upgraded['settings'], v4Payload()['settings']);
   });
 
-  test('v4 to v5 migration is idempotent and keeps original snapshot', () async {
+  test('v4 to v5 migration is idempotent and keeps original snapshot',
+      () async {
     final original = jsonEncode(v4Payload());
     SharedPreferences.setMockInitialValues({
       SharedPreferencesBudgetDataSource.storageKey: original,
@@ -108,8 +109,8 @@ void main() {
         upgraded);
   });
 
-
-  test('unknown future schema is refused without touching its payload', () async {
+  test('unknown future schema is refused without touching its payload',
+      () async {
     final future = jsonEncode({
       'schemaVersion': 6,
       'categories': [],
@@ -126,8 +127,8 @@ void main() {
     final storage = SharedPreferencesBudgetDataSource(prefs);
 
     await expectLater(storage.loadState(), throwsA(isA<StorageFailure>()));
-    expect(prefs.getString(SharedPreferencesBudgetDataSource.storageKey),
-        future);
+    expect(
+        prefs.getString(SharedPreferencesBudgetDataSource.storageKey), future);
     expect(
       prefs.getString(SharedPreferencesBudgetDataSource.preV5SnapshotKey),
       isNull,
@@ -144,8 +145,8 @@ void main() {
     final storage = SharedPreferencesBudgetDataSource(prefs);
 
     await expectLater(storage.loadState(), throwsA(isA<StorageFailure>()));
-    expect(prefs.getString(SharedPreferencesBudgetDataSource.storageKey),
-        corrupt);
+    expect(
+        prefs.getString(SharedPreferencesBudgetDataSource.storageKey), corrupt);
     expect(
       prefs.getString(SharedPreferencesBudgetDataSource.preV5SnapshotKey),
       isNull,

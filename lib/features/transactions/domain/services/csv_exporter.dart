@@ -73,7 +73,9 @@ abstract final class CsvExporter {
           protectSpreadsheetText(transaction.note),
           transaction.recurringRuleId == null ? 'no' : 'yes',
           protectSpreadsheetText(
-            transaction.goalId == null ? '' : goalsById[transaction.goalId] ?? '',
+            transaction.goalId == null
+                ? ''
+                : goalsById[transaction.goalId] ?? '',
           ),
         ].map(encodeField).join(','),
     ];

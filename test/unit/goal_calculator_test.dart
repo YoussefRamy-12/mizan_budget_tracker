@@ -88,7 +88,8 @@ void main() {
     expect(leapFebruary.monthsLeft, 2);
   });
 
-  test('uses linear expectation or current-month contribution for on-track', () {
+  test('uses linear expectation or current-month contribution for on-track',
+      () {
     final target = goal(
       target: 5900,
       createdAt: DateTime(2026, 1, 1),
@@ -108,7 +109,6 @@ void main() {
     );
     expect(monthly.status, GoalStatus.onTrack);
   });
-
 
   test('suggested monthly amount rounds up using integer piastres', () {
     final result = GoalCalculator.calculate(

@@ -57,9 +57,11 @@ class GoalRepositoryImpl implements GoalRepository {
   }) async {
     final state = await _storage.loadState();
     final savingIds = _savingCategoryIds(state);
-    final resolvedCategoryId = categoryId ?? (savingIds.isEmpty ? null : savingIds.first);
+    final resolvedCategoryId =
+        categoryId ?? (savingIds.isEmpty ? null : savingIds.first);
     if (resolvedCategoryId == null || !savingIds.contains(resolvedCategoryId)) {
-      throw StateError('No available saving category can receive goal contributions.');
+      throw StateError(
+          'No available saving category can receive goal contributions.');
     }
     final goal = Goal(
       id: id,
@@ -112,8 +114,8 @@ class GoalRepositoryImpl implements GoalRepository {
     final state = await _storage.loadState();
     final index = state.goals.indexWhere((goal) => goal.id == id);
     if (index < 0) throw ArgumentError('Goal $id not found.');
-    final goals = [...state.goals]
-      ..[index] = state.goals[index].copyWith(isArchived: isArchived);
+    final goals = [...state.goals]..[index] =
+        state.goals[index].copyWith(isArchived: isArchived);
     await _storage.saveState(state.copyWith(goals: goals));
   }
 
@@ -136,7 +138,8 @@ class GoalRepositoryImpl implements GoalRepository {
     );
     final categoryId = _resolveCategory(goal, state);
     if (categoryId == null) {
-      throw StateError('This goal has no available saving category for new contributions.');
+      throw StateError(
+          'This goal has no available saving category for new contributions.');
     }
     final id = transactionId ?? date.microsecondsSinceEpoch.toString();
     if (state.transactions.any((tx) => tx.id == id)) {

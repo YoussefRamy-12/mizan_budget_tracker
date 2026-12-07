@@ -248,8 +248,7 @@ abstract final class BackupParser {
       transactions.add(MoneyTransaction.fromJson(row));
     }
 
-    if ((sourceVersion >= 3) &&
-        data['settings'] is! Map) {
+    if ((sourceVersion >= 3) && data['settings'] is! Map) {
       throw const ValidationFailure(
           'Backup v3, v4, or v5 must contain a settings object.');
     }
@@ -284,7 +283,8 @@ abstract final class BackupParser {
     if (sourceVersion >= 4) {
       final rawRules = data['recurringRules'];
       if (rawRules is! List) {
-        throw const ValidationFailure('Backup v4 or v5 must contain recurringRules.');
+        throw const ValidationFailure(
+            'Backup v4 or v5 must contain recurringRules.');
       }
       final ruleIds = <String>{};
       for (var i = 0; i < rawRules.length; i++) {

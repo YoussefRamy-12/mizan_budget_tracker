@@ -132,7 +132,6 @@ void main() {
     expect(result.content, contains('"\'=HYPERLINK(""x"",""y""),memo"'));
   });
 
-
   test('appends protected goal name after recurring column', () {
     final goal = Goal(
       id: 'g1',

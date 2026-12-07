@@ -15,18 +15,29 @@ void main() {
   late GoalRepositoryImpl repository;
 
   const saveA = BudgetCategory.minorUnits(
-    id: 'save-a', name: 'Savings A', iconCode: 1, colorValue: 1,
+    id: 'save-a',
+    name: 'Savings A',
+    iconCode: 1,
+    colorValue: 1,
     monthlyLimitMinorUnits: 0,
   );
   const saveB = BudgetCategory.minorUnits(
-    id: 'save-b', name: 'Savings B', iconCode: 2, colorValue: 2,
+    id: 'save-b',
+    name: 'Savings B',
+    iconCode: 2,
+    colorValue: 2,
     monthlyLimitMinorUnits: 0,
   );
   const plan = {
     'name': 'Test plan',
     'buckets': [
-      {'id': 'saving', 'name': 'Saving', 'type': 'saving',
-        'percentage': 100, 'categoryIds': ['save-a', 'save-b']},
+      {
+        'id': 'saving',
+        'name': 'Saving',
+        'type': 'saving',
+        'percentage': 100,
+        'categoryIds': ['save-a', 'save-b']
+      },
     ],
   };
 
@@ -39,9 +50,12 @@ void main() {
     await storage.saveState(initial.copyWith(
       categories: const [saveA, saveB],
       settings: const {
-        'setupCompleted': true, 'setupStep': 'finish',
-        'monthlyIncomeMinor': 100000, 'currency': 'EGP',
-        'plan': plan, 'draft': null,
+        'setupCompleted': true,
+        'setupStep': 'finish',
+        'monthlyIncomeMinor': 100000,
+        'currency': 'EGP',
+        'plan': plan,
+        'draft': null,
       },
     ));
   });
@@ -57,10 +71,11 @@ void main() {
     expect((await repository.getGoals()).single.id, 'g1');
   });
 
-
   test('updates goal metadata through a fresh read', () async {
     final created = await repository.createGoal(
-      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      id: 'g1',
+      name: 'Emergency fund',
+      targetPiastres: 100000,
       createdAt: DateTime(2026, 12, 1),
     );
     await repository.updateGoal(created.copyWith(
@@ -74,29 +89,39 @@ void main() {
     expect(updated.targetDate, DateTime(2027, 12, 31));
   });
 
-  test('deleting a linked transaction reduces derived progress automatically', () async {
+  test('deleting a linked transaction reduces derived progress automatically',
+      () async {
     final created = await repository.createGoal(
-      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      id: 'g1',
+      name: 'Emergency fund',
+      targetPiastres: 100000,
       createdAt: DateTime(2026, 12, 1),
     );
     await repository.addContribution(
-      goalId: 'g1', amountPiastres: 2500,
-      date: DateTime(2026, 12, 2), transactionId: 'contribution-1',
+      goalId: 'g1',
+      amountPiastres: 2500,
+      date: DateTime(2026, 12, 2),
+      transactionId: 'contribution-1',
     );
     final transactionRepository = TransactionRepositoryImpl(storage);
     await transactionRepository.deleteTransaction('contribution-1');
     final state = await storage.loadState();
     final progress = GoalCalculator.calculate(
-      goal: created, transactions: state.transactions,
-      now: DateTime(2026, 12, 3), resolvedCategoryId: 'save-a',
+      goal: created,
+      transactions: state.transactions,
+      now: DateTime(2026, 12, 3),
+      resolvedCategoryId: 'save-a',
     );
     expect(progress.savedPiastres, 0);
     expect(progress.remainingPiastres, 100000);
   });
 
-  test('contribution creates a normal saving expense linked to the goal', () async {
+  test('contribution creates a normal saving expense linked to the goal',
+      () async {
     final created = await repository.createGoal(
-      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      id: 'g1',
+      name: 'Emergency fund',
+      targetPiastres: 100000,
       createdAt: DateTime(2026, 12, 1),
     );
     final tx = await repository.addContribution(
@@ -112,8 +137,10 @@ void main() {
     expect(tx.note, 'Monthly deposit');
     final state = await storage.loadState();
     final progress = GoalCalculator.calculate(
-      goal: created, transactions: state.transactions,
-      now: DateTime(2026, 12, 3), resolvedCategoryId: 'save-a',
+      goal: created,
+      transactions: state.transactions,
+      now: DateTime(2026, 12, 3),
+      resolvedCategoryId: 'save-a',
     );
     expect(progress.savedPiastres, 2500);
     expect(progress.contributedThisMonth, 2500);
@@ -121,12 +148,16 @@ void main() {
 
   test('deleting goal detaches transactions without deleting them', () async {
     await repository.createGoal(
-      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      id: 'g1',
+      name: 'Emergency fund',
+      targetPiastres: 100000,
       createdAt: DateTime(2026, 12, 1),
     );
     await repository.addContribution(
-      goalId: 'g1', amountPiastres: 1000,
-      date: DateTime(2026, 12, 2), transactionId: 'tx-1',
+      goalId: 'g1',
+      amountPiastres: 1000,
+      date: DateTime(2026, 12, 2),
+      transactionId: 'tx-1',
     );
     await repository.deleteGoal('g1');
     final state = await storage.loadState();
@@ -138,12 +169,16 @@ void main() {
 
   test('archive and unarchive do not touch linked transactions', () async {
     await repository.createGoal(
-      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      id: 'g1',
+      name: 'Emergency fund',
+      targetPiastres: 100000,
       createdAt: DateTime(2026, 12, 1),
     );
     await repository.addContribution(
-      goalId: 'g1', amountPiastres: 1000,
-      date: DateTime(2026, 12, 2), transactionId: 'tx-1',
+      goalId: 'g1',
+      amountPiastres: 1000,
+      date: DateTime(2026, 12, 2),
+      transactionId: 'tx-1',
     );
     await repository.setArchived('g1', true);
     expect((await storage.loadState()).transactions.single.goalId, 'g1');
@@ -152,24 +187,35 @@ void main() {
     expect((await repository.getGoals()).single.isArchived, isFalse);
   });
 
-  test('deleted category falls back to first remaining saving category', () async {
+  test('deleted category falls back to first remaining saving category',
+      () async {
     final created = await repository.createGoal(
-      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      id: 'g1',
+      name: 'Emergency fund',
+      targetPiastres: 100000,
       createdAt: DateTime(2026, 12, 1),
     );
     var state = await storage.loadState();
     await storage.saveState(state.copyWith(
       categories: const [saveB],
       settings: const {
-        'setupCompleted': true, 'setupStep': 'finish',
-        'monthlyIncomeMinor': 100000, 'currency': 'EGP',
+        'setupCompleted': true,
+        'setupStep': 'finish',
+        'monthlyIncomeMinor': 100000,
+        'currency': 'EGP',
         'plan': {
           'name': 'Test plan',
           'buckets': [
-            {'id': 'saving', 'name': 'Saving', 'type': 'saving',
-              'percentage': 100, 'categoryIds': ['save-b']},
+            {
+              'id': 'saving',
+              'name': 'Saving',
+              'type': 'saving',
+              'percentage': 100,
+              'categoryIds': ['save-b']
+            },
           ],
-        }, 'draft': null,
+        },
+        'draft': null,
       },
     ));
     final resolved = (await repository.getGoals()).single;
@@ -177,30 +223,43 @@ void main() {
     expect(resolved.categoryId, 'save-b');
   });
 
-  test('goal cannot receive contributions when no saving category remains', () async {
+  test('goal cannot receive contributions when no saving category remains',
+      () async {
     await repository.createGoal(
-      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      id: 'g1',
+      name: 'Emergency fund',
+      targetPiastres: 100000,
       createdAt: DateTime(2026, 12, 1),
     );
     final state = await storage.loadState();
     await storage.saveState(state.copyWith(
       categories: const [saveA],
       settings: const {
-        'setupCompleted': true, 'setupStep': 'finish',
-        'monthlyIncomeMinor': 100000, 'currency': 'EGP',
+        'setupCompleted': true,
+        'setupStep': 'finish',
+        'monthlyIncomeMinor': 100000,
+        'currency': 'EGP',
         'plan': {
           'name': 'Spending only',
           'buckets': [
-            {'id': 'spending', 'name': 'Spending', 'type': 'spending',
-              'percentage': 100, 'categoryIds': ['save-a']},
+            {
+              'id': 'spending',
+              'name': 'Spending',
+              'type': 'spending',
+              'percentage': 100,
+              'categoryIds': ['save-a']
+            },
           ],
-        }, 'draft': null,
+        },
+        'draft': null,
       },
     ));
     await expectLater(
       repository.addContribution(
-        goalId: 'g1', amountPiastres: 1000,
-        date: DateTime(2026, 12, 2), transactionId: 'tx-no-category',
+        goalId: 'g1',
+        amountPiastres: 1000,
+        date: DateTime(2026, 12, 2),
+        transactionId: 'tx-no-category',
       ),
       throwsStateError,
     );

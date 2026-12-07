@@ -11,20 +11,33 @@ import 'package:budget_glass/features/categories/domain/entities/budget_category
 Map<String, dynamic> legacyBackup(int version) {
   final data = <String, dynamic>{
     'categories': [
-      {'id': 'savings', 'name': 'Savings', 'iconCode': 1,
-        'colorValue': 1, 'monthlyLimit': version == 1 ? 0.0 : 0},
+      {
+        'id': 'savings',
+        'name': 'Savings',
+        'iconCode': 1,
+        'colorValue': 1,
+        'monthlyLimit': version == 1 ? 0.0 : 0
+      },
     ],
     'transactions': [
-      {'id': 'tx-1', 'title': 'Deposit', 'categoryId': 'savings',
+      {
+        'id': 'tx-1',
+        'title': 'Deposit',
+        'categoryId': 'savings',
         'amount': version == 1 ? 12.5 : 1250,
-        'type': 'expense', 'date': '2026-12-01T00:00:00.000'},
+        'type': 'expense',
+        'date': '2026-12-01T00:00:00.000'
+      },
     ],
   };
   if (version >= 3) {
     data['settings'] = {
-      'setupCompleted': true, 'setupStep': 'finish',
-      'monthlyIncomeMinor': 100000, 'currency': 'EGP',
-      'plan': null, 'draft': null,
+      'setupCompleted': true,
+      'setupStep': 'finish',
+      'monthlyIncomeMinor': 100000,
+      'currency': 'EGP',
+      'plan': null,
+      'draft': null,
     };
   }
   if (version >= 4) data['recurringRules'] = [];
@@ -38,7 +51,10 @@ Map<String, dynamic> legacyBackup(int version) {
 
 void main() {
   final category = BudgetCategory.minorUnits(
-    id: 'savings', name: 'Savings', iconCode: 1, colorValue: 1,
+    id: 'savings',
+    name: 'Savings',
+    iconCode: 1,
+    colorValue: 1,
     monthlyLimitMinorUnits: 0,
   );
   final goal = Goal(
@@ -52,12 +68,18 @@ void main() {
 
   test('v5 backup round trip preserves goals and goal-linked transactions', () {
     final tx = MoneyTransaction.minorUnits(
-      id: 'tx-1', title: 'Deposit', categoryId: 'savings',
-      amountMinorUnits: 2500, type: TxType.expense,
-      date: DateTime(2026, 12, 1), goalId: goal.id,
+      id: 'tx-1',
+      title: 'Deposit',
+      categoryId: 'savings',
+      amountMinorUnits: 2500,
+      type: TxType.expense,
+      date: DateTime(2026, 12, 1),
+      goalId: goal.id,
     );
     final json = BackupParser.serializeBackup(
-      categories: [category], transactions: [tx], goals: [goal],
+      categories: [category],
+      transactions: [tx],
+      goals: [goal],
     );
     final parsed = BackupParser.parseAndValidate(json);
     expect(parsed.version, 5);
@@ -79,40 +101,56 @@ void main() {
     }
   });
 
-  test('rejects duplicate goal IDs and unknown transaction goal references', () {
+  test('rejects duplicate goal IDs and unknown transaction goal references',
+      () {
     final duplicate = {
-      'version': 5, 'app': 'mizan', 'exportedAt': '2026-12-01T10:00:00.000',
+      'version': 5,
+      'app': 'mizan',
+      'exportedAt': '2026-12-01T10:00:00.000',
       'data': {
         'categories': [category.toJson()],
         'transactions': [],
         'recurringRules': [],
         'goals': [goal.toJson(), goal.toJson()],
         'settings': {
-          'setupCompleted': true, 'setupStep': 'finish',
-          'monthlyIncomeMinor': 0, 'currency': 'EGP',
-          'plan': null, 'draft': null,
+          'setupCompleted': true,
+          'setupStep': 'finish',
+          'monthlyIncomeMinor': 0,
+          'currency': 'EGP',
+          'plan': null,
+          'draft': null,
         },
       },
     };
     expect(
       () => BackupParser.parseAndValidate(jsonEncode(duplicate)),
       throwsA(isA<ValidationFailure>().having(
-        (error) => error.message, 'message', contains('Duplicate goal ID'),
+        (error) => error.message,
+        'message',
+        contains('Duplicate goal ID'),
       )),
     );
 
     final orphan = MoneyTransaction.minorUnits(
-      id: 'orphan', title: 'Deposit', categoryId: 'savings',
-      amountMinorUnits: 100, type: TxType.expense,
-      date: DateTime(2026, 12, 1), goalId: 'missing',
+      id: 'orphan',
+      title: 'Deposit',
+      categoryId: 'savings',
+      amountMinorUnits: 100,
+      type: TxType.expense,
+      date: DateTime(2026, 12, 1),
+      goalId: 'missing',
     );
     final invalid = jsonDecode(BackupParser.serializeBackup(
-      categories: [category], transactions: [orphan], goals: [goal],
+      categories: [category],
+      transactions: [orphan],
+      goals: [goal],
     )) as Map<String, dynamic>;
     expect(
       () => BackupParser.parseAndValidate(jsonEncode(invalid)),
       throwsA(isA<ValidationFailure>().having(
-        (error) => error.message, 'message', contains('unknown goal'),
+        (error) => error.message,
+        'message',
+        contains('unknown goal'),
       )),
     );
   });
@@ -125,16 +163,21 @@ void main() {
     ];
     for (final invalidGoal in invalidTargets) {
       final payload = jsonDecode(BackupParser.serializeBackup(
-        categories: [category], transactions: [], goals: [invalidGoal],
+        categories: [category],
+        transactions: [],
+        goals: [invalidGoal],
       )) as Map<String, dynamic>;
       expect(
         () => BackupParser.parseAndValidate(jsonEncode(payload)),
         throwsA(isA<ValidationFailure>()),
       );
     }
-    final longName = goal.copyWith(name: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
+    final longName =
+        goal.copyWith(name: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
     final payload = jsonDecode(BackupParser.serializeBackup(
-      categories: [category], transactions: [], goals: [longName],
+      categories: [category],
+      transactions: [],
+      goals: [longName],
     )) as Map<String, dynamic>;
     expect(
       () => BackupParser.parseAndValidate(jsonEncode(payload)),
@@ -143,27 +186,42 @@ void main() {
   });
 
   test('goal records are included in the shared 50,000-record import cap', () {
-    final goals = List.generate(50000, (index) => {
-      'id': 'g$index', 'name': 'Goal', 'targetPiastres': 1,
-      'targetDate': null, 'categoryId': 'savings',
-      'createdAt': '2026-01-01', 'isArchived': false,
-    });
+    final goals = List.generate(
+        50000,
+        (index) => {
+              'id': 'g$index',
+              'name': 'Goal',
+              'targetPiastres': 1,
+              'targetDate': null,
+              'categoryId': 'savings',
+              'createdAt': '2026-01-01',
+              'isArchived': false,
+            });
     final payload = {
-      'version': 5, 'app': 'mizan', 'exportedAt': '2026-12-01T10:00:00.000',
+      'version': 5,
+      'app': 'mizan',
+      'exportedAt': '2026-12-01T10:00:00.000',
       'data': {
-        'categories': [category.toJson()], 'transactions': [],
-        'recurringRules': [], 'goals': goals,
+        'categories': [category.toJson()],
+        'transactions': [],
+        'recurringRules': [],
+        'goals': goals,
         'settings': {
-          'setupCompleted': true, 'setupStep': 'finish',
-          'monthlyIncomeMinor': 0, 'currency': 'EGP',
-          'plan': null, 'draft': null,
+          'setupCompleted': true,
+          'setupStep': 'finish',
+          'monthlyIncomeMinor': 0,
+          'currency': 'EGP',
+          'plan': null,
+          'draft': null,
         },
       },
     };
     expect(
       () => BackupParser.parseAndValidate(jsonEncode(payload)),
       throwsA(isA<ValidationFailure>().having(
-        (error) => error.message, 'message', contains('too many records'),
+        (error) => error.message,
+        'message',
+        contains('too many records'),
       )),
     );
   });

@@ -108,7 +108,8 @@ class BackupService {
       );
     }
 
-    final incomingRuleIds = incomingBackup.recurringRules.map((r) => r.id).toSet();
+    final incomingRuleIds =
+        incomingBackup.recurringRules.map((r) => r.id).toSet();
     final incomingGoalIds = incomingBackup.goals.map((g) => g.id).toSet();
     return (
       recurringRuleCount: state.recurringRules

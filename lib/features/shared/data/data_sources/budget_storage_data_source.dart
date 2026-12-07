@@ -511,8 +511,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           (goalId is! String ||
               !goalIds.contains(goalId) ||
               row['type'] != 'expense')) {
-        throw const FormatException(
-            'Transaction references an unknown goal');
+        throw const FormatException('Transaction references an unknown goal');
       }
     }
   }
@@ -531,7 +530,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
                 RecurringRule.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList(),
         goals: (map['goals'] as List)
-            .map((item) => Goal.fromJson(Map<String, dynamic>.from(item as Map)))
+            .map(
+                (item) => Goal.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList(),
         settings: _normalizedSettings(map['settings']),
       );

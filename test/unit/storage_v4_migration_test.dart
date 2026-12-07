@@ -7,7 +7,8 @@ import 'package:budget_glass/features/shared/data/data_sources/budget_storage_da
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('schema v3 migrates through v4 into schema v5 with exact backups', () async {
+  test('schema v3 migrates through v4 into schema v5 with exact backups',
+      () async {
     final original = jsonEncode({
       'schemaVersion': 3,
       'categories': [

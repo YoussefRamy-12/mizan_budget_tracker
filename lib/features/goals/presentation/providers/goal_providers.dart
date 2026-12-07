@@ -24,9 +24,8 @@ final allGoalProgressProvider = FutureProvider<List<GoalProgress>>((ref) async {
         : savingIds.isEmpty
             ? null
             : savingIds.first;
-    final effectiveGoal = resolved == null
-        ? goal
-        : goal.copyWith(categoryId: resolved);
+    final effectiveGoal =
+        resolved == null ? goal : goal.copyWith(categoryId: resolved);
     return GoalCalculator.calculate(
       goal: effectiveGoal,
       transactions: state.transactions,
@@ -36,9 +35,11 @@ final allGoalProgressProvider = FutureProvider<List<GoalProgress>>((ref) async {
   }).toList();
 });
 
-final activeGoalProgressProvider = Provider<AsyncValue<List<GoalProgress>>>((ref) {
+final activeGoalProgressProvider =
+    Provider<AsyncValue<List<GoalProgress>>>((ref) {
   return ref.watch(allGoalProgressProvider).whenData(
-        (goals) => goals.where((progress) => !progress.goal.isArchived).toList(),
+        (goals) =>
+            goals.where((progress) => !progress.goal.isArchived).toList(),
       );
 });
 
