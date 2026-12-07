@@ -6,6 +6,7 @@ import '../../../../core/money/money_units.dart';
 import '../../../categories/domain/entities/budget_category.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
 import '../../../recurring/domain/entities/recurring_rule.dart';
+import '../../../goals/domain/entities/goal.dart';
 
 @immutable
 class BudgetStoredState {
@@ -13,6 +14,7 @@ class BudgetStoredState {
     required this.categories,
     required this.transactions,
     this.recurringRules = const [],
+    this.goals = const [],
     this.settings = const {
       'setupCompleted': false,
       'setupStep': 'welcome',
@@ -26,18 +28,21 @@ class BudgetStoredState {
   final List<BudgetCategory> categories;
   final List<MoneyTransaction> transactions;
   final List<RecurringRule> recurringRules;
+  final List<Goal> goals;
   final Map<String, dynamic> settings;
 
   BudgetStoredState copyWith({
     List<BudgetCategory>? categories,
     List<MoneyTransaction>? transactions,
     List<RecurringRule>? recurringRules,
+    List<Goal>? goals,
     Map<String, dynamic>? settings,
   }) =>
       BudgetStoredState(
         categories: categories ?? this.categories,
         transactions: transactions ?? this.transactions,
         recurringRules: recurringRules ?? this.recurringRules,
+        goals: goals ?? this.goals,
         settings: settings ?? this.settings,
       );
 }
@@ -47,24 +52,61 @@ abstract class BudgetStorageDataSource {
   Future<void> saveState(BudgetStoredState state);
 }
 
+/// Minimal string-storage seam. SharedPreferences remains the production
+/// default; tests can inject a deterministic backend for failure scenarios.
+abstract interface class BudgetStorageBackend {
+  Future<void> reload();
+  String? getString(String key);
+  Future<bool> setString(String key, String value);
+  Future<bool> remove(String key);
+}
+
+class SharedPreferencesBudgetStorageBackend implements BudgetStorageBackend {
+  SharedPreferencesBudgetStorageBackend(this._preferences);
+
+  final SharedPreferences _preferences;
+
+  @override
+  Future<void> reload() => _preferences.reload();
+
+  @override
+  String? getString(String key) => _preferences.getString(key);
+
+  @override
+  Future<bool> setString(String key, String value) =>
+      _preferences.setString(key, value);
+
+  @override
+  Future<bool> remove(String key) => _preferences.remove(key);
+}
+
 class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
-  SharedPreferencesBudgetDataSource(this._prefs);
-  final SharedPreferences _prefs;
+  SharedPreferencesBudgetDataSource(
+    SharedPreferences preferences, {
+    BudgetStorageBackend? backend,
+  }) : _storage = backend ?? SharedPreferencesBudgetStorageBackend(preferences);
+
+  /// Creates a data source with an injected backend, primarily for tests.
+  SharedPreferencesBudgetDataSource.withBackend(this._storage);
+
+  final BudgetStorageBackend _storage;
   static const String storageKey = 'mizan_budget_state_v1';
   // SharedPreferences web prefixes keys in localStorage with "flutter.".
   static const String browserStorageKey = 'flutter.mizan_budget_state_v1';
-  static const int currentSchemaVersion = 4;
+  static const int currentSchemaVersion = 5;
   static const String recoverySnapshotKey =
       'mizan_budget_state_v1_pre_v2_snapshot';
   static const String preV3SnapshotKey =
       'mizan_budget_state_v1_pre_v3_snapshot';
   static const String preV4SnapshotKey =
       'mizan_budget_state_v1_pre_v4_snapshot';
+  static const String preV5SnapshotKey =
+      'mizan_budget_state_v1_pre_v5_snapshot';
 
   @override
   Future<BudgetStoredState> loadState() async {
-    await _prefs.reload();
-    final raw = _prefs.getString(storageKey);
+    await _storage.reload();
+    final raw = _storage.getString(storageKey);
     if (raw == null) {
       const fresh = BudgetStoredState(
         categories: [],
@@ -107,7 +149,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       if (version == 1) {
         final migratedV2 = _migrateV1(map);
         _validateV2(migratedV2);
-        if (_prefs.getString(recoverySnapshotKey) == null) {
+        if (_storage.getString(recoverySnapshotKey) == null) {
           await _saveSnapshot(recoverySnapshotKey, raw);
         }
         map = migratedV2;
@@ -117,7 +159,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
       if (version == 2) {
         _validateV2(map);
-        if (_prefs.getString(preV3SnapshotKey) == null) {
+        if (_storage.getString(preV3SnapshotKey) == null) {
           // The exact source payload is retained before the v2 -> v3 write.
           await _saveSnapshot(preV3SnapshotKey, migrationRaw);
         }
@@ -125,7 +167,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
         // installation regardless of whether its category list is empty.
         final upgraded = <String, dynamic>{
           ...map,
-          'schemaVersion': currentSchemaVersion,
+          'schemaVersion': 3,
           'settings': _defaultSettings(setupCompleted: true),
         };
         _validateV3(upgraded);
@@ -136,29 +178,53 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
       if (version == 3) {
         _validateV3(map);
-        if (_prefs.getString(preV4SnapshotKey) == null) {
+        if (_storage.getString(preV4SnapshotKey) == null) {
           // Preserve the exact pre-upgrade payload before the schema v4 write.
           await _saveSnapshot(preV4SnapshotKey, originalRaw);
         }
         final upgraded = <String, dynamic>{
           ...map,
-          'schemaVersion': currentSchemaVersion,
+          'schemaVersion': 4,
           'recurringRules': <Map<String, dynamic>>[],
         };
         _validateV4(upgraded);
         await _writePayload(upgraded);
-        return _stateFromV4(upgraded);
+        map = upgraded;
+        version = 4;
+        migrationRaw = jsonEncode(upgraded);
+      }
+
+      if (version == 4) {
+        _validateV4(map);
+        if (_storage.getString(preV5SnapshotKey) == null) {
+          // Preserve the exact v4 payload before adding goal metadata.
+          await _saveSnapshot(preV5SnapshotKey, migrationRaw);
+        }
+        final upgradedTransactions = (map['transactions'] as List).map((item) {
+          final row = Map<String, dynamic>.from(item as Map);
+          row.putIfAbsent('goalId', () => null);
+          return row;
+        }).toList();
+        final upgraded = <String, dynamic>{
+          ...map,
+          'schemaVersion': 5,
+          'transactions': upgradedTransactions,
+          'goals': <Map<String, dynamic>>[],
+        };
+        _validateV5(upgraded);
+        await _writePayload(upgraded);
+        return _stateFromV5(upgraded);
       }
 
       if (version != currentSchemaVersion) {
         throw FormatException('Unsupported storage schema version: $version');
       }
-      _validateV4(map);
+      _validateV5(map);
       final settings = _normalizedSettings(map['settings']);
       if (!mapEquals(settings, map['settings'])) {
         map = {...map, 'settings': settings};
       }
-      return _stateFromV4(map);
+      return _stateFromV5(map);
     } on StorageFailure {
       rethrow;
     } catch (error) {
@@ -206,7 +272,7 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
   Future<void> _saveSnapshot(String key, String raw) async {
     try {
-      final saved = await _prefs.setString(key, raw);
+      final saved = await _storage.setString(key, raw);
       if (!saved) {
         throw const StorageFailure(
           'Could not preserve the pre-migration recovery snapshot. Migration was not applied.',
@@ -216,10 +282,11 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       if (error is StorageFailure) rethrow;
       if (_isQuotaExceeded(error)) {
         throw const StorageFailure(
-          'Your browser storage is full. Export a backup and free up storage before migrating your budget.',
+          'Your browser storage is full. Nothing was changed. Export a backup and free up storage before retrying the migration.',
         );
       }
-      throw StorageFailure('Could not save migration snapshot: $error');
+      throw StorageFailure(
+          'Could not save migration snapshot. Migration was not applied and the original data was not changed: $error');
     }
   }
 
@@ -457,7 +524,35 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
     }
   }
 
-  BudgetStoredState _stateFromV4(Map<String, dynamic> map) => BudgetStoredState(
+  void _validateV5(Map<String, dynamic> map) {
+    _validateV4(map);
+    final rawGoals = map['goals'];
+    if (rawGoals is! List) {
+      throw const FormatException('Schema v5 payload must contain goals.');
+    }
+    final goalIds = <String>{};
+    for (final item in rawGoals) {
+      if (item is! Map) {
+        throw const FormatException('Corrupted goal entry');
+      }
+      final goal = Goal.fromJson(Map<String, dynamic>.from(item));
+      if (!goalIds.add(goal.id)) {
+        throw const FormatException('Duplicate goal ID');
+      }
+    }
+    for (final item in map['transactions'] as List) {
+      final row = item as Map;
+      final goalId = row['goalId'];
+      if (goalId != null &&
+          (goalId is! String ||
+              !goalIds.contains(goalId) ||
+              row['type'] != 'expense')) {
+        throw const FormatException('Transaction references an unknown goal');
+      }
+    }
+  }
+
+  BudgetStoredState _stateFromV5(Map<String, dynamic> map) => BudgetStoredState(
         categories: (map['categories'] as List)
             .map((item) =>
                 BudgetCategory.fromJson(Map<String, dynamic>.from(item as Map)))
@@ -470,12 +565,16 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
             .map((item) =>
                 RecurringRule.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList(),
+        goals: (map['goals'] as List)
+            .map(
+                (item) => Goal.fromJson(Map<String, dynamic>.from(item as Map)))
+            .toList(),
         settings: _normalizedSettings(map['settings']),
       );
 
   Future<void> _writePayload(Map<String, dynamic> payload) async {
     try {
-      final ok = await _prefs.setString(storageKey, jsonEncode(payload));
+      final ok = await _storage.setString(storageKey, jsonEncode(payload));
       if (!ok) throw const StorageFailure('Failed to persist budget state');
     } catch (error) {
       if (error is StorageFailure) rethrow;
@@ -497,8 +596,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
 
   @override
   Future<void> saveState(BudgetStoredState state) async {
-    await _prefs.reload();
-    final raw = _prefs.getString(storageKey);
+    await _storage.reload();
+    final raw = _storage.getString(storageKey);
     if (raw != null) {
       final decoded = jsonDecode(raw);
       if (decoded is Map) {
@@ -515,9 +614,10 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
       'categories': state.categories.map((e) => e.toJson()).toList(),
       'transactions': state.transactions.map((e) => e.toJson()).toList(),
       'recurringRules': state.recurringRules.map((e) => e.toJson()).toList(),
+      'goals': state.goals.map((e) => e.toJson()).toList(),
       'settings': _normalizedSettings(state.settings),
     };
-    _validateV4(payload);
+    _validateV5(payload);
     await _writePayload(payload);
   }
 }

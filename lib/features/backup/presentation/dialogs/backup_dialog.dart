@@ -195,20 +195,22 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
       final service = ref.read(backupServiceProvider);
 
       if (backup.version < BackupData.currentVersion) {
-        final recurringRuleCount =
-            await service.savePreRestoreConfirmationSnapshot();
+        final removedCounts =
+            await service.savePreRestoreConfirmationSnapshot(backup);
         if (!mounted) return;
 
-        final ruleCountLabel = recurringRuleCount == 1
+        final ruleCountLabel = removedCounts.recurringRuleCount == 1
             ? '1 recurring rule'
-            : '$recurringRuleCount recurring rules';
+            : '${removedCounts.recurringRuleCount} recurring rules';
+        final goalCountLabel = removedCounts.goalCount == 1
+            ? '1 goal'
+            : '${removedCounts.goalCount} goals';
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: const Text('Restore legacy backup?'),
             content: Text(
-              'This v${backup.version} backup does not include recurring rules. '
-              'Restoring it will remove $ruleCountLabel from this device. '
+              'Restoring this v${backup.version} backup will remove $ruleCountLabel and $goalCountLabel from this device. '
               'A safety snapshot of your current data has been saved. Continue?',
             ),
             actions: [
@@ -485,7 +487,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Export all transactions, recurring rules, categories, and budgets stored on this device into a standardized JSON backup file.',
+                          'Export all transactions, goals, recurring rules, categories, and budgets stored on this device into a standardized JSON backup file.',
                           style: TextStyle(
                             fontSize: 13,
                             color:
@@ -521,7 +523,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                               const SizedBox(height: 6),
                               Text('• Categories: ${categories.length}'),
                               Text('• Transactions: ${transactions.length}'),
-                              const Text('• Format: Mizan Backup v4 (JSON)'),
+                              const Text('• Format: Mizan Backup v5 (JSON)'),
                             ],
                           ),
                         ),
@@ -588,7 +590,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                             controller: _pasteCtrl,
                             maxLines: 4,
                             decoration: const InputDecoration(
-                              hintText: 'Paste {"version": 4, ...} here',
+                              hintText: 'Paste {"version": 5, ...} here',
                               contentPadding: EdgeInsets.all(10),
                             ),
                           ),

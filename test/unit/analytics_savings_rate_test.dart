@@ -22,6 +22,7 @@ void main() {
         amountMinorUnits: 200000,
         type: TxType.expense,
         date: DateTime(2026, 12, 2),
+        goalId: 'goal-1',
       ),
       MoneyTransaction.minorUnits(
         id: 'investment',

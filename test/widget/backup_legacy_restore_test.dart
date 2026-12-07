@@ -7,6 +7,7 @@ import 'package:budget_glass/features/backup/presentation/dialogs/backup_dialog.
 import 'package:budget_glass/features/backup/presentation/providers/backup_providers.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/recurring/domain/entities/recurring_rule.dart';
+import 'package:budget_glass/features/goals/domain/entities/goal.dart';
 import 'package:budget_glass/features/shared/data/data_sources/budget_storage_data_source.dart';
 import 'package:budget_glass/features/shared/presentation/providers/storage_providers.dart';
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
@@ -31,6 +32,13 @@ void main() {
     frequency: RecurrenceFrequency.monthly,
     startDate: DateTime(2026, 12, 1),
     lastPostedDate: DateTime(2026, 11, 30),
+  );
+  final originalGoal = Goal(
+    id: 'goal-current',
+    name: 'Emergency fund',
+    targetPiastres: 100000,
+    categoryId: 'food',
+    createdAt: DateTime(2026, 1, 1),
   );
   final originalTransaction = MoneyTransaction.minorUnits(
     id: 'existing-transaction',
@@ -79,6 +87,7 @@ void main() {
       categories: const [originalCategory],
       transactions: [originalTransaction],
       recurringRules: [originalRule],
+      goals: [originalGoal],
       settings: const {
         'setupCompleted': true,
         'setupStep': 'finish',
@@ -140,6 +149,7 @@ void main() {
 
     expect(find.text('Restore legacy backup?'), findsOneWidget);
     expect(find.textContaining('1 recurring rule'), findsOneWidget);
+    expect(find.textContaining('1 goal'), findsOneWidget);
     expect(
       setup.prefs.getString(
         BackupService.pendingRestoreConfirmationSnapshotKey,
@@ -153,6 +163,7 @@ void main() {
 
     final restored = await setup.storage.loadState();
     expect(restored.recurringRules, isEmpty);
+    expect(restored.goals, isEmpty);
     expect(restored.categories.single.id, 'legacy-food');
     expect(
       setup.prefs
@@ -166,6 +177,7 @@ void main() {
     final parsedSnapshot = BackupParser.parseAndValidate(undoSnapshot!);
     expect(parsedSnapshot.recurringRules.single.id, originalRule.id);
     expect(parsedSnapshot.transactions.single.id, originalTransaction.id);
+    expect(parsedSnapshot.goals.single.id, originalGoal.id);
   });
 
   testWidgets('canceling legacy restore leaves all current data unchanged',
@@ -209,6 +221,7 @@ void main() {
     expect(unchanged.categories.single.id, originalCategory.id);
     expect(unchanged.transactions.single.id, originalTransaction.id);
     expect(unchanged.recurringRules.single.id, originalRule.id);
+    expect(unchanged.goals.single.id, originalGoal.id);
     expect(
       setup.prefs.getString(BackupService.restoreSnapshotKey),
       isNull,

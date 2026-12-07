@@ -6,6 +6,7 @@ import '../../../categories/domain/entities/budget_category.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
 import '../../../transactions/domain/validation/transaction_validator.dart';
 import '../../../recurring/domain/entities/recurring_rule.dart';
+import '../../../goals/domain/entities/goal.dart';
 import '../entities/backup_data.dart';
 
 abstract final class BackupParser {
@@ -55,9 +56,10 @@ abstract final class BackupParser {
           (version != 1 &&
               version != 2 &&
               version != 3 &&
+              version != 4 &&
               version != currentVersion)) {
         throw ValidationFailure(
-          'Unsupported backup version: $version. Supported versions are 1, 2 and $currentVersion.',
+          'Unsupported backup version: $version. Supported versions are 1 through $currentVersion.',
         );
       }
       sourceVersion = version;
@@ -97,7 +99,8 @@ abstract final class BackupParser {
                 rawTransactions.length +
                 ((data['recurringRules'] is List)
                     ? (data['recurringRules'] as List).length
-                    : 0) >
+                    : 0) +
+                ((data['goals'] is List) ? (data['goals'] as List).length : 0) >
             maximumRecordCount) {
       throw const ValidationFailure(
         'This backup contains too many records. Maximum supported is 50,000 records.',
@@ -235,13 +238,19 @@ abstract final class BackupParser {
         );
       }
       row['amount'] = amountMinorUnits;
+      if (sourceVersion < 5) row['goalId'] = null;
+      final goalId = row['goalId'];
+      if (sourceVersion == 5 &&
+          goalId != null &&
+          (goalId is! String || goalId.trim().isEmpty || type != 'expense')) {
+        throw ValidationFailure('Transaction "$id" has an invalid goalId.');
+      }
       transactions.add(MoneyTransaction.fromJson(row));
     }
 
-    if ((sourceVersion == 3 || sourceVersion == 4) &&
-        data['settings'] is! Map) {
+    if ((sourceVersion >= 3) && data['settings'] is! Map) {
       throw const ValidationFailure(
-          'Backup v3 or v4 must contain a settings object.');
+          'Backup v3, v4, or v5 must contain a settings object.');
     }
     final importedSettings = data['settings'] is Map
         ? Map<String, dynamic>.from(data['settings'] as Map)
@@ -271,10 +280,11 @@ abstract final class BackupParser {
     importedSettings['currency'] = 'EGP';
     importedSettings['draft'] = null;
     final recurringRules = <RecurringRule>[];
-    if (sourceVersion == 4) {
+    if (sourceVersion >= 4) {
       final rawRules = data['recurringRules'];
       if (rawRules is! List) {
-        throw const ValidationFailure('Backup v4 must contain recurringRules.');
+        throw const ValidationFailure(
+            'Backup v4 or v5 must contain recurringRules.');
       }
       final ruleIds = <String>{};
       for (var i = 0; i < rawRules.length; i++) {
@@ -303,6 +313,46 @@ abstract final class BackupParser {
         recurringRules.add(rule);
       }
     }
+
+    final goals = <Goal>[];
+    if (sourceVersion == 5) {
+      final rawGoals = data['goals'];
+      if (rawGoals is! List) {
+        throw const ValidationFailure('Backup v5 must contain goals.');
+      }
+      final goalIds = <String>{};
+      for (var i = 0; i < rawGoals.length; i++) {
+        final item = rawGoals[i];
+        if (item is! Map) {
+          throw ValidationFailure('Goal at index $i is invalid.');
+        }
+        final Goal goal;
+        try {
+          goal = Goal.fromJson(Map<String, dynamic>.from(item));
+        } on FormatException catch (error) {
+          throw ValidationFailure(
+              'Goal at index $i is invalid: ${error.message}');
+        }
+        if (!goalIds.add(goal.id)) {
+          throw ValidationFailure('Duplicate goal ID "${goal.id}" in backup.');
+        }
+        goals.add(goal);
+      }
+      for (final transaction in transactions) {
+        if (transaction.goalId != null &&
+            !goalIds.contains(transaction.goalId)) {
+          throw ValidationFailure(
+              'Transaction "${transaction.id}" references an unknown goal.');
+        }
+      }
+    } else {
+      for (final transaction in transactions) {
+        if (transaction.goalId != null) {
+          throw const ValidationFailure(
+              'Legacy backups cannot contain goal-linked transactions.');
+        }
+      }
+    }
     return BackupData(
       version: sourceVersion,
       app: app,
@@ -310,6 +360,7 @@ abstract final class BackupParser {
       categories: categories,
       transactions: transactions,
       recurringRules: recurringRules,
+      goals: goals,
       settings: importedSettings,
     );
   }
@@ -331,7 +382,7 @@ abstract final class BackupParser {
   }) {
     if (value is! int) {
       throw ValidationFailure(
-        '$field must be integer piastres in backup v2, v3, or v4.',
+        '$field must be integer piastres in backup v2 through v5.',
       );
     }
     if (enforceMaximum &&
@@ -345,6 +396,7 @@ abstract final class BackupParser {
     required List<BudgetCategory> categories,
     required List<MoneyTransaction> transactions,
     List<RecurringRule> recurringRules = const [],
+    List<Goal> goals = const [],
     Map<String, dynamic> settings = const {
       'setupCompleted': true,
       'setupStep': 'finish',
@@ -361,6 +413,7 @@ abstract final class BackupParser {
       categories: categories,
       transactions: transactions,
       recurringRules: recurringRules,
+      goals: goals,
       settings: settings,
     );
     return const JsonEncoder.withIndent('  ').convert(backup.toJson());

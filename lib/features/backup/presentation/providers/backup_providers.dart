@@ -8,6 +8,7 @@ import '../../../shared/data/data_sources/budget_storage_data_source.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../recurring/presentation/providers/recurring_providers.dart';
+import '../../../goals/presentation/providers/goal_providers.dart';
 import '../../data/services/file_handler.dart';
 import '../../domain/entities/backup_data.dart';
 import '../../domain/services/backup_parser.dart';
@@ -42,6 +43,7 @@ class BackupService {
       categories: state.categories,
       transactions: state.transactions,
       recurringRules: state.recurringRules,
+      goals: state.goals,
       settings: state.settings,
     );
   }
@@ -52,6 +54,7 @@ class BackupService {
       categories: state.categories,
       transactions: state.transactions,
       recurringRules: state.recurringRules,
+      goals: state.goals,
       settings: state.settings,
     );
   }
@@ -75,12 +78,14 @@ class BackupService {
   /// Saves a snapshot before showing the extra confirmation for legacy files.
   /// The regular restore path writes the final undo snapshot again immediately
   /// before applying the imported state.
-  Future<int> savePreRestoreConfirmationSnapshot() async {
+  Future<({int recurringRuleCount, int goalCount})>
+      savePreRestoreConfirmationSnapshot(BackupData incomingBackup) async {
     final state = await _storage.loadState();
     final snapshotJson = BackupParser.serializeBackup(
       categories: state.categories,
       transactions: state.transactions,
       recurringRules: state.recurringRules,
+      goals: state.goals,
       settings: state.settings,
     );
 
@@ -103,7 +108,17 @@ class BackupService {
       );
     }
 
-    return state.recurringRules.length;
+    final incomingRuleIds =
+        incomingBackup.recurringRules.map((r) => r.id).toSet();
+    final incomingGoalIds = incomingBackup.goals.map((g) => g.id).toSet();
+    return (
+      recurringRuleCount: state.recurringRules
+          .where((rule) => !incomingRuleIds.contains(rule.id))
+          .length,
+      goalCount: state.goals
+          .where((goal) => !incomingGoalIds.contains(goal.id))
+          .length,
+    );
   }
 
   Future<void> discardPreRestoreConfirmationSnapshot() async {
@@ -118,6 +133,7 @@ class BackupService {
       categories: previousState.categories,
       transactions: previousState.transactions,
       recurringRules: previousState.recurringRules,
+      goals: previousState.goals,
       settings: previousState.settings,
     );
 
@@ -151,6 +167,7 @@ class BackupService {
       categories: backup.categories,
       transactions: backup.transactions,
       recurringRules: backup.recurringRules,
+      goals: backup.goals,
       settings: restoredSettings,
     );
 
@@ -196,6 +213,7 @@ class BackupService {
       categories: snapshot.categories,
       transactions: snapshot.transactions,
       recurringRules: snapshot.recurringRules,
+      goals: snapshot.goals,
       settings: snapshot.settings,
     );
 
@@ -227,5 +245,6 @@ class BackupService {
     _ref.invalidate(categoryListNotifierProvider);
     _ref.invalidate(transactionListNotifierProvider);
     _ref.invalidate(recurringRulesProvider);
+    _ref.invalidate(allGoalProgressProvider);
   }
 }

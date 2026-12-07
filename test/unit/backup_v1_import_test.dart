@@ -63,9 +63,9 @@ void main() {
     expect(backup.transactions.single.amountMinorUnits, 125);
   });
 
-  test('exports v4 backup with setup settings', () {
+  test('exports v5 backup with setup settings', () {
     final payload = jsonDecode(BackupParser.serializeBackup(
         categories: const [], transactions: const [])) as Map<String, dynamic>;
-    expect(payload['version'], 4);
+    expect(payload['version'], 5);
   });
 }
