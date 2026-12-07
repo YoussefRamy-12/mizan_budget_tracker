@@ -247,4 +247,5 @@ abstract final class AppStrings {
   static const goalDateBeforeCreation = 'Choose a date on or after this goal was created.';
   static const goalSuggestedMonthlyUnavailable = 'No monthly suggestion is available for a past target date.';
   static String goalSummarySemantics(String count, int percent) => '$goalSummaryTitle. $count. $percent% progress.';
+  static const goalMonthsOverdue = 'Overdue';
 }
