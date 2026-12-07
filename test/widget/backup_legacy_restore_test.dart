@@ -33,7 +33,7 @@ void main() {
     startDate: DateTime(2026, 12, 1),
     lastPostedDate: DateTime(2026, 11, 30),
   );
-  const originalGoal = Goal(
+  final originalGoal = Goal(
     id: 'goal-current',
     name: 'Emergency fund',
     targetPiastres: 100000,
