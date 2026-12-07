@@ -85,13 +85,8 @@ abstract final class BankMessageParser {
           _isHotlineAmount(safe, candidate)) {
         continue;
       }
-      final markerStart = (candidate.start - 18).clamp(0, safe.length);
-      final markerEnd = (candidate.end + 18).clamp(0, safe.length);
-      final currency =
-          _hasCurrencyMarker(safe.substring(markerStart, markerEnd));
-      final amountWord = RegExp(r'\b(?:amount|for)\b|بمبلغ|مبلغ').hasMatch(
-          safe.substring(
-              (candidate.start - 24).clamp(0, safe.length), candidate.start));
+      final currency = _hasAdjacentCurrencyMarker(safe, candidate);
+      final amountWord = _hasAmountKeyword(safe, candidate);
       if (candidate.digitsOnly.length <= 5 &&
           !candidate.hasDecimal &&
           !currency &&
@@ -156,17 +151,8 @@ abstract final class BankMessageParser {
             _isHotlineAmount(safe, candidate)) {
           continue;
         }
-        final markerStart = (candidate.start - 18).clamp(0, safe.length);
-        final markerEnd = (candidate.end + 18).clamp(0, safe.length);
-        final currencyNear =
-            _hasCurrencyMarker(safe.substring(markerStart, markerEnd));
-        final amountKeyword = RegExp(
-          r'\b(?:amount|for|debited\s+by|credited\s+with|purchase\s+for)\b|بمبلغ|مبلغ',
-          caseSensitive: false,
-        ).hasMatch(lower.substring(
-          (candidate.start - 32).clamp(0, safe.length),
-          candidate.start,
-        ));
+        final currencyNear = _hasAdjacentCurrencyMarker(safe, candidate);
+        final amountKeyword = _hasAmountKeyword(lower, candidate);
         final transactionNear = _hasTransactionVerb(
           lower.substring(
             _lastClauseBoundary(lower, candidate.start),
@@ -414,25 +400,53 @@ abstract final class BankMessageParser {
       ).hasMatch(text);
 
   static bool _isBalanceAmount(String text, _Candidate candidate) {
-    // Exclude only the numeric value directly attached to a balance label.
-    // A broad proximity window can discard a transaction amount preceding a
-    // later balance sentence.
+    // Associate a balance label with only the first numeric value immediately
+    // following its permitted label/value bridge. No character-distance
+    // window is used, and numbers after intervening prose are never excluded.
     final keywords = RegExp(
-      r'account\s+available\s+balance|available\s+balance|balance|available\s+now|available|الرصيد\s+المتاح|الرصيد\s+الحالي|رصيد(?:ك|كم|ه|ها)?|المتاح',
+      r'account\\s+available\\s+balance|available\\s+balance|balance|available\\s+now|available|الرصيد\\s+المتاح|الرصيد\\s+الحالي|رصيد(?:ك|كم|ه|ها)?|المتاح',
       caseSensitive: false,
     );
-    final matches =
-        keywords.allMatches(text.substring(0, candidate.start)).toList();
-    if (matches.isEmpty) return false;
-
-    final keyword = matches.last;
-    final between = text.substring(keyword.end, candidate.start);
-    // Permit only a label/value bridge, optionally including "is", a
-    // currency marker, or punctuation. Intervening prose ends the link.
-    return RegExp(
-      r'^\s*(?:(?:is|now)\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY|جنيه|ج\.م|جم|[$€£¥₹])\s*)?(?:[:=–-]\s*)?$',
+    final bridge = RegExp(
+      r'^\\s*(?:(?:is|now)\\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY|جنيه|ج\\.م|جم|[$€£¥₹])\\s*)?(?:[:=–-]\\s*)?',
       caseSensitive: false,
-    ).hasMatch(between);
+    );
+
+    for (final keyword in keywords.allMatches(text)) {
+      final valueStart = bridge.matchAsPrefix(text, keyword.end);
+      if (valueStart != null &&
+          keyword.end + valueStart.end == candidate.start) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool _hasAdjacentCurrencyMarker(
+    String text,
+    _Candidate candidate,
+  ) {
+    const marker =
+        r'(?:\\b(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY)\\b|جنيه|ج\\.م|جم|€|£|¥|₹|\\$)';
+    final before = text.substring(
+      (candidate.start - 24).clamp(0, text.length),
+      candidate.start,
+    );
+    final after = text.substring(
+      candidate.end,
+      (candidate.end + 24).clamp(0, text.length),
+    );
+    return RegExp('$marker\\s*$', caseSensitive: false).hasMatch(before) ||
+        RegExp('^\\s*$marker', caseSensitive: false).hasMatch(after);
+  }
+
+  static bool _hasAmountKeyword(String text, _Candidate candidate) {
+    final start = _lastClauseBoundary(text, candidate.start);
+    final prefix = text.substring(start, candidate.start);
+    return RegExp(
+      r'\\b(?:amount|for|debited\\s+by|credited\\s+with|purchase\\s+for)\\b|بمبلغ|مبلغ',
+      caseSensitive: false,
+    ).hasMatch(prefix);
   }
 
   static bool _isHotlineAmount(String text, _Candidate candidate) {
