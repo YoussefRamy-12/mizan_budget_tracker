@@ -63,7 +63,7 @@ class GoalRepositoryImpl implements GoalRepository {
     }
     final goal = Goal(
       id: id,
-      name: name,
+      name: name.trim(),
       targetPiastres: targetPiastres,
       targetDate: targetDate == null ? null : dateOnly(targetDate),
       categoryId: resolvedCategoryId,
@@ -84,7 +84,10 @@ class GoalRepositoryImpl implements GoalRepository {
     final index = state.goals.indexWhere((item) => item.id == goal.id);
     if (index < 0) throw ArgumentError('Goal ${goal.id} not found.');
     final resolved = _resolveCategory(goal, state);
-    final updated = goal.copyWith(categoryId: resolved ?? goal.categoryId);
+    final updated = goal.copyWith(
+      name: goal.name.trim(),
+      categoryId: resolved ?? goal.categoryId,
+    );
     final goals = [...state.goals]..[index] = updated;
     await _storage.saveState(state.copyWith(goals: goals));
   }
