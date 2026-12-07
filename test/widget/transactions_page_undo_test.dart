@@ -63,6 +63,13 @@ Widget _testHost(_FakeTransactionNotifier notifier) => ProviderScope(
       ),
     );
 
+void _useDesktopViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1200, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 Future<void> _deleteTransaction(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byIcon(Icons.more_vert));
@@ -101,6 +108,7 @@ void main() {
   });
 
   testWidgets('transaction delete Undo works immediately', (tester) async {
+    _useDesktopViewport(tester);
     final notifier = _FakeTransactionNotifier([_transaction()]);
     await tester.pumpWidget(_testHost(notifier));
 
