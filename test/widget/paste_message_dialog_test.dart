@@ -184,8 +184,8 @@ void main() {
     await openPaste(tester);
     await parseText(
       tester,
-      'Purchase at Alpha Shop EGP 10.00\n'
-      'Purchase at Beta Shop EGP 10.00',
+      'purchase at Alpha Shop EGP 10.00\n'
+      'purchase at Beta Shop EGP 10.00',
     );
 
     expect(
