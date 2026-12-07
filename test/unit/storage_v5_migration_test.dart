@@ -108,6 +108,32 @@ void main() {
         upgraded);
   });
 
+
+  test('unknown future schema is refused without touching its payload', () async {
+    final future = jsonEncode({
+      'schemaVersion': 6,
+      'categories': [],
+      'transactions': [],
+      'recurringRules': [],
+      'goals': [],
+      'settings': {},
+      'futureField': 'keep',
+    });
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesBudgetDataSource.storageKey: future,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final storage = SharedPreferencesBudgetDataSource(prefs);
+
+    await expectLater(storage.loadState(), throwsA(isA<StorageFailure>()));
+    expect(prefs.getString(SharedPreferencesBudgetDataSource.storageKey),
+        future);
+    expect(
+      prefs.getString(SharedPreferencesBudgetDataSource.preV5SnapshotKey),
+      isNull,
+    );
+  });
+
   test('corrupt payload is not overwritten and no migration backup is forged',
       () async {
     const corrupt = '{"schemaVersion":4,"transactions":[';
