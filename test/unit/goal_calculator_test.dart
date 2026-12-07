@@ -109,6 +109,35 @@ void main() {
     expect(monthly.status, GoalStatus.onTrack);
   });
 
+
+  test('suggested monthly amount rounds up using integer piastres', () {
+    final result = GoalCalculator.calculate(
+      goal: goal(
+        target: 10001,
+        createdAt: DateTime(2026, 1, 1),
+        targetDate: DateTime(2026, 2, 28),
+      ),
+      transactions: [],
+      now: DateTime(2026, 1, 1),
+    );
+    expect(result.monthsLeft, 2);
+    expect(result.suggestedMonthlyPiastres, 5001);
+  });
+
+  test('lowering target below saved amount marks the goal completed', () {
+    final existing = goal(target: 20000);
+    final lowered = existing.copyWith(targetPiastres: 10000);
+    final result = GoalCalculator.calculate(
+      goal: lowered,
+      transactions: [contribution('saved', 15000, DateTime(2026, 1, 10))],
+      now: DateTime(2026, 1, 15),
+    );
+    expect(result.savedPiastres, 15000);
+    expect(result.remainingPiastres, 0);
+    expect(result.isCompleted, isTrue);
+    expect(result.status, GoalStatus.completed);
+  });
+
   test('returns overdue only when date passed and goal incomplete', () {
     final result = GoalCalculator.calculate(
       goal: goal(targetDate: DateTime(2026, 2, 1)),
