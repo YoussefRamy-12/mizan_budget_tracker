@@ -741,11 +741,11 @@ Future<void> pumpGoalScenario(WidgetTester t, String scenario) async {
   final selected = progress.first;
   final child = switch (scenario) {
     'empty' => const Scaffold(
-      body: SingleChildScrollView(child: GoalsPage()),
-    ),
+        body: SingleChildScrollView(child: GoalsPage()),
+      ),
     'list' => const Scaffold(
-      body: SingleChildScrollView(child: GoalsPage()),
-    ),
+        body: SingleChildScrollView(child: GoalsPage()),
+      ),
     'detail' => const GoalDetailPage(goalId: 'goal-on-track'),
     'form_error' => const GoalFormPage(),
     _ => Builder(
