@@ -170,4 +170,8 @@ abstract final class AppStrings {
       'A similar expense with the same amount and date already exists. Check it before saving; you can still continue.';
   static String pasteConfidence(String value) =>
       'Parsing confidence: $value. Review every field before saving.';
+  static String merchantMemoryConfidentReason(String category, int count) =>
+      'You used $category for this merchant $count times.';
+  static String merchantMemoryTentativeReason(String category) =>
+      'You used $category for this merchant once. Check before saving.';
 }

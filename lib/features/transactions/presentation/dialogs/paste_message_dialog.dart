@@ -9,6 +9,7 @@ import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../../transactions/domain/entities/tx_type.dart';
 import '../../domain/services/bank_message_parser.dart';
+import '../../domain/services/merchant_category_memory.dart';
 import '../../domain/services/quick_add_amount_parser.dart';
 import '../providers/quick_add_providers.dart';
 import '../providers/transaction_providers.dart';
@@ -45,6 +46,10 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
   late DateTime _date;
   String? _clipboardMessage;
   bool _saving = false;
+  bool _parsing = false;
+  bool _categoryManuallySelected = false;
+  MerchantCategorySuggestion? _merchantSuggestion;
+  List<BudgetCategory> _rankedCategories = const [];
 
   @override
   void initState() {
@@ -80,7 +85,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     }
   }
 
-  void _parse() {
+  Future<void> _parse() async {
+    if (_parsing) return;
     final results = BankMessageParser.parseMessages(
       _rawController.text,
       clock: ref.read(safeToSpendClockProvider),
@@ -88,18 +94,32 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     // Discard the source immediately after parsing. Only safe extracted fields
     // remain in widget state; the source is never sent to storage or logs.
     _rawController.clear();
-    final now = ref.read(safeToSpendClockProvider)();
-    final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
-    final ranked =
-        ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ?? categories;
+    if (results.isEmpty) return;
+
     setState(() {
-      _parsedMessages
-        ..clear()
-        ..addAll(results);
-      _currentIndex = 0;
+      _parsing = true;
       _clipboardMessage = null;
-      _loadParsedResult(results.first, now, ranked, categories);
     });
+    final now = ref.read(safeToSpendClockProvider)();
+    try {
+      final memory = await ref.read(merchantCategoryMemoryIndexProvider.future);
+      if (!mounted) return;
+      final categories =
+          ref.read(categoryListNotifierProvider).valueOrNull ?? [];
+      final ranked =
+          ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ??
+              categories;
+      setState(() {
+        _parsedMessages
+          ..clear()
+          ..addAll(results);
+        _currentIndex = 0;
+        _parsing = false;
+        _loadParsedResult(results.first, now, ranked, categories, memory);
+      });
+    } catch (_) {
+      if (mounted) setState(() => _parsing = false);
+    }
   }
 
   void _loadParsedResult(
@@ -107,20 +127,72 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
     DateTime now,
     List<BudgetCategory> ranked,
     List<BudgetCategory> categories,
+    MerchantCategoryMemoryIndex memory,
   ) {
     _direction = result.direction == ParsedDirection.expense
         ? TxType.expense
         : result.direction == ParsedDirection.income
             ? TxType.income
             : null;
-    _category = ranked.isEmpty
-        ? (categories.isEmpty ? null : categories.first)
-        : ranked.first;
+    _rankedCategories = ranked.isEmpty ? categories : ranked;
+    _noteController.text = result.merchant ?? '';
+    _merchantSuggestion = _direction == TxType.expense
+        ? memory.suggest(_noteController.text)
+        : null;
+    _categoryManuallySelected = false;
+    _category =
+        _defaultCategoryForSuggestion(_merchantSuggestion, _rankedCategories);
     _date = result.date ?? DateTime(now.year, now.month, now.day);
     _amountController.text = result.amountPiastres == null
         ? ''
         : _formatAmount(result.amountPiastres!);
-    _noteController.text = result.merchant ?? '';
+  }
+
+  BudgetCategory? _defaultCategoryForSuggestion(
+    MerchantCategorySuggestion? suggestion,
+    List<BudgetCategory> ranked,
+  ) {
+    if (suggestion?.confidence == MerchantCategoryConfidence.confident) {
+      return suggestion!.category;
+    }
+    if (suggestion?.confidence == MerchantCategoryConfidence.tentative) {
+      final tentativeId = suggestion!.category?.id;
+      for (final category in ranked) {
+        if (category.id != tentativeId) return category;
+      }
+      return null;
+    }
+    return ranked.isEmpty ? null : ranked.first;
+  }
+
+  void _onMerchantChanged(String value) {
+    final memory = ref.read(merchantCategoryMemoryIndexProvider).valueOrNull;
+    setState(() {
+      _merchantSuggestion =
+          _direction == TxType.expense ? memory?.suggest(value) : null;
+      if (!_categoryManuallySelected) {
+        _category = _defaultCategoryForSuggestion(
+            _merchantSuggestion, _rankedCategories);
+      }
+    });
+  }
+
+  List<BudgetCategory> _visibleCategoryChoices(
+    List<BudgetCategory> categories,
+  ) {
+    final ranked = _rankedCategories.isEmpty ? categories : _rankedCategories;
+    final ordered = [
+      ...ranked,
+      ...categories.where(
+        (category) => !ranked.any((item) => item.id == category.id),
+      ),
+    ];
+    final suggested = _merchantSuggestion?.category;
+    if (suggested == null) return ordered;
+    return [
+      suggested,
+      ...ordered.where((category) => category.id != suggested.id),
+    ];
   }
 
   static String _formatAmount(int piastres) => [
@@ -236,6 +308,9 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
 
       if (_currentIndex + 1 < _parsedMessages.length) {
         final now = ref.read(safeToSpendClockProvider)();
+        final memory =
+            await ref.read(merchantCategoryMemoryIndexProvider.future);
+        if (!mounted) return;
         final categories =
             ref.read(categoryListNotifierProvider).valueOrNull ?? [];
         final ranked =
@@ -245,7 +320,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
           _currentIndex++;
           _saving = false;
           _loadParsedResult(
-              _parsedMessages[_currentIndex], now, ranked, categories);
+              _parsedMessages[_currentIndex], now, ranked, categories, memory);
         });
         return;
       }
@@ -356,8 +431,9 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                     _notice(_clipboardMessage!, colors),
                   const SizedBox(height: AppDesignTokens.space2),
                   FilledButton(
-                    onPressed:
-                        _rawController.text.trim().isEmpty ? null : _parse,
+                    onPressed: _parsing || _rawController.text.trim().isEmpty
+                        ? null
+                        : _parse,
                     child: const Text(AppStrings.pasteParseAction),
                   ),
                 ] else if (parsed.direction == ParsedDirection.unknown &&
@@ -403,7 +479,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                   TextField(
                     key: const ValueKey('paste-confirm-merchant'),
                     controller: _noteController,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: _onMerchantChanged,
                     decoration: const InputDecoration(
                         labelText: AppStrings.pasteMerchantNote),
                   ),
@@ -429,16 +505,56 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                   ),
                   const SizedBox(height: AppDesignTokens.space3),
                   if (_direction == TxType.expense) ...[
-                    DropdownButtonFormField<BudgetCategory>(
-                      key: const ValueKey('paste-confirm-category'),
-                      value: _category,
-                      decoration: const InputDecoration(
-                          labelText: AppStrings.quickAddSuggestedCategories),
-                      items: categories
-                          .map((c) =>
-                              DropdownMenuItem(value: c, child: Text(c.name)))
-                          .toList(),
-                      onChanged: (value) => setState(() => _category = value),
+                    Text(
+                      AppStrings.quickAddSuggestedCategories,
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    if (_merchantSuggestion?.confidence ==
+                            MerchantCategoryConfidence.confident &&
+                        _merchantSuggestion?.category != null) ...[
+                      const SizedBox(height: AppDesignTokens.space1),
+                      Text(
+                        AppStrings.merchantMemoryConfidentReason(
+                          _merchantSuggestion!.category!.name,
+                          _merchantSuggestion!.matchCount,
+                        ),
+                        key: const ValueKey('merchant-memory-reason'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ] else if (_merchantSuggestion?.confidence ==
+                            MerchantCategoryConfidence.tentative &&
+                        _merchantSuggestion?.category != null) ...[
+                      const SizedBox(height: AppDesignTokens.space1),
+                      Text(
+                        AppStrings.merchantMemoryTentativeReason(
+                          _merchantSuggestion!.category!.name,
+                        ),
+                        key: const ValueKey('merchant-memory-reason'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                    const SizedBox(height: AppDesignTokens.space2),
+                    Wrap(
+                      spacing: AppDesignTokens.space2,
+                      runSpacing: AppDesignTokens.space1,
+                      children: _visibleCategoryChoices(categories).map((c) {
+                        return ChoiceChip(
+                          key: ValueKey('paste-category-chip-${c.id}'),
+                          label: Text(c.name),
+                          selected: _category?.id == c.id,
+                          onSelected: (selected) {
+                            if (!selected) return;
+                            setState(() {
+                              _category = c;
+                              _categoryManuallySelected = true;
+                            });
+                          },
+                        );
+                      }).toList(),
                     ),
                     if (preview != null && amount != null) ...[
                       const SizedBox(height: AppDesignTokens.space2),

@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../categories/domain/entities/budget_category.dart';
+import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../dashboard/domain/calculations/safe_to_spend_calculator.dart';
 import '../../../dashboard/presentation/providers/safe_to_spend_providers.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
+import '../../domain/services/merchant_category_memory.dart';
 import '../../domain/services/quick_add_category_suggester.dart';
 import '../../domain/services/quick_add_preview_calculator.dart';
+import 'transaction_providers.dart';
 
 final quickAddSuggestedCategoriesProvider =
     FutureProvider<List<BudgetCategory>>((ref) async {
@@ -18,6 +21,21 @@ final quickAddSuggestedCategoriesProvider =
     plan: state.settings['plan'] is Map
         ? Map<String, dynamic>.from(state.settings['plan'] as Map)
         : null,
+  );
+});
+
+/// A memoized, transient index of merchant/category associations.
+///
+/// It is rebuilt only when the transaction list, active categories, or
+/// injected clock changes. The index is never persisted or logged.
+final merchantCategoryMemoryIndexProvider =
+    FutureProvider<MerchantCategoryMemoryIndex>((ref) async {
+  final transactions = await ref.watch(transactionListNotifierProvider.future);
+  final categories = await ref.watch(categoryListNotifierProvider.future);
+  return MerchantCategoryMemoryIndex.build(
+    transactions: transactions,
+    categories: categories,
+    now: ref.watch(safeToSpendClockProvider)(),
   );
 });
 
