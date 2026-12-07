@@ -54,12 +54,12 @@ class GoalSummaryCard extends ConsumerWidget {
                           child: Text(AppStrings.goalSummaryTitle,
                               style: Theme.of(context).textTheme.titleMedium),
                         ),
-                        Text(AppStrings.goalSummaryCount(goals.length),
-                            style: Theme.of(context).textTheme.bodySmall),
-                        const SizedBox(width: AppDesignTokens.space1),
                         const Icon(Icons.chevron_right_rounded),
                       ],
                     ),
+                    const SizedBox(height: AppDesignTokens.space1),
+                    Text(AppStrings.goalSummaryCount(goals.length),
+                        style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: AppDesignTokens.space3),
                     ClipRRect(
                       borderRadius:
