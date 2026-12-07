@@ -279,7 +279,7 @@ class _ProgressCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
             child: LinearProgressIndicator(
               value: progress.progressFraction,
-              minHeight: 12,
+              minHeight: AppDesignTokens.space3,
               backgroundColor: colors.onSurface.withValues(alpha: .08),
             ),
           ),
