@@ -233,7 +233,8 @@ class _GoalCard extends StatelessWidget {
                   ),
                   Text(
                     AppStrings.goalOfAmount(
-                      CurrencyFormatters.formatMinorUnits(progress.goal.targetPiastres),
+                      CurrencyFormatters.formatMinorUnits(
+                          progress.goal.targetPiastres),
                     ),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,

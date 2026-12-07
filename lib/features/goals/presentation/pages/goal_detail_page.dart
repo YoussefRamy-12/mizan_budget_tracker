@@ -33,7 +33,8 @@ class GoalDetailPage extends ConsumerWidget {
             return const Center(child: Text(AppStrings.goalNotFound));
           }
           final progress = matches.first;
-          final linked = (transactionsAsync.valueOrNull ?? const <MoneyTransaction>[])
+          final linked = (transactionsAsync.valueOrNull ??
+                  const <MoneyTransaction>[])
               .where((tx) => tx.goalId == goalId)
               .toList()
             ..sort((a, b) {
