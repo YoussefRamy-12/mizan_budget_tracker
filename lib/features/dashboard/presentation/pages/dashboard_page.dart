@@ -16,6 +16,7 @@ import '../../../transactions/presentation/dialogs/add_transaction_dialog.dart';
 import '../../../transactions/presentation/dialogs/quick_add_sheet.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
+import '../../../goals/presentation/widgets/goal_summary_card.dart';
 import '../widgets/quick_add_tile.dart';
 import '../widgets/pace_indicator.dart';
 import '../widgets/plan_health_chip.dart';
@@ -26,10 +27,12 @@ class DashboardPage extends ConsumerWidget {
     super.key,
     required this.dark,
     required this.onNavigateToActivity,
+    required this.onNavigateToGoals,
   });
 
   final bool dark;
   final VoidCallback onNavigateToActivity;
+  final VoidCallback onNavigateToGoals;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,6 +58,7 @@ class DashboardPage extends ConsumerWidget {
         const SizedBox(height: 20),
         const SafeToSpendCard(),
         const PlanHealthChip(),
+        GoalSummaryCard(onOpenGoals: onNavigateToGoals),
         LayoutBuilder(
           builder: (ctx, c) => GridView.count(
             shrinkWrap: true,
