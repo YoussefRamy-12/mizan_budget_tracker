@@ -1,6 +1,6 @@
 # SnackBar Action Audit — Initial Findings
 
-Audit base: `main` at `1bc0ffb879eee399962a6092932763f574528112` (PR #27 merge commit). This document is committed before production changes as required.
+Audit base: `main` at `1bc0ffb879eee399962a6092932763f574528112` (PR #27 merge commit). The complete `lib/` Dart source tree (116 files) was inspected for `SnackBarAction` call sites; exactly the three entries below were found. The audit document was committed before production changes as required.
 
 ## Action-bearing SnackBars identified
 
@@ -10,7 +10,7 @@ Audit base: `main` at `1bc0ffb879eee399962a6092932763f574528112` (PR #27 merge c
 | `lib/features/transactions/presentation/pages/transactions_page.dart` | Transaction delete / Undo | 6 seconds | No | Explicit 6-second duration, but action-bearing SnackBar defaults to persistent. |
 | `lib/features/goals/presentation/pages/goal_detail_page.dart` | Goal contribution / Undo | 5 seconds | Yes | PR #27 already set `persist: false`; this is the reference behavior to retain. |
 
-All Undo durations are at least five seconds. The shared helper added in the implementation phase will default to five seconds and reject shorter durations in debug builds.
+All Undo durations are at least five seconds. The shared helper added in the implementation phase defaults to five seconds and rejects shorter durations at runtime (including release builds).
 
 ## Related flows checked
 
@@ -26,10 +26,12 @@ All Undo durations are at least five seconds. The shared helper added in the imp
 - `test/widget/goals/goals_ui_test.dart`: `detail shows contribution and Undo removes exactly that ID` (kept unchanged).
 - `test/unit/transaction_undo_test.dart`: repository/notifier restore semantics are covered, but this does not exercise the TransactionsPage SnackBar UI or its timeout.
 
-The transaction delete UI has no existing immediate-Undo widget test in the inspected test suite; implementation will add that coverage as part of the expiry test.
+The transaction delete UI had no existing immediate-Undo widget test; implementation adds one alongside its expiry test.
 
-## Planned implementation
+## Implementation and test coverage
 
-- Add one shared action SnackBar helper that always sets `persist: false`, preserves each flow's intended duration, and enforces a minimum five-second Undo window.
-- Migrate all three action-bearing SnackBars to the helper.
-- Add fake-async widget tests for expiry and post-expiry no-op behavior for each Undo flow. Keep the existing immediate-Undo tests unchanged.
+- Added `lib/core/widgets/undo_snack_bar.dart`, a shared helper that always sets `persist: false`, preserves each flow's intended duration, and enforces a minimum five-second Undo window.
+- Migrated all three action-bearing SnackBars to the helper. Quick Add remains five seconds, transaction delete remains six seconds, and goal contribution remains five seconds.
+- Added fake-async widget coverage for Quick Add expiry and transaction delete expiry. The existing goal contribution expiry test already verifies the Undo action disappears and the contribution remains saved.
+- Existing immediate-Undo tests remain unchanged: `amount followed by one category tap saves and offers undo` and `detail shows contribution and Undo removes exactly that ID`. Added `transaction delete Undo works immediately` because no TransactionsPage immediate-Undo widget test existed.
+- Added `Undo SnackBars reject durations shorter than five seconds` to protect the accessibility minimum.
