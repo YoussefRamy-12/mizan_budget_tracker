@@ -175,6 +175,22 @@ abstract final class AppStrings {
   static String merchantMemoryTentativeReason(String category) =>
       'You used $category for this merchant once. Check before saving.';
 
+
+  // Primary app navigation labels and page titles.
+  static const navigationHome = 'Home';
+  static const navigationActivity = 'Activity';
+  static const navigationBudgets = 'Budgets';
+  static const navigationGoals = 'Goals';
+  static const navigationAnalysis = 'Analysis';
+  static const navigationHomeTitle = 'Overview';
+  static const navigationActivityTitle = 'Transactions';
+  static const navigationBudgetsTitle = 'Budgets';
+  static const navigationGoalsTitle = 'Goals';
+  static const navigationAnalysisTitle = 'Budget Analysis';
+  static const recurringBillsEntry = 'Recurring bills';
+  static const recurringBillsDescription =
+      'Manage scheduled income and expenses';
+
   // Savings goals and sinking funds
   static const goalsTitle = 'Goals';
   static const goalsSubtitle = 'Build savings toward the things that matter.';
