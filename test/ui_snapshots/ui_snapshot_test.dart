@@ -395,11 +395,15 @@ Future<void> configure(WidgetTester t, Viewport v) async {
   prefs = await SharedPreferences.getInstance();
 }
 
-Widget capture(Widget child, Viewport v) => RepaintBoundary(
+Widget capture(Widget child, Viewport v, {bool keyboardOpen = false}) => RepaintBoundary(
     key: const ValueKey('snapshot-capture'),
     child: MediaQuery(
         data: MediaQueryData(
-            size: v.size, textScaler: TextScaler.linear(v.scale)),
+            size: v.size,
+            textScaler: TextScaler.linear(v.scale),
+            viewInsets: keyboardOpen
+                ? const EdgeInsets.only(bottom: 280)
+                : EdgeInsets.zero),
         child: Theme(data: snapshotTheme(v), child: child)));
 ProviderScope scope({
   required bool empty,
@@ -767,6 +771,7 @@ Future<void> pumpGoalScenario(WidgetTester t, String scenario) async {
       child: MaterialApp(theme: snapshotTheme(activeViewport), home: child),
     ),
     activeViewport,
+    keyboardOpen: scenario == 'contribution' || scenario == 'form_error',
   ));
   await t.pumpAndSettle();
   if (scenario == 'contribution') {
