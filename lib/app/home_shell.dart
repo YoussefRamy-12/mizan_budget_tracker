@@ -520,6 +520,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
     AppTab currentTab,
   ) {
     return Container(
+      key: const ValueKey('app-tab-side-navigation'),
       width: 230,
       padding: const EdgeInsets.fromLTRB(18, 22, 14, 18),
       child: Column(
