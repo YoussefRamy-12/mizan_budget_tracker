@@ -148,7 +148,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
                 Expanded(
                   child: Column(
                     children: [
-                      _buildTopBar(context, ref, dark, wide, currentTab),
+                      _buildTopBar(context, ref, wide, currentTab),
                       DataProtectionBanners(
                         transactionCount:
                             transactionsAsync.valueOrNull?.length ?? 0,
@@ -328,7 +328,6 @@ class _HomeShellState extends ConsumerState<HomeShell>
   Widget _buildTopBar(
     BuildContext context,
     WidgetRef ref,
-    bool dark,
     bool wide,
     AppTab currentTab,
   ) {
