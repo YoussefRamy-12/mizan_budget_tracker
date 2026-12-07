@@ -78,8 +78,10 @@ abstract final class GoalCalculator {
       final boundedElapsed = elapsedDays.clamp(0, totalDays);
       final expected = totalDays <= 0
           ? goal.targetPiastres
-          : (goal.targetPiastres * boundedElapsed + totalDays - 1) ~/
-              totalDays;
+          : ((BigInt.from(goal.targetPiastres) * BigInt.from(boundedElapsed) +
+                      BigInt.from(totalDays - 1)) ~/
+                  BigInt.from(totalDays))
+              .toInt();
       status = saved >= expected || thisMonth >= suggested
           ? GoalStatus.onTrack
           : GoalStatus.behind;
