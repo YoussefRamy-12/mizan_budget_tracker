@@ -162,9 +162,8 @@ class MerchantCategoryMemoryIndex {
           transaction.categoryId,
           () => _CategoryMatches(),
         );
-        aggregate
-          ..matchCount++
-          ..weightedMatches += weight;
+        aggregate.matchCount += 1;
+        aggregate.weightedMatches += weight;
       }
 
       if (end < transactions.length) {
