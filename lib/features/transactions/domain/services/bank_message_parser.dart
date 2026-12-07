@@ -408,7 +408,7 @@ abstract final class BankMessageParser {
       caseSensitive: false,
     );
     final bridge = RegExp(
-      r'^\s*(?:(?:is|now)\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY|جنيه|ج\.م|جم|[$€£¥₹])\s*)?(?:[:=–-]\s*)?',
+      r'\s*(?:(?:is|now)\s*)?(?:(?:EGP|LE|USD|EUR|SAR|AED|GBP|KWD|QAR|CAD|AUD|SGD|HKD|NZD|JPY|CNY|CHF|INR|BHD|OMR|JOD|TND|MAD|TRY|جنيه|ج\.م|جم|[$€£¥₹])\s*)?(?:[:=–-]\s*)?',
       caseSensitive: false,
     );
 
