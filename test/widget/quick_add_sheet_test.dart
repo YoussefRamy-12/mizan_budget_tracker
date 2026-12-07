@@ -134,11 +134,10 @@ void main() {
     expect(notifier.saved, isEmpty);
   });
 
-
-  testWidgets('rapid category callback invocations save once and create one undo',
+  testWidgets(
+      'rapid category callback invocations save once and create one undo',
       (tester) async {
-    final notifier = FakeTransactionNotifier()
-      ..saveGate = Completer<void>();
+    final notifier = FakeTransactionNotifier()..saveGate = Completer<void>();
     await tester.pumpWidget(testHost(notifier));
     await tester.tap(find.text('Open quick add'));
     await tester.pumpAndSettle();
@@ -153,9 +152,11 @@ void main() {
 
     expect(notifier.addCalls, 1);
     expect(
-      tester.widget<TextField>(
-        find.byKey(const ValueKey('quick-add-amount')),
-      ).enabled,
+      tester
+          .widget<TextField>(
+            find.byKey(const ValueKey('quick-add-amount')),
+          )
+          .enabled,
       isFalse,
     );
     expect(tester.widget<ActionChip>(chip).onPressed, isNull);
@@ -182,9 +183,11 @@ void main() {
     expect(notifier.saved, isEmpty);
     expect(find.text(AppStrings.quickAddSaveFailed), findsOneWidget);
     expect(
-      tester.widget<TextField>(
-        find.byKey(const ValueKey('quick-add-amount')),
-      ).enabled,
+      tester
+          .widget<TextField>(
+            find.byKey(const ValueKey('quick-add-amount')),
+          )
+          .enabled,
       isTrue,
     );
     expect(

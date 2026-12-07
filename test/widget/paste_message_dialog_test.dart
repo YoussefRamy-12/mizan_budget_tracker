@@ -177,7 +177,6 @@ void main() {
     expect(find.byKey(const ValueKey('paste-confirm-save')), findsOneWidget);
   });
 
-
   testWidgets('same amount and date in two pasted items warns after first save',
       (tester) async {
     final transactions = FakeTransactions();
@@ -189,7 +188,8 @@ void main() {
       'Purchase for EGP 10.00 at Beta Shop on 30-11-2026.',
     );
 
-    expect(find.text('2 transactions found. Reviewing 1 of 2.'), findsOneWidget);
+    expect(
+        find.text('2 transactions found. Reviewing 1 of 2.'), findsOneWidget);
     expect(find.textContaining('similar expense'), findsNothing);
 
     await tester
@@ -198,7 +198,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(transactions.saved, hasLength(1));
-    expect(find.text('2 transactions found. Reviewing 2 of 2.'), findsOneWidget);
+    expect(
+        find.text('2 transactions found. Reviewing 2 of 2.'), findsOneWidget);
     expect(find.textContaining('similar expense'), findsOneWidget);
   });
 

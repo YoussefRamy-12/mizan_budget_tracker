@@ -15,8 +15,8 @@ void main() {
       expect(QuickAddAmountParser.parse('۱۲٫۵'), 1250);
     });
 
-
-    test('parses lone comma as grouping only with exactly three trailing digits',
+    test(
+        'parses lone comma as grouping only with exactly three trailing digits',
         () {
       expect(QuickAddAmountParser.parse('1,500'), 150000);
       expect(QuickAddAmountParser.parse('12,000'), 1200000);

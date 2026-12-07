@@ -45,7 +45,8 @@ abstract final class QuickAddAmountParser {
   /// separator is decimal and the other must form valid three-digit groups.
   /// Arabic ٬ is grouping and Arabic ٫ is decimal.
   static String? _normalizeAmount(String value) {
-    final normalized = value.replaceAll('\u066C', ',').replaceAll('\u066B', '.');
+    final normalized =
+        value.replaceAll('\u066C', ',').replaceAll('\u066B', '.');
     if (!RegExp(r'^[0-9.,]+$').hasMatch(normalized)) return null;
 
     final comma = normalized.lastIndexOf(',');

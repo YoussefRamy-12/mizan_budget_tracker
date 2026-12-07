@@ -288,7 +288,6 @@ Transfer of EGP 5005.00 has been instantly debited from your account XXX123 thro
       }
     }
   });
-
 }
 
 class _Fixture {
