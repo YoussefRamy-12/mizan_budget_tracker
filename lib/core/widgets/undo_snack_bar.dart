@@ -30,7 +30,8 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
   Timer? visibilityFallback;
   var undoInvoked = false;
   var closed = false;
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? controller;
+  late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason>
+      controller;
 
   controller = ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
@@ -46,7 +47,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
         visibilityFallback = Timer(
           duration + const Duration(milliseconds: 300),
           () {
-            if (!closed && !undoInvoked) controller?.close();
+            if (!closed && !undoInvoked) controller.close();
           },
         );
       },
