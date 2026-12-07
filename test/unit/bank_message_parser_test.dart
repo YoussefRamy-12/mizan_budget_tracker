@@ -670,19 +670,34 @@ void main() {
     });
   }
 
-  test('balance exclusion keeps the transaction amount on either side', () {
-    const messages = [
-      'Available balance EGP 900.00. Purchase at Shop EGP 100.00',
-      'Purchase at Shop EGP 100.00. Available balance EGP 900.00',
-      'الرصيد المتاح 900 جنيه. تم شراء من متجر 100 جنيه',
-      'تم شراء من متجر 100 جنيه. المتاح 900 جنيه',
-    ];
-    for (final message in messages) {
-      final parsed = BankMessageParser.parse(message, clock: () => today);
-      expect(parsed.amountPiastres, 10000, reason: message);
-      expect(parsed.confidence, ParseConfidence.high, reason: message);
-    }
-  });
+  const balanceCases = <({String id, String message})>[
+    (
+      id: 'balance-01',
+      message: 'Available balance EGP 900.00. Purchase at Shop EGP 100.00',
+    ),
+    (
+      id: 'balance-02',
+      message: 'Purchase at Shop EGP 100.00. Available balance EGP 900.00',
+    ),
+    (
+      id: 'balance-03',
+      message: 'الرصيد المتاح 900 جنيه. تم شراء من متجر 100 جنيه',
+    ),
+    (
+      id: 'balance-04',
+      message: 'تم شراء من متجر 100 جنيه. المتاح 900 جنيه',
+    ),
+  ];
+
+  for (final c in balanceCases) {
+    test('case ${c.id}: balance exclusion preserves transaction amount', () {
+      final parsed = BankMessageParser.parse(c.message, clock: () => today);
+      expect(parsed.amountPiastres, 10000,
+          reason: '${c.id} amountPiastres: ${c.message}');
+      expect(parsed.confidence, ParseConfidence.high,
+          reason: '${c.id} confidence: ${c.message}');
+    });
+  }
 
   test('output is immutable and never contains the long card number', () {
     const raw = 'Card 4111 2222 3333 4444 purchase at SafeShop EGP 42.00';
