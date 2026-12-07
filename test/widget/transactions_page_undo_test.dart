@@ -127,7 +127,7 @@ void main() {
     expect(find.text('Undo'), findsOneWidget);
 
     await tester.pump();
-    await tester.pump(const Duration(seconds: 6, milliseconds: 600));
+    await tester.pump(const Duration(seconds: 6, milliseconds: 1));
     await tester.pumpAndSettle();
 
     expect(find.text('Undo'), findsNothing);
