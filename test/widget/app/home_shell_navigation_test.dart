@@ -8,6 +8,7 @@ import 'package:budget_glass/features/recurring/domain/entities/recurring_rule.d
 import 'package:budget_glass/features/recurring/presentation/pages/recurring_page.dart';
 import 'package:budget_glass/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:budget_glass/features/shared/presentation/providers/storage_providers.dart';
+import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +43,7 @@ class _FakeCategories extends CategoryListNotifier {
 
 class _FakeTransactions extends TransactionListNotifier {
   @override
-  Future<List<dynamic>> build() async => [];
+  Future<List<MoneyTransaction>> build() async => [];
 }
 
 class _FakeRecurringRules extends RecurringRulesNotifier {
