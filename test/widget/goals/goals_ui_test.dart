@@ -1,13 +1,11 @@
 import 'dart:async';
 
 import 'package:budget_glass/app/app_tab.dart';
-import 'package:budget_glass/core/formatting/currency_formatters.dart';
 import 'package:budget_glass/core/strings/app_strings.dart';
 import 'package:budget_glass/core/theme/app_theme.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/categories/presentation/providers/category_providers.dart';
 import 'package:budget_glass/features/dashboard/presentation/pages/dashboard_page.dart';
-import 'package:budget_glass/features/dashboard/presentation/providers/safe_to_spend_providers.dart';
 import 'package:budget_glass/features/goals/domain/entities/goal.dart';
 import 'package:budget_glass/features/goals/domain/repositories/goal_repository.dart';
 import 'package:budget_glass/features/goals/data/repositories/goal_repository_impl.dart';
@@ -222,7 +220,7 @@ class MemoryBudgetStorageBackend implements BudgetStorageBackend {
 
   @override
   Future<bool> remove(String key) async {
-    if (key == SharedPreferencesBudgetStorageBackend.storageKey) raw = null;
+    if (key == SharedPreferencesBudgetDataSource.storageKey) raw = null;
     return true;
   }
 }
