@@ -59,7 +59,7 @@ abstract final class BackupParser {
               version != 4 &&
               version != currentVersion)) {
         throw ValidationFailure(
-          'Unsupported backup version: $version. Supported versions are 1, 2 and $currentVersion.',
+          'Unsupported backup version: $version. Supported versions are 1 through $currentVersion.',
         );
       }
       sourceVersion = version;
