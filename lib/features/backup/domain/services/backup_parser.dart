@@ -326,7 +326,12 @@ abstract final class BackupParser {
         if (item is! Map) {
           throw ValidationFailure('Goal at index $i is invalid.');
         }
-        final goal = Goal.fromJson(Map<String, dynamic>.from(item));
+        final Goal goal;
+        try {
+          goal = Goal.fromJson(Map<String, dynamic>.from(item));
+        } on FormatException catch (error) {
+          throw ValidationFailure('Goal at index $i is invalid: ${error.message}');
+        }
         if (!goalIds.add(goal.id)) {
           throw ValidationFailure('Duplicate goal ID "${goal.id}" in backup.');
         }
