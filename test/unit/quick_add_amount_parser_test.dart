@@ -15,6 +15,31 @@ void main() {
       expect(QuickAddAmountParser.parse('۱۲٫۵'), 1250);
     });
 
+
+    test('parses lone comma as grouping only with exactly three trailing digits',
+        () {
+      expect(QuickAddAmountParser.parse('1,500'), 150000);
+      expect(QuickAddAmountParser.parse('12,000'), 1200000);
+      expect(QuickAddAmountParser.parse('1,5'), 150);
+      expect(QuickAddAmountParser.parse('1,50'), 1500);
+    });
+
+    test('preserves mixed grouping and decimal conventions', () {
+      expect(QuickAddAmountParser.parse('1,500.00'), 150000);
+      expect(QuickAddAmountParser.parse('1.500,00'), 150000);
+      expect(QuickAddAmountParser.parse('1,000,000'), 100000000);
+      expect(
+        () => QuickAddAmountParser.parse('1,000,000.01'),
+        throwsFormatException,
+      );
+    });
+
+    test('accepts Arabic thousands separator and Arabic-Indic digits', () {
+      expect(QuickAddAmountParser.parse('١٬٥٠٠'), 150000);
+      expect(QuickAddAmountParser.parse('۱۲٬۰۰۰'), 1200000);
+      expect(QuickAddAmountParser.parse('١٬٥٠٠٫٠٠'), 150000);
+    });
+
     test('rejects a third decimal instead of rounding', () {
       expect(() => QuickAddAmountParser.parse('1.239'), throwsFormatException);
       expect(() => QuickAddAmountParser.parse('١٫٢٣٩'), throwsFormatException);
