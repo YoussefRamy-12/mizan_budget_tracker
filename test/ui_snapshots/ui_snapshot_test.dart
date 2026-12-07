@@ -28,6 +28,13 @@ import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart'
 import 'package:budget_glass/features/transactions/presentation/dialogs/add_transaction_dialog.dart';
 import 'package:budget_glass/features/transactions/presentation/dialogs/quick_add_sheet.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
+import 'package:budget_glass/features/goals/domain/entities/goal.dart';
+import 'package:budget_glass/features/goals/domain/services/goal_calculator.dart';
+import 'package:budget_glass/features/goals/presentation/pages/goal_detail_page.dart';
+import 'package:budget_glass/features/goals/presentation/pages/goal_form_page.dart';
+import 'package:budget_glass/features/goals/presentation/pages/goals_page.dart';
+import 'package:budget_glass/features/goals/presentation/providers/goal_providers.dart';
+import 'package:budget_glass/features/goals/presentation/sheets/goal_contribution_sheet.dart';
 
 final snapshotDate = DateTime(2026, 3, 15, 10);
 
@@ -278,6 +285,11 @@ void main() {
   final scenarios = <String, Future<void> Function(WidgetTester)>{
     for (var step = 0; step < 7; step++)
       'setup_step_${step + 1}': (t) => pumpSetup(t, step),
+    'goals_empty': (t) => pumpGoalScenario(t, 'empty'),
+    'goals_all_statuses': (t) => pumpGoalScenario(t, 'list'),
+    'goal_detail': (t) => pumpGoalScenario(t, 'detail'),
+    'goal_contribution_sheet': (t) => pumpGoalScenario(t, 'contribution'),
+    'goal_create_validation_error': (t) => pumpGoalScenario(t, 'form_error'),
     'dashboard_empty': (t) => pumpShell(t, true, 0),
     'dashboard_populated': (t) => pumpShell(t, false, 0),
     'dashboard_buckets': (t) => pumpBucketShell(t, 0),
@@ -654,6 +666,116 @@ Future<void> pumpMerchantMemoryPasteReview(
   await t.ensureVisible(parseAction);
   await t.tap(parseAction);
   await t.pumpAndSettle();
+}
+
+
+Future<void> pumpGoalScenario(WidgetTester t, String scenario) async {
+  final goals = <Goal>[
+    Goal(
+      id: 'goal-on-track',
+      name: 'Emergency fund',
+      targetPiastres: 1000000,
+      targetDate: DateTime(2026, 4, 15),
+      categoryId: 'savings',
+      createdAt: DateTime(2026, 3, 1),
+    ),
+    Goal(
+      id: 'goal-behind',
+      name: 'New laptop',
+      targetPiastres: 800000,
+      targetDate: DateTime(2026, 4, 15),
+      categoryId: 'savings',
+      createdAt: DateTime(2026, 3, 1),
+    ),
+    Goal(
+      id: 'goal-overdue',
+      name: 'Car repair',
+      targetPiastres: 500000,
+      targetDate: DateTime(2026, 3, 14),
+      categoryId: 'savings',
+      createdAt: DateTime(2026, 3, 1),
+    ),
+    Goal(
+      id: 'goal-completed',
+      name: 'Weekend trip',
+      targetPiastres: 200000,
+      targetDate: DateTime(2026, 4, 15),
+      categoryId: 'savings',
+      createdAt: DateTime(2026, 3, 1),
+    ),
+  ];
+  final linkedTransactions = <MoneyTransaction>[
+    MoneyTransaction.minorUnits(
+      id: 'goal-on-track-tx',
+      title: 'Emergency fund',
+      categoryId: 'savings',
+      amountMinorUnits: 500000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 12),
+      note: 'Monthly transfer',
+      goalId: 'goal-on-track',
+    ),
+    MoneyTransaction.minorUnits(
+      id: 'goal-completed-tx',
+      title: 'Weekend trip',
+      categoryId: 'savings',
+      amountMinorUnits: 200000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 10),
+      note: 'Trip savings',
+      goalId: 'goal-completed',
+    ),
+  ];
+  final progress = goals
+      .map((goal) => GoalCalculator.calculate(
+            goal: goal,
+            transactions: linkedTransactions,
+            now: snapshotDate,
+            resolvedCategoryId: 'savings',
+          ))
+      .toList();
+  final selected = progress.first;
+  final child = switch (scenario) {
+    'empty' => const GoalsPage(),
+    'list' => const GoalsPage(),
+    'detail' => const GoalDetailPage(goalId: 'goal-on-track'),
+    'form_error' => const GoalFormPage(),
+    _ => Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: FilledButton(
+              onPressed: () => GoalContributionSheet.show(context, selected),
+              child: const Text('Open goal contribution'),
+            ),
+          ),
+        ),
+      ),
+  };
+  await t.pumpWidget(capture(
+    ProviderScope(
+      overrides: [
+        goalClockProvider.overrideWith((ref) => () => snapshotDate),
+        allGoalProgressProvider.overrideWith((ref) async =>
+            scenario == 'empty' ? const <GoalProgress>[] : progress),
+        savingGoalCategoriesProvider.overrideWith(
+          (ref) async => [bucketCategories.last],
+        ),
+        transactionListNotifierProvider.overrideWith(
+          () => FakeTransactions(linkedTransactions),
+        ),
+      ],
+      child: MaterialApp(theme: snapshotTheme(activeViewport), home: child),
+    ),
+    activeViewport,
+  ));
+  await t.pumpAndSettle();
+  if (scenario == 'contribution') {
+    await t.tap(find.text('Open goal contribution'));
+    await t.pumpAndSettle();
+  } else if (scenario == 'form_error') {
+    await t.tap(find.text('Save goal'));
+    await t.pumpAndSettle();
+  }
 }
 
 Future<void> pumpBackup(WidgetTester t) async {
