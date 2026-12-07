@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/goals/data/repositories/goal_repository_impl.dart';
+import 'package:budget_glass/features/transactions/data/repositories/transaction_repository_impl.dart';
 import 'package:budget_glass/features/goals/domain/entities/goal.dart';
 import 'package:budget_glass/features/goals/domain/services/goal_calculator.dart';
 import 'package:budget_glass/features/shared/data/data_sources/budget_storage_data_source.dart';
@@ -54,6 +55,43 @@ void main() {
     );
     expect(created.categoryId, 'save-a');
     expect((await repository.getGoals()).single.id, 'g1');
+  });
+
+
+  test('updates goal metadata through a fresh read', () async {
+    final created = await repository.createGoal(
+      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      createdAt: DateTime(2026, 12, 1),
+    );
+    await repository.updateGoal(created.copyWith(
+      name: 'Home reserve',
+      targetPiastres: 150000,
+      targetDate: DateTime(2027, 12, 31),
+    ));
+    final updated = (await storage.loadState()).goals.single;
+    expect(updated.name, 'Home reserve');
+    expect(updated.targetPiastres, 150000);
+    expect(updated.targetDate, DateTime(2027, 12, 31));
+  });
+
+  test('deleting a linked transaction reduces derived progress automatically', () async {
+    final created = await repository.createGoal(
+      id: 'g1', name: 'Emergency fund', targetPiastres: 100000,
+      createdAt: DateTime(2026, 12, 1),
+    );
+    await repository.addContribution(
+      goalId: 'g1', amountPiastres: 2500,
+      date: DateTime(2026, 12, 2), transactionId: 'contribution-1',
+    );
+    final transactionRepository = TransactionRepositoryImpl(storage);
+    await transactionRepository.deleteTransaction('contribution-1');
+    final state = await storage.loadState();
+    final progress = GoalCalculator.calculate(
+      goal: created, transactions: state.transactions,
+      now: DateTime(2026, 12, 3), resolvedCategoryId: 'save-a',
+    );
+    expect(progress.savedPiastres, 0);
+    expect(progress.remainingPiastres, 100000);
   });
 
   test('contribution creates a normal saving expense linked to the goal', () async {
