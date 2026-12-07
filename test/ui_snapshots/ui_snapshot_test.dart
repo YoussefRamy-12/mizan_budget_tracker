@@ -341,8 +341,8 @@ void main() {
     'transactions_populated': (t) => pumpShell(t, false, 1),
     'budgets': (t) => pumpShell(t, false, 2),
     'budgets_buckets': (t) => pumpBucketShell(t, 2),
-    'analytics_empty': (t) => pumpShell(t, true, 3),
-    'analytics_populated': (t) => pumpShell(t, false, 3),
+    'analytics_empty': (t) => pumpShell(t, true, 4),
+    'analytics_populated': (t) => pumpShell(t, false, 4),
     'backup': pumpBackup,
     'about': pumpAbout,
     'profile_menu': pumpMenu,
@@ -522,8 +522,8 @@ Future<void> pumpBucketShell(WidgetTester t, int tab) async {
   await t.pumpAndSettle();
   if (tab > 0) {
     final labels = activeViewport.size.width >= 900
-        ? ['Overview', 'Transactions', 'Budgets', 'Budget Analysis']
-        : ['Home', 'Activity', 'Budgets', 'Analysis'];
+        ? ['Overview', 'Transactions', 'Budgets', 'Goals', 'Budget Analysis']
+        : ['Home', 'Activity', 'Budgets', 'Goals', 'Analysis'];
     final f = find.text(labels[tab]);
     if (f.evaluate().isNotEmpty) await t.tap(f.last);
     await t.pumpAndSettle();
