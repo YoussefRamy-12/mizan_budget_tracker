@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../core/strings/app_strings.dart';
+import '../core/theme/app_design_tokens.dart';
 import '../core/constants/app_colors.dart';
 import '../core/widgets/glass_card.dart';
 import '../core/widgets/orb_background.dart';
@@ -207,7 +208,17 @@ class _HomeShellState extends ConsumerState<HomeShell>
 
   Future<void> _openRecurringBills(BuildContext context) =>
       Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const RecurringPage()),
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(title: const Text(AppStrings.recurringBillsEntry)),
+            body: const SafeArea(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppDesignTokens.space5),
+                child: RecurringPage(),
+              ),
+            ),
+          ),
+        ),
       );
 
   Widget _buildStartupError(
