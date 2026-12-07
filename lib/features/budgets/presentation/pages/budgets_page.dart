@@ -17,11 +17,11 @@ class BudgetsPage extends ConsumerWidget {
   const BudgetsPage({
     super.key,
     required this.dark,
-    required this.onOpenRecurringBills,
+    this.onOpenRecurringBills,
   });
 
   final bool dark;
-  final VoidCallback onOpenRecurringBills;
+  final VoidCallback? onOpenRecurringBills;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
