@@ -21,7 +21,7 @@ void main() {
       expect(QuickAddAmountParser.parse('1,500'), 150000);
       expect(QuickAddAmountParser.parse('12,000'), 1200000);
       expect(QuickAddAmountParser.parse('1,5'), 150);
-      expect(QuickAddAmountParser.parse('1,50'), 1500);
+      expect(QuickAddAmountParser.parse('1,50'), 150);
     });
 
     test('preserves mixed grouping and decimal conventions', () {
