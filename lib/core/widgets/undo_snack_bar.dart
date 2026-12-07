@@ -62,10 +62,10 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
     ),
   );
 
-  controller.closed.whenComplete(() {
+  unawaited(controller.closed.whenComplete(() {
     closed = true;
     visibilityFallback?.cancel();
-  });
+  }));
 
   return controller;
 }
