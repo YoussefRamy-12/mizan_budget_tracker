@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
+import 'package:budget_glass/features/goals/domain/entities/goal.dart';
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
 import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart';
 import 'package:budget_glass/features/transactions/domain/services/csv_exporter.dart';
@@ -129,6 +130,33 @@ void main() {
     );
     expect(result.content, contains('"\'+Food, dining"'));
     expect(result.content, contains('"\'=HYPERLINK(""x"",""y""),memo"'));
+  });
+
+
+  test('appends protected goal name after recurring column', () {
+    final goal = Goal(
+      id: 'g1',
+      name: '=HYPERLINK("x","goal"), fund',
+      targetPiastres: 10000,
+      categoryId: 'food',
+      createdAt: DateTime(2026, 1, 1),
+    );
+    final linked = transaction(
+      id: 'linked',
+      amount: 250,
+      date: DateTime(2026, 1, 2),
+    ).copyWith(goalId: goal.id);
+    final result = CsvExporter.exportTransactions(
+      transactions: [linked],
+      categories: const [food],
+      goals: [goal],
+      now: DateTime(2026, 1, 2),
+    );
+    expect(
+      result.content,
+      contains('yes,"\'=HYPERLINK(""x"",""goal""), fund"'),
+    );
+    expect(CsvExporter.headers.last, 'goal');
   });
 
   test('custom date range includes both boundaries and sorts ascending', () {
