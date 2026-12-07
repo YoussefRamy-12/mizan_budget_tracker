@@ -189,19 +189,11 @@ class _HomeShellState extends ConsumerState<HomeShell>
       ),
       bottomNavigationBar: wide
           ? null
-          : NavigationBar(
-              selectedIndex: AppTab.values.indexOf(currentTab),
-              onDestinationSelected: (index) {
-                ref.read(currentTabProvider.notifier).state =
-                    AppTab.values[index];
+          : AppTabNavigationBar(
+              selectedTab: currentTab,
+              onSelected: (tab) {
+                ref.read(currentTabProvider.notifier).state = tab;
               },
-              destinations: [
-                for (final tab in AppTab.values)
-                  NavigationDestination(
-                    icon: Icon(tab.icon),
-                    label: tab.label,
-                  ),
-              ],
             ),
     );
   }
