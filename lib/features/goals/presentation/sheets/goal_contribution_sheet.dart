@@ -14,11 +14,9 @@ import '../providers/goal_providers.dart';
 class GoalContributionSheet extends ConsumerStatefulWidget {
   const GoalContributionSheet({
     super.key,
-    required this.parentContext,
     required this.progress,
   });
 
-  final BuildContext parentContext;
   final GoalProgress progress;
 
   static Future<MoneyTransaction?> show(
@@ -31,7 +29,6 @@ class GoalContributionSheet extends ConsumerStatefulWidget {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => GoalContributionSheet(
-        parentContext: context,
         progress: progress,
       ),
     );
