@@ -131,7 +131,13 @@ void main() {
 
       expect(find.byType(NavigationBar), findsNothing);
       for (final tab in AppTab.values) {
-        expect(find.text(tab.label), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('app-tab-side-navigation')),
+            matching: find.text(tab.label),
+          ),
+          findsOneWidget,
+        );
       }
       expect(find.text('Recurring'), findsNothing);
     });
