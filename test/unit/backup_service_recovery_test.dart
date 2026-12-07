@@ -115,8 +115,9 @@ void main() {
     ]);
     await storage.saveState(recurringState);
 
-    final count = await service.savePreRestoreConfirmationSnapshot();
-    expect(count, 1);
+    final counts = await service.savePreRestoreConfirmationSnapshot(importedBackup);
+    expect(counts.recurringRuleCount, 1);
+    expect(counts.goalCount, 0);
 
     final json = preferences.getString(
       BackupService.pendingRestoreConfirmationSnapshotKey,
