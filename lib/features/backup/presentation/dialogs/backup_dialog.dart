@@ -196,7 +196,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
 
       if (backup.version < BackupData.currentVersion) {
         final removedCounts =
-            await service.savePreRestoreConfirmationSnapshot();
+            await service.savePreRestoreConfirmationSnapshot(backup);
         if (!mounted) return;
 
         final ruleCountLabel = removedCounts.recurringRuleCount == 1
@@ -210,8 +210,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
           builder: (dialogContext) => AlertDialog(
             title: const Text('Restore legacy backup?'),
             content: Text(
-              'This v${backup.version} backup does not include the current goals format. '
-              'Restoring it will remove $ruleCountLabel and $goalCountLabel from this device. '
+              'Restoring this v${backup.version} backup will remove $ruleCountLabel and $goalCountLabel from this device. '
               'A safety snapshot of your current data has been saved. Continue?',
             ),
             actions: [
@@ -488,7 +487,7 @@ class _BackupDialogState extends ConsumerState<BackupDialog>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Export all transactions, recurring rules, categories, and budgets stored on this device into a standardized JSON backup file.',
+                          'Export all transactions, goals, recurring rules, categories, and budgets stored on this device into a standardized JSON backup file.',
                           style: TextStyle(
                             fontSize: 13,
                             color:
