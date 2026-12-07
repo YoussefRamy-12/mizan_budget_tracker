@@ -12,6 +12,7 @@ import '../features/backup/presentation/dialogs/backup_dialog.dart';
 import '../features/budgets/presentation/pages/budgets_page.dart';
 import '../features/categories/presentation/providers/category_providers.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../features/goals/presentation/pages/goals_page.dart';
 import '../features/data_protection/presentation/widgets/data_protection_banners.dart';
 import '../features/onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
 import '../features/budget_plan/data/services/budget_plan_file_service.dart';
@@ -101,9 +102,13 @@ class _HomeShellState extends ConsumerState<HomeShell>
         onNavigateToActivity: () {
           ref.read(currentTabProvider.notifier).state = 1;
         },
+        onNavigateToGoals: () {
+          ref.read(currentTabProvider.notifier).state = 3;
+        },
       ),
       TransactionsPage(dark: dark),
       BudgetsPage(dark: dark),
+      const GoalsPage(),
       AnalysisPage(dark: dark),
       const RecurringPage(),
     ];
@@ -172,7 +177,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
           ),
         ],
       ),
-      floatingActionButton: currentTab == 4
+      floatingActionButton: currentTab == 5
           ? null
           : FloatingActionButton.extended(
               onPressed: () => QuickAddSheet.show(context),
@@ -200,6 +205,10 @@ class _HomeShellState extends ConsumerState<HomeShell>
                 NavigationDestination(
                   icon: Icon(Icons.account_balance_wallet_outlined),
                   label: 'Budgets',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.savings_outlined),
+                  label: 'Goals',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.insights_rounded),
@@ -367,6 +376,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
                 'Overview',
                 'Transactions',
                 'Budgets',
+                'Goals',
                 'Budget Analysis',
                 'Recurring'
               ][currentTab],
@@ -485,6 +495,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
       'Overview',
       'Transactions',
       'Budgets',
+      'Goals',
       'Analysis',
       'Recurring'
     ];
@@ -492,6 +503,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
       Icons.grid_view_rounded,
       Icons.receipt_long_rounded,
       Icons.account_balance_wallet_outlined,
+      Icons.savings_outlined,
       Icons.insights_rounded,
       Icons.event_repeat_outlined,
     ];
