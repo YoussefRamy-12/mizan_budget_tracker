@@ -436,8 +436,8 @@ abstract final class BankMessageParser {
       candidate.end,
       (candidate.end + 24).clamp(0, text.length),
     );
-    return RegExp('\${marker}\\s*\\
-        RegExp('^\\s*$marker', caseSensitive: false).hasMatch(after);
+    return RegExp('${marker}\\s*' + r'$', caseSensitive: false).hasMatch(before) ||
+        RegExp(r'^\s*' + marker, caseSensitive: false).hasMatch(after);
   }
 
   static bool _hasAmountKeyword(String text, _Candidate candidate) {
