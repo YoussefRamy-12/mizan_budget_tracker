@@ -426,7 +426,12 @@ class _HomeShellState extends ConsumerState<HomeShell>
           child: Row(children: [
             Icon(Icons.file_download_outlined, size: 18),
             SizedBox(width: 10),
-            Text(QuickSetupStrings.exportBudgetPlan),
+            Flexible(
+              child: Text(
+                QuickSetupStrings.exportBudgetPlan,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ]),
         ),
         PopupMenuItem(
@@ -535,18 +540,23 @@ class _HomeShellState extends ConsumerState<HomeShell>
                     const Icon(Icons.auto_graph_rounded, color: Colors.white),
               ),
               const SizedBox(width: 11),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'mizan',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    'PERSONAL FINANCE',
-                    style: TextStyle(fontSize: 9, letterSpacing: 1.3),
-                  ),
-                ],
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'mizan',
+                      style:
+                          TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      'PERSONAL FINANCE',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 9, letterSpacing: 1.3),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -624,9 +634,17 @@ class _HomeShellState extends ConsumerState<HomeShell>
                   Icon(Icons.backup_outlined,
                       size: 18, color: AppColors.violet),
                   SizedBox(width: 10),
-                  Text('Backup & Restore',
-                      style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  Expanded(
+                    child: Text(
+                      'Backup & Restore',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
