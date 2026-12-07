@@ -5,6 +5,7 @@ import '../../../../core/formatting/currency_formatters.dart';
 import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/glass_card.dart';
+import '../../domain/entities/goal.dart';
 import '../../domain/services/goal_calculator.dart';
 import '../providers/goal_providers.dart';
 import 'goal_detail_page.dart';
@@ -29,7 +30,7 @@ class GoalsPage extends ConsumerWidget {
             const SizedBox(height: AppDesignTokens.space2),
             OutlinedButton(
               onPressed: () => ref.invalidate(allGoalProgressProvider),
-              child: const Text(AppStrings.retry),
+              child: const Text(AppStrings.goalRetry),
             ),
           ],
         ),
