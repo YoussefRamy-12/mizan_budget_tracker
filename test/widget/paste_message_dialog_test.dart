@@ -177,6 +177,31 @@ void main() {
     expect(find.byKey(const ValueKey('paste-confirm-save')), findsOneWidget);
   });
 
+
+  testWidgets('same amount and date in two pasted items warns after first save',
+      (tester) async {
+    final transactions = FakeTransactions();
+    await tester.pumpWidget(host(transactions));
+    await openPaste(tester);
+    await parseText(
+      tester,
+      'Purchase for EGP 10.00 at Alpha Shop on 30-11-2026.\\n'
+      'Purchase for EGP 10.00 at Beta Shop on 30-11-2026.',
+    );
+
+    expect(find.text('2 transactions found. Reviewing 1 of 2.'), findsOneWidget);
+    expect(find.textContaining('similar expense'), findsNothing);
+
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester.tap(find.byKey(const ValueKey('paste-confirm-save')));
+    await tester.pumpAndSettle();
+
+    expect(transactions.saved, hasLength(1));
+    expect(find.text('2 transactions found. Reviewing 2 of 2.'), findsOneWidget);
+    expect(find.textContaining('similar expense'), findsOneWidget);
+  });
+
   testWidgets('clipboard denial leaves manual paste field available',
       (tester) async {
     await tester.pumpWidget(host(FakeTransactions()));
@@ -230,6 +255,7 @@ void main() {
     expect(transactions.saved.first.amountMinorUnits, 3550);
     expect(
         find.text('2 transactions found. Reviewing 2 of 2.'), findsOneWidget);
+    expect(find.textContaining('similar expense'), findsNothing);
     expect(
       tester
           .widget<TextField>(find.byKey(const ValueKey('paste-confirm-amount')))
