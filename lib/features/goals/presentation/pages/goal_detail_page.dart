@@ -304,7 +304,9 @@ class _MetricsCard extends StatelessWidget {
       (AppStrings.goalRemaining, CurrencyFormatters.formatMinorUnits(progress.remainingPiastres)),
       (AppStrings.goalMonthsLeft, progress.monthsLeft == null
           ? AppStrings.goalNotApplicable
-          : AppStrings.goalMonthsValue(progress.monthsLeft!)),
+          : progress.monthsLeft! <= 0
+              ? AppStrings.goalMonthsOverdue
+              : AppStrings.goalMonthsValue(progress.monthsLeft!)),
       (AppStrings.goalSuggestedMonthlyLabel,
           progress.suggestedMonthlyPiastres == null
               ? AppStrings.goalNotApplicable
