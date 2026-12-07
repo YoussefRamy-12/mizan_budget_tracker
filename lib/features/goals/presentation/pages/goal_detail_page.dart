@@ -51,7 +51,8 @@ class GoalDetailPage extends ConsumerWidget {
                 const SizedBox(height: AppDesignTokens.space4),
                 if (!progress.canReceiveContributions)
                   _NoSavingCategoryCard(
-                    onOpenPlan: () => BudgetPlanManagementDialog.show(context, ref),
+                    onOpenPlan: () =>
+                        BudgetPlanManagementDialog.show(context, ref),
                   )
                 else
                   FilledButton.icon(
@@ -79,19 +80,27 @@ class GoalDetailPage extends ConsumerWidget {
                       },
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text(AppStrings.goalEditAction),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48)),
                     ),
                     OutlinedButton.icon(
-                      onPressed: () => _toggleArchive(context, ref, progress.goal.id, !progress.goal.isArchived),
-                      icon: Icon(progress.goal.isArchived ? Icons.unarchive_outlined : Icons.archive_outlined),
-                      label: Text(progress.goal.isArchived ? AppStrings.goalUnarchiveAction : AppStrings.goalArchiveAction),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                      onPressed: () => _toggleArchive(context, ref,
+                          progress.goal.id, !progress.goal.isArchived),
+                      icon: Icon(progress.goal.isArchived
+                          ? Icons.unarchive_outlined
+                          : Icons.archive_outlined),
+                      label: Text(progress.goal.isArchived
+                          ? AppStrings.goalUnarchiveAction
+                          : AppStrings.goalArchiveAction),
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48)),
                     ),
                     TextButton.icon(
                       onPressed: () => _deleteGoal(context, ref),
                       icon: const Icon(Icons.delete_outline),
                       label: const Text(AppStrings.goalDeleteAction),
-                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                      style:
+                          TextButton.styleFrom(minimumSize: const Size(48, 48)),
                     ),
                   ],
                 ),
@@ -110,7 +119,8 @@ class GoalDetailPage extends ConsumerWidget {
                   )
                 else
                   ...linked.map((transaction) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppDesignTokens.space2),
+                        padding: const EdgeInsets.only(
+                            bottom: AppDesignTokens.space2),
                         child: GlassCard(
                           dark: Theme.of(context).brightness == Brightness.dark,
                           padding: const EdgeInsets.all(AppDesignTokens.space3),
@@ -122,21 +132,32 @@ class GoalDetailPage extends ConsumerWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(transaction.note.isEmpty
-                                        ? transaction.title
-                                        : transaction.note,
+                                    Text(
+                                        transaction.note.isEmpty
+                                            ? transaction.title
+                                            : transaction.note,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis),
-                                    Text(DateFormat.yMMMd().format(transaction.date),
-                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    Text(
+                                        DateFormat.yMMMd()
+                                            .format(transaction.date),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
                                             )),
                                   ],
                                 ),
                               ),
                               const SizedBox(width: AppDesignTokens.space2),
-                              Text(CurrencyFormatters.formatMinorUnits(transaction.amountMinorUnits),
-                                  style: Theme.of(context).textTheme.titleSmall),
+                              Text(
+                                  CurrencyFormatters.formatMinorUnits(
+                                      transaction.amountMinorUnits),
+                                  style:
+                                      Theme.of(context).textTheme.titleSmall),
                             ],
                           ),
                         ),
@@ -168,7 +189,8 @@ class GoalDetailPage extends ConsumerWidget {
           label: AppStrings.quickAddUndo,
           onPressed: () async {
             try {
-              await ref.read(transactionListNotifierProvider.notifier)
+              await ref
+                  .read(transactionListNotifierProvider.notifier)
                   .deleteTransaction(transaction.id);
               ref.invalidate(allGoalProgressProvider);
             } catch (_) {
@@ -259,8 +281,9 @@ class _ProgressCard extends StatelessWidget {
             children: [
               Icon(status.$2, color: colors.onSurfaceVariant),
               const SizedBox(width: AppDesignTokens.space1),
-              Expanded(child: Text(status.$1,
-                  style: Theme.of(context).textTheme.labelLarge)),
+              Expanded(
+                  child: Text(status.$1,
+                      style: Theme.of(context).textTheme.labelLarge)),
               if (progress.isCompleted)
                 Text(AppStrings.goalReached,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -271,9 +294,12 @@ class _ProgressCard extends StatelessWidget {
           const SizedBox(height: AppDesignTokens.space4),
           Text(CurrencyFormatters.formatMinorUnits(progress.savedPiastres),
               style: Theme.of(context).textTheme.headlineMedium),
-          Text(AppStrings.goalOfAmount(
-            CurrencyFormatters.formatMinorUnits(progress.goal.targetPiastres),
-          ), style: Theme.of(context).textTheme.bodySmall),
+          Text(
+              AppStrings.goalOfAmount(
+                CurrencyFormatters.formatMinorUnits(
+                    progress.goal.targetPiastres),
+              ),
+              style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: AppDesignTokens.space3),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
@@ -301,18 +327,29 @@ class _MetricsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <(String, String)>[
-      (AppStrings.goalRemaining, CurrencyFormatters.formatMinorUnits(progress.remainingPiastres)),
-      (AppStrings.goalMonthsLeft, progress.monthsLeft == null
-          ? AppStrings.goalNotApplicable
-          : progress.monthsLeft! <= 0
-              ? AppStrings.goalMonthsOverdue
-              : AppStrings.goalMonthsValue(progress.monthsLeft!)),
-      (AppStrings.goalSuggestedMonthlyLabel,
-          progress.suggestedMonthlyPiastres == null
-              ? AppStrings.goalNotApplicable
-              : CurrencyFormatters.formatMinorUnits(progress.suggestedMonthlyPiastres!)),
-      (AppStrings.goalContributedThisMonth,
-          CurrencyFormatters.formatMinorUnits(progress.contributedThisMonth)),
+      (
+        AppStrings.goalRemaining,
+        CurrencyFormatters.formatMinorUnits(progress.remainingPiastres)
+      ),
+      (
+        AppStrings.goalMonthsLeft,
+        progress.monthsLeft == null
+            ? AppStrings.goalNotApplicable
+            : progress.monthsLeft! <= 0
+                ? AppStrings.goalMonthsOverdue
+                : AppStrings.goalMonthsValue(progress.monthsLeft!)
+      ),
+      (
+        AppStrings.goalSuggestedMonthlyLabel,
+        progress.suggestedMonthlyPiastres == null
+            ? AppStrings.goalNotApplicable
+            : CurrencyFormatters.formatMinorUnits(
+                progress.suggestedMonthlyPiastres!)
+      ),
+      (
+        AppStrings.goalContributedThisMonth,
+        CurrencyFormatters.formatMinorUnits(progress.contributedThisMonth)
+      ),
     ];
     return GlassCard(
       dark: Theme.of(context).brightness == Brightness.dark,
@@ -362,7 +399,8 @@ class _NoSavingCategoryCard extends StatelessWidget {
             onPressed: onOpenPlan,
             icon: const Icon(Icons.account_balance_wallet_outlined),
             label: const Text(AppStrings.goalOpenBudgetPlan),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48)),
           ),
         ],
       ),
@@ -371,8 +409,20 @@ class _NoSavingCategoryCard extends StatelessWidget {
 }
 
 (String, IconData) _status(GoalStatus status) => switch (status) {
-      GoalStatus.completed => (AppStrings.goalStatusCompleted, Icons.check_circle_outline),
-      GoalStatus.onTrack || GoalStatus.noDate => (AppStrings.goalStatusOnTrack, Icons.trending_up_rounded),
-      GoalStatus.behind => (AppStrings.goalStatusBehind, Icons.trending_down_rounded),
-      GoalStatus.overdue => (AppStrings.goalStatusOverdue, Icons.warning_amber_rounded),
+      GoalStatus.completed => (
+          AppStrings.goalStatusCompleted,
+          Icons.check_circle_outline
+        ),
+      GoalStatus.onTrack || GoalStatus.noDate => (
+          AppStrings.goalStatusOnTrack,
+          Icons.trending_up_rounded
+        ),
+      GoalStatus.behind => (
+          AppStrings.goalStatusBehind,
+          Icons.trending_down_rounded
+        ),
+      GoalStatus.overdue => (
+          AppStrings.goalStatusOverdue,
+          Icons.warning_amber_rounded
+        ),
     };

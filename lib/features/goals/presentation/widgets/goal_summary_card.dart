@@ -62,11 +62,13 @@ class GoalSummaryCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppDesignTokens.space3),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
+                      borderRadius:
+                          BorderRadius.circular(AppDesignTokens.radiusPill),
                       child: LinearProgressIndicator(
                         value: fraction,
                         minHeight: AppDesignTokens.space2,
-                        backgroundColor: colors.onSurface.withValues(alpha: .08),
+                        backgroundColor:
+                            colors.onSurface.withValues(alpha: .08),
                       ),
                     ),
                     const SizedBox(height: AppDesignTokens.space1),

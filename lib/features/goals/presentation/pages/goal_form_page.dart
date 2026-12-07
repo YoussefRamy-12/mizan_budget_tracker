@@ -80,9 +80,13 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
     final amountError = _validateAmount();
     final now = dateOnly(ref.read(goalClockProvider)());
     final dateError = _targetDate != null &&
-            ((_isEditing && dateOnly(_targetDate!).isBefore(dateOnly(widget.goal!.createdAt))) ||
+            ((_isEditing &&
+                    dateOnly(_targetDate!)
+                        .isBefore(dateOnly(widget.goal!.createdAt))) ||
                 (!_isEditing && dateOnly(_targetDate!).isBefore(now)))
-        ? (_isEditing ? AppStrings.goalDateBeforeCreation : AppStrings.goalDateMustBeTodayOrLater)
+        ? (_isEditing
+            ? AppStrings.goalDateBeforeCreation
+            : AppStrings.goalDateMustBeTodayOrLater)
         : null;
     if (nameError != null || amountError != null || dateError != null) {
       setState(() {
@@ -157,19 +161,23 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? AppStrings.goalEditTitle : AppStrings.goalCreateTitle),
+        title: Text(
+            _isEditing ? AppStrings.goalEditTitle : AppStrings.goalCreateTitle),
       ),
       body: SafeArea(
         child: categoriesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => Center(child: Text(AppStrings.goalLoadCategoriesFailed)),
+          error: (_, __) =>
+              Center(child: Text(AppStrings.goalLoadCategoriesFailed)),
           data: (available) => SingleChildScrollView(
             padding: const EdgeInsets.all(AppDesignTokens.space5),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (available.isEmpty) ...[
-                  Icon(Icons.savings_outlined, size: AppDesignTokens.space10, color: colors.onSurfaceVariant),
+                  Icon(Icons.savings_outlined,
+                      size: AppDesignTokens.space10,
+                      color: colors.onSurfaceVariant),
                   const SizedBox(height: AppDesignTokens.space3),
                   Text(AppStrings.goalNoSavingCategoryTitle,
                       style: Theme.of(context).textTheme.titleLarge,
@@ -180,15 +188,18 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                       style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: AppDesignTokens.space4),
                   FilledButton.icon(
-                    onPressed: () => BudgetPlanManagementDialog.show(context, ref),
+                    onPressed: () =>
+                        BudgetPlanManagementDialog.show(context, ref),
                     icon: const Icon(Icons.account_balance_wallet_outlined),
                     label: const Text(AppStrings.goalOpenBudgetPlan),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48)),
                   ),
                   const SizedBox(height: AppDesignTokens.space2),
                   OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48)),
                     child: const Text(AppStrings.csvCancel),
                   ),
                 ] else ...[
@@ -209,7 +220,8 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                     key: const ValueKey('goal-target-amount'),
                     controller: _amountController,
                     enabled: !_saving,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
                     textInputAction: TextInputAction.done,
                     decoration: InputDecoration(
                       labelText: AppStrings.goalTargetAmountLabel,
@@ -222,23 +234,30 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                   ),
                   const SizedBox(height: AppDesignTokens.space3),
                   InputDecorator(
-                    decoration: const InputDecoration(labelText: AppStrings.goalTargetDateLabel),
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.goalTargetDateLabel),
                     child: Row(
                       children: [
                         Expanded(
                           child: Text(_targetDate == null
                               ? AppStrings.goalNoTargetDate
-                              : MaterialLocalizations.of(context).formatMediumDate(_targetDate!)),
+                              : MaterialLocalizations.of(context)
+                                  .formatMediumDate(_targetDate!)),
                         ),
                         TextButton(
                           onPressed: _saving ? null : _pickDate,
-                          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                          child: Text(_targetDate == null ? AppStrings.goalChooseDate : AppStrings.goalChangeDate),
+                          style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48)),
+                          child: Text(_targetDate == null
+                              ? AppStrings.goalChooseDate
+                              : AppStrings.goalChangeDate),
                         ),
                         if (_targetDate != null)
                           IconButton(
                             tooltip: AppStrings.goalClearDate,
-                            onPressed: _saving ? null : () => setState(() => _targetDate = null),
+                            onPressed: _saving
+                                ? null
+                                : () => setState(() => _targetDate = null),
                             icon: const Icon(Icons.close),
                           ),
                       ],
@@ -250,21 +269,31 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                       value: available.any((c) => c.id == _selectedCategoryId)
                           ? _selectedCategoryId
                           : available.first.id,
-                      decoration: const InputDecoration(labelText: AppStrings.goalContributionCategory),
+                      decoration: const InputDecoration(
+                          labelText: AppStrings.goalContributionCategory),
                       items: [
                         for (final category in available)
-                          DropdownMenuItem(value: category.id, child: Text(category.name)),
+                          DropdownMenuItem(
+                              value: category.id, child: Text(category.name)),
                       ],
-                      onChanged: _saving ? null : (value) => setState(() => _selectedCategoryId = value),
+                      onChanged: _saving
+                          ? null
+                          : (value) =>
+                              setState(() => _selectedCategoryId = value),
                     ),
                   ] else
                     Padding(
-                      padding: const EdgeInsets.only(top: AppDesignTokens.space3),
+                      padding:
+                          const EdgeInsets.only(top: AppDesignTokens.space3),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          AppStrings.goalContributionCategoryValue(available.first.name),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                          AppStrings.goalContributionCategoryValue(
+                              available.first.name),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: colors.onSurfaceVariant),
                         ),
                       ),
                     ),
@@ -275,8 +304,10 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                   const SizedBox(height: AppDesignTokens.space5),
                   FilledButton(
                     onPressed: _saving ? null : () => _save(available),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    child: Text(_saving ? AppStrings.goalSaving : AppStrings.goalSave),
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48)),
+                    child: Text(
+                        _saving ? AppStrings.goalSaving : AppStrings.goalSave),
                   ),
                 ],
               ],

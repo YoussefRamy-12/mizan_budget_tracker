@@ -132,7 +132,8 @@ class FakeGoalRepository implements GoalRepository {
     archivedGoalId = id;
     archivedValue = isArchived;
     final index = goals.indexWhere((goal) => goal.id == id);
-    if (index >= 0) goals[index] = goals[index].copyWith(isArchived: isArchived);
+    if (index >= 0)
+      goals[index] = goals[index].copyWith(isArchived: isArchived);
   }
 
   @override
@@ -196,7 +197,8 @@ Widget testApp(
       savingGoalCategoriesProvider.overrideWith((ref) async => categories),
       if (transactions != null)
         transactionListNotifierProvider.overrideWith(
-          () => FakeTransactionNotifier(transactions.rows, transactions.deletedIds),
+          () => FakeTransactionNotifier(
+              transactions.rows, transactions.deletedIds),
         ),
     ],
     child: MaterialApp(
@@ -222,7 +224,8 @@ void main() {
       expect(find.text('Enter a name for this goal.'), findsOneWidget);
       expect(find.text('Enter a target amount to continue.'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const ValueKey('goal-name')), 'Vacation');
+      await tester.enterText(
+          find.byKey(const ValueKey('goal-name')), 'Vacation');
       await tester.enterText(
         find.byKey(const ValueKey('goal-target-amount')),
         '1,000,000.01',
@@ -231,7 +234,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Vacation'), findsOneWidget);
-      expect(find.text('The maximum goal amount is EGP 1,000,000.'), findsOneWidget);
+      expect(find.text('The maximum goal amount is EGP 1,000,000.'),
+          findsOneWidget);
       expect(repository.goals, isEmpty);
     });
 
@@ -267,7 +271,10 @@ void main() {
 
       expect(find.text('Enter a name for this goal.'), findsOneWidget);
       expect(
-        tester.widget<TextField>(find.byKey(const ValueKey('goal-target-amount'))).controller!.text,
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('goal-target-amount')))
+            .controller!
+            .text,
         '1000',
       );
     });
@@ -293,7 +300,8 @@ void main() {
       expect(repository.createdAmount, 123456);
     });
 
-    testWidgets('empty list offers create action and archived goals are collapsed',
+    testWidgets(
+        'empty list offers create action and archived goals are collapsed',
         (tester) async {
       final archived = makeProgress(makeGoal(
         id: 'archived',
@@ -317,10 +325,19 @@ void main() {
 
     testWidgets('list displays all four goal statuses with text and icons',
         (tester) async {
-      final onTrack = makeProgress(makeGoal(id: 'on', name: 'Emergency fund', targetDate: DateTime(2027, 1, 31)), saved: 50000);
-      final behind = makeProgress(makeGoal(id: 'behind', name: 'New laptop', targetDate: DateTime(2027, 1, 31)));
-      final overdue = makeProgress(makeGoal(id: 'late', name: 'Car repair', targetDate: DateTime(2026, 12, 6)));
-      final completed = makeProgress(makeGoal(id: 'done', name: 'Weekend trip', target: 1000), saved: 1000);
+      final onTrack = makeProgress(
+          makeGoal(
+              id: 'on',
+              name: 'Emergency fund',
+              targetDate: DateTime(2027, 1, 31)),
+          saved: 50000);
+      final behind = makeProgress(makeGoal(
+          id: 'behind', name: 'New laptop', targetDate: DateTime(2027, 1, 31)));
+      final overdue = makeProgress(makeGoal(
+          id: 'late', name: 'Car repair', targetDate: DateTime(2026, 12, 6)));
+      final completed = makeProgress(
+          makeGoal(id: 'done', name: 'Weekend trip', target: 1000),
+          saved: 1000);
       await tester.pumpWidget(testApp(
         const GoalsPage(),
         repository: FakeGoalRepository(),
@@ -435,7 +452,8 @@ void main() {
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Its contributions will stay as normal savings transactions. They will only be detached from this goal.'),
+        find.text(
+            'Its contributions will stay as normal savings transactions. They will only be detached from this goal.'),
         findsOneWidget,
       );
       await tester.tap(find.text('Delete').last);
@@ -479,7 +497,8 @@ void main() {
       expect(repository.archivedValue, isFalse);
     });
 
-    testWidgets('dashboard summary is absent without active goals and shown with one',
+    testWidgets(
+        'dashboard summary is absent without active goals and shown with one',
         (tester) async {
       final goal = makeProgress(makeGoal());
       await tester.pumpWidget(testApp(

@@ -111,7 +111,9 @@ class _GoalContributionSheetState extends ConsumerState<GoalContributionSheet> {
     });
     final id = DateTime.now().microsecondsSinceEpoch.toString();
     try {
-      final transaction = await ref.read(goalRepositoryProvider).addContribution(
+      final transaction = await ref
+          .read(goalRepositoryProvider)
+          .addContribution(
             goalId: widget.progress.goal.id,
             amountPiastres: QuickAddAmountParser.parse(_amountController.text),
             date: _date,
@@ -165,7 +167,8 @@ class _GoalContributionSheetState extends ConsumerState<GoalContributionSheet> {
                         height: AppDesignTokens.space1,
                         decoration: BoxDecoration(
                           color: colors.onSurfaceVariant.withValues(alpha: .35),
-                          borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
+                          borderRadius:
+                              BorderRadius.circular(AppDesignTokens.radiusPill),
                         ),
                       ),
                     ),
@@ -181,7 +184,8 @@ class _GoalContributionSheetState extends ConsumerState<GoalContributionSheet> {
                       controller: _amountController,
                       autofocus: true,
                       enabled: !_saving,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText: AppStrings.quickAddAmountLabel,
                         hintText: AppStrings.quickAddAmountHint,
@@ -201,11 +205,11 @@ class _GoalContributionSheetState extends ConsumerState<GoalContributionSheet> {
                           onPressed: _saving
                               ? null
                               : () => setState(() {
-                                    _amountController.text =
-                                        (suggested ~/ 100).toString() +
-                                            (suggested % 100 == 0
-                                                ? ''
-                                                : '.${(suggested % 100).toString().padLeft(2, '0')}');
+                                    _amountController.text = (suggested ~/ 100)
+                                            .toString() +
+                                        (suggested % 100 == 0
+                                            ? ''
+                                            : '.${(suggested % 100).toString().padLeft(2, '0')}');
                                     _amountError = null;
                                   }),
                         ),

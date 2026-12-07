@@ -395,16 +395,17 @@ Future<void> configure(WidgetTester t, Viewport v) async {
   prefs = await SharedPreferences.getInstance();
 }
 
-Widget capture(Widget child, Viewport v, {bool keyboardOpen = false}) => RepaintBoundary(
-    key: const ValueKey('snapshot-capture'),
-    child: MediaQuery(
-        data: MediaQueryData(
-            size: v.size,
-            textScaler: TextScaler.linear(v.scale),
-            viewInsets: keyboardOpen
-                ? const EdgeInsets.only(bottom: 280)
-                : EdgeInsets.zero),
-        child: Theme(data: snapshotTheme(v), child: child)));
+Widget capture(Widget child, Viewport v, {bool keyboardOpen = false}) =>
+    RepaintBoundary(
+        key: const ValueKey('snapshot-capture'),
+        child: MediaQuery(
+            data: MediaQueryData(
+                size: v.size,
+                textScaler: TextScaler.linear(v.scale),
+                viewInsets: keyboardOpen
+                    ? const EdgeInsets.only(bottom: 280)
+                    : EdgeInsets.zero),
+            child: Theme(data: snapshotTheme(v), child: child)));
 ProviderScope scope({
   required bool empty,
   required Widget child,
@@ -671,7 +672,6 @@ Future<void> pumpMerchantMemoryPasteReview(
   await t.tap(parseAction);
   await t.pumpAndSettle();
 }
-
 
 Future<void> pumpGoalScenario(WidgetTester t, String scenario) async {
   final goals = <Goal>[

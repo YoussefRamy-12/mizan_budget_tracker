@@ -189,7 +189,8 @@ abstract final class AppStrings {
   static const goalTargetAmountLabel = 'Target amount';
   static const goalAmountHelper = 'Enter an amount up to EGP 1,000,000.';
   static const goalAmountRequired = 'Enter a target amount to continue.';
-  static const goalAmountInvalid = 'Enter a positive amount with up to two decimal places.';
+  static const goalAmountInvalid =
+      'Enter a positive amount with up to two decimal places.';
   static const goalAmountTooLarge = 'The maximum goal amount is EGP 1,000,000.';
   static const goalTargetDateLabel = 'Target date (optional)';
   static const goalNoTargetDate = 'No target date';
@@ -198,25 +199,33 @@ abstract final class AppStrings {
   static const goalClearDate = 'Clear target date';
   static const goalDateMustBeTodayOrLater = 'Choose today or a future date.';
   static const goalContributionCategory = 'Contributions category';
-  static String goalContributionCategoryValue(String category) => 'Contributions go to $category.';
+  static String goalContributionCategoryValue(String category) =>
+      'Contributions go to $category.';
   static const goalNoSavingCategoryTitle = 'Set up a savings bucket first';
-  static const goalNoSavingCategoryDescription = 'Goals need a category in a saving bucket so contributions are recorded as savings. Open your budget plan and add a category to a saving bucket, then return here.';
+  static const goalNoSavingCategoryDescription =
+      'Goals need a category in a saving bucket so contributions are recorded as savings. Open your budget plan and add a category to a saving bucket, then return here.';
   static const goalOpenBudgetPlan = 'Open budget plan';
-  static const goalLoadCategoriesFailed = 'Could not load saving categories. Please try again.';
+  static const goalLoadCategoriesFailed =
+      'Could not load saving categories. Please try again.';
   static const goalLoadFailed = 'Could not load goals. Please try again.';
   static const goalSaveFailed = 'Could not save this goal. Please try again.';
   static const goalEmptyTitle = 'Start with a goal';
-  static const goalEmptyDescription = 'Create a savings goal or sinking fund and track every contribution as you get closer.';
-  static String goalArchivedSection(int count) => count == 1 ? 'Archived goal (1)' : 'Archived goals ($count)';
+  static const goalEmptyDescription =
+      'Create a savings goal or sinking fund and track every contribution as you get closer.';
+  static String goalArchivedSection(int count) =>
+      count == 1 ? 'Archived goal (1)' : 'Archived goals ($count)';
   static const goalReached = 'Goal reached';
   static const goalStatusOnTrack = 'On track';
   static const goalStatusBehind = 'Behind';
   static const goalStatusOverdue = 'Overdue';
   static const goalStatusCompleted = 'Completed';
   static String goalOfAmount(String amount) => 'of $amount';
-  static String goalSuggestedMonthly(String amount) => '$amount per month suggested';
+  static String goalSuggestedMonthly(String amount) =>
+      '$amount per month suggested';
   static String goalSuggestedAmount(String amount) => 'Suggested: $amount';
-  static String goalCardSemantics(String name, String saved, String target, String status) => '$name. $saved saved of $target. $status.';
+  static String goalCardSemantics(
+          String name, String saved, String target, String status) =>
+      '$name. $saved saved of $target. $status.';
   static const goalDetailTitle = 'Goal details';
   static const goalNotFound = 'This goal is no longer available.';
   static const goalAddContributionAction = 'Add contribution';
@@ -225,27 +234,37 @@ abstract final class AppStrings {
   static const goalUnarchiveAction = 'Unarchive';
   static const goalDeleteAction = 'Delete';
   static const goalDeleteConfirmTitle = 'Delete this goal?';
-  static const goalDeleteConfirmDescription = 'Its contributions will stay as normal savings transactions. They will only be detached from this goal.';
+  static const goalDeleteConfirmDescription =
+      'Its contributions will stay as normal savings transactions. They will only be detached from this goal.';
   static const goalContributionsTitle = 'Contributions';
-  static const goalNoContributions = 'No contributions yet. Add the first one when you are ready.';
+  static const goalNoContributions =
+      'No contributions yet. Add the first one when you are ready.';
   static const goalAddContributionTitle = 'Add contribution';
   static const goalSaveContribution = 'Save contribution';
-  static const goalContributionSaveFailed = 'Could not save this contribution. Please try again.';
+  static const goalContributionSaveFailed =
+      'Could not save this contribution. Please try again.';
   static String goalContributionDate(String date) => 'Contribution date: $date';
-  static String goalContributionSaved(String amount) => '$amount added to this goal.';
-  static const goalUndoFailed = 'Could not undo this contribution. Please try again.';
+  static String goalContributionSaved(String amount) =>
+      '$amount added to this goal.';
+  static const goalUndoFailed =
+      'Could not undo this contribution. Please try again.';
   static const goalRemaining = 'Remaining';
   static const goalMonthsLeft = 'Months left';
   static const goalSuggestedMonthlyLabel = 'Suggested monthly';
   static const goalContributedThisMonth = 'Contributed this month';
   static const goalNotApplicable = '—';
-  static String goalMonthsValue(int months) => months == 1 ? '1 month' : '$months months';
+  static String goalMonthsValue(int months) =>
+      months == 1 ? '1 month' : '$months months';
   static const goalRetry = 'Retry';
-  static String goalSummaryCount(int count) => count == 1 ? '1 active goal' : '$count active goals';
+  static String goalSummaryCount(int count) =>
+      count == 1 ? '1 active goal' : '$count active goals';
   static const goalSummaryTitle = 'Your goals';
   static const goalSummaryOpen = 'View goals';
-  static const goalDateBeforeCreation = 'Choose a date on or after this goal was created.';
-  static const goalSuggestedMonthlyUnavailable = 'No monthly suggestion is available for a past target date.';
-  static String goalSummarySemantics(String count, int percent) => '$goalSummaryTitle. $count. $percent% progress.';
+  static const goalDateBeforeCreation =
+      'Choose a date on or after this goal was created.';
+  static const goalSuggestedMonthlyUnavailable =
+      'No monthly suggestion is available for a past target date.';
+  static String goalSummarySemantics(String count, int percent) =>
+      '$goalSummaryTitle. $count. $percent% progress.';
   static const goalMonthsOverdue = 'Overdue';
 }

@@ -52,9 +52,12 @@ class GoalsPage extends ConsumerWidget {
                           style: Theme.of(context).textTheme.headlineSmall),
                       const SizedBox(height: AppDesignTokens.space1),
                       Text(AppStrings.goalsSubtitle,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              )),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  )),
                     ],
                   ),
                 ),
@@ -62,7 +65,8 @@ class GoalsPage extends ConsumerWidget {
                   onPressed: () => _openForm(context, ref),
                   icon: const Icon(Icons.add),
                   label: const Text(AppStrings.goalCreateAction),
-                  style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                  style:
+                      FilledButton.styleFrom(minimumSize: const Size(48, 48)),
                 ),
               ],
             ),
@@ -98,7 +102,8 @@ class GoalsPage extends ConsumerWidget {
               )
             else
               ...active.map((progress) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppDesignTokens.space3),
+                    padding:
+                        const EdgeInsets.only(bottom: AppDesignTokens.space3),
                     child: _GoalCard(
                       progress: progress,
                       dark: dark,
@@ -108,7 +113,8 @@ class GoalsPage extends ConsumerWidget {
             if (archived.isNotEmpty) ...[
               const SizedBox(height: AppDesignTokens.space2),
               Theme(
-                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   title: Text(AppStrings.goalArchivedSection(archived.length),
@@ -116,7 +122,8 @@ class GoalsPage extends ConsumerWidget {
                   children: [
                     for (final progress in archived)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: AppDesignTokens.space3),
+                        padding: const EdgeInsets.only(
+                            bottom: AppDesignTokens.space3),
                         child: _GoalCard(
                           progress: progress,
                           dark: dark,
@@ -133,7 +140,8 @@ class GoalsPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _openForm(BuildContext context, WidgetRef ref, {Goal? goal}) async {
+  Future<void> _openForm(BuildContext context, WidgetRef ref,
+      {Goal? goal}) async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => GoalFormPage(goal: goal)),
     );
@@ -146,7 +154,8 @@ class GoalsPage extends ConsumerWidget {
     GoalProgress progress,
   ) async {
     await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => GoalDetailPage(goalId: progress.goal.id)),
+      MaterialPageRoute(
+          builder: (_) => GoalDetailPage(goalId: progress.goal.id)),
     );
     ref.invalidate(allGoalProgressProvider);
   }
@@ -193,7 +202,9 @@ class _GoalCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis),
                   ),
                   const SizedBox(width: AppDesignTokens.space2),
-                  Icon(status.icon, size: AppDesignTokens.iconSmall, color: colors.onSurfaceVariant),
+                  Icon(status.icon,
+                      size: AppDesignTokens.iconSmall,
+                      color: colors.onSurfaceVariant),
                   const SizedBox(width: AppDesignTokens.space1),
                   Flexible(
                     child: Text(status.label,
@@ -214,13 +225,15 @@ class _GoalCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      CurrencyFormatters.formatMinorUnits(progress.savedPiastres),
+                      CurrencyFormatters.formatMinorUnits(
+                          progress.savedPiastres),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                   Text(
                     AppStrings.goalOfAmount(
-                      CurrencyFormatters.formatMinorUnits(progress.goal.targetPiastres),
+                      CurrencyFormatters.formatMinorUnits(
+                          progress.goal.targetPiastres),
                     ),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
@@ -268,9 +281,21 @@ class _GoalCard extends StatelessWidget {
 
 ({String label, IconData icon}) _goalStatusPresentation(GoalStatus status) {
   return switch (status) {
-    GoalStatus.completed => (label: AppStrings.goalStatusCompleted, icon: Icons.check_circle_outline),
-    GoalStatus.onTrack || GoalStatus.noDate => (label: AppStrings.goalStatusOnTrack, icon: Icons.trending_up_rounded),
-    GoalStatus.behind => (label: AppStrings.goalStatusBehind, icon: Icons.trending_down_rounded),
-    GoalStatus.overdue => (label: AppStrings.goalStatusOverdue, icon: Icons.warning_amber_rounded),
+    GoalStatus.completed => (
+        label: AppStrings.goalStatusCompleted,
+        icon: Icons.check_circle_outline
+      ),
+    GoalStatus.onTrack || GoalStatus.noDate => (
+        label: AppStrings.goalStatusOnTrack,
+        icon: Icons.trending_up_rounded
+      ),
+    GoalStatus.behind => (
+        label: AppStrings.goalStatusBehind,
+        icon: Icons.trending_down_rounded
+      ),
+    GoalStatus.overdue => (
+        label: AppStrings.goalStatusOverdue,
+        icon: Icons.warning_amber_rounded
+      ),
   };
 }
