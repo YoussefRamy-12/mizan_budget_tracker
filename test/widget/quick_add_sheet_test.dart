@@ -135,6 +135,32 @@ void main() {
   });
 
   testWidgets(
+      'Quick Add Undo expires after five seconds and cannot delete transaction',
+      (tester) async {
+    final notifier = FakeTransactionNotifier();
+    await tester.pumpWidget(testHost(notifier));
+    await tester.tap(find.text('Open quick add'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('quick-add-amount')),
+      '125.50',
+    );
+    await tester.tap(find.byKey(const ValueKey('quick-add-category-food')));
+    await tester.pumpAndSettle();
+
+    expect(notifier.saved, hasLength(1));
+    expect(find.text(AppStrings.quickAddUndo), findsOneWidget);
+
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5, milliseconds: 1));
+
+    expect(find.text(AppStrings.quickAddUndo), findsNothing);
+    expect(notifier.saved, hasLength(1));
+    expect(notifier.saved.single.amountMinorUnits, 12550);
+  });
+
+  testWidgets(
       'rapid category callback invocations save once and create one undo',
       (tester) async {
     final notifier = FakeTransactionNotifier()..saveGate = Completer<void>();
