@@ -519,6 +519,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                           _merchantSuggestion!.matchCount,
                         ),
                         key: const ValueKey('merchant-memory-reason'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ] else if (_merchantSuggestion?.confidence ==
@@ -530,6 +532,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
                           _merchantSuggestion!.category!.name,
                         ),
                         key: const ValueKey('merchant-memory-reason'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
