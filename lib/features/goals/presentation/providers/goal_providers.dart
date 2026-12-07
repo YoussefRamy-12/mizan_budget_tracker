@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/data/data_sources/budget_storage_data_source.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
 import '../../data/repositories/goal_repository_impl.dart';
+import '../../domain/entities/goal.dart';
 import '../../domain/repositories/goal_repository.dart';
 import '../../domain/services/goal_calculator.dart';
 
@@ -23,8 +24,11 @@ final allGoalProgressProvider = FutureProvider<List<GoalProgress>>((ref) async {
         : savingIds.isEmpty
             ? null
             : savingIds.first;
+    final effectiveGoal = resolved == null
+        ? goal
+        : goal.copyWith(categoryId: resolved);
     return GoalCalculator.calculate(
-      goal: goal,
+      goal: effectiveGoal,
       transactions: state.transactions,
       now: now,
       resolvedCategoryId: resolved,
