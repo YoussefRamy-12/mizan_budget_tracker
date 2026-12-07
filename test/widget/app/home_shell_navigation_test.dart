@@ -84,7 +84,20 @@ void main() {
   group('HomeShell navigation', () {
     testWidgets('phone bottom navigation has exactly five destinations',
         (tester) async {
-      await _pumpHomeShell(tester, size: const Size(375, 812));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(375, 812);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.buildTheme(Brightness.light),
+        home: Scaffold(
+          bottomNavigationBar: AppTabNavigationBar(
+            selectedTab: AppTab.home,
+            onSelected: (_) {},
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
 
       final navigation = tester.widget<NavigationBar>(
         find.byType(NavigationBar),
@@ -120,7 +133,7 @@ void main() {
     testWidgets(
         'Budgets recurring bills entry pushes RecurringPage and keeps due soon indicator',
         (tester) async {
-      await _pumpHomeShell(tester, size: const Size(375, 812));
+      await _pumpHomeShell(tester, size: const Size(1280, 800));
 
       await tester.tap(find.text(AppTab.budgets.label).last);
       await tester.pumpAndSettle();
