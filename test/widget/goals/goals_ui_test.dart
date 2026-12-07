@@ -164,10 +164,11 @@ class FakeGoalRepository implements GoalRepository {
 }
 
 class FakeTransactionNotifier extends TransactionListNotifier {
-  FakeTransactionNotifier(this.rows);
+  FakeTransactionNotifier(this.rows, [List<String>? deletedIds])
+      : deletedIds = deletedIds ?? <String>[];
 
   final List<MoneyTransaction> rows;
-  final deletedIds = <String>[];
+  final List<String> deletedIds;
 
   @override
   Future<List<MoneyTransaction>> build() async => rows;
@@ -194,7 +195,9 @@ Widget testApp(
       allGoalProgressProvider.overrideWith((ref) async => goals),
       savingGoalCategoriesProvider.overrideWith((ref) async => categories),
       if (transactions != null)
-        transactionListNotifierProvider.overrideWith(() => transactions),
+        transactionListNotifierProvider.overrideWith(
+          () => FakeTransactionNotifier(transactions.rows, transactions.deletedIds),
+        ),
     ],
     child: MaterialApp(
       theme: AppTheme.buildTheme(Brightness.light),
