@@ -1,4 +1,5 @@
 import '../../../categories/domain/entities/budget_category.dart';
+import '../../../goals/domain/entities/goal.dart';
 import '../entities/money_transaction.dart';
 
 enum CsvDateFilterPreset { allTime, thisMonth, lastThreeMonths, custom }
@@ -33,11 +34,13 @@ abstract final class CsvExporter {
     'category',
     'note',
     'recurring',
+    'goal',
   ];
 
   static CsvExportResult exportTransactions({
     required List<MoneyTransaction> transactions,
     required List<BudgetCategory> categories,
+    List<Goal> goals = const [],
     CsvExportFilter filter = const CsvExportFilter(),
     DateTime? now,
   }) {
@@ -53,6 +56,7 @@ abstract final class CsvExporter {
     final categoriesById = {
       for (final category in categories) category.id: category.name,
     };
+    final goalsById = {for (final goal in goals) goal.id: goal.name};
     final lines = <String>[
       headers.map(encodeField).join(','),
       for (final transaction in rows)
@@ -68,6 +72,9 @@ abstract final class CsvExporter {
           ),
           protectSpreadsheetText(transaction.note),
           transaction.recurringRuleId == null ? 'no' : 'yes',
+          protectSpreadsheetText(
+            transaction.goalId == null ? '' : goalsById[transaction.goalId] ?? '',
+          ),
         ].map(encodeField).join(','),
     ];
 
