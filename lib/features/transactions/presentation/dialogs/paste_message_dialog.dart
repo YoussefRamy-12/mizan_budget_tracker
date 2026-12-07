@@ -101,8 +101,7 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
       _clipboardMessage = null;
     });
     final now = ref.read(safeToSpendClockProvider)();
-    final categories =
-        ref.read(categoryListNotifierProvider).valueOrNull ?? [];
+    final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
     final ranked =
         ref.read(quickAddSuggestedCategoriesProvider).valueOrNull ?? categories;
     try {
@@ -139,7 +138,8 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
         ? memory.suggest(_noteController.text)
         : null;
     _categoryManuallySelected = false;
-    _category = _defaultCategoryForSuggestion(_merchantSuggestion, _rankedCategories);
+    _category =
+        _defaultCategoryForSuggestion(_merchantSuggestion, _rankedCategories);
     _date = result.date ?? DateTime(now.year, now.month, now.day);
     _amountController.text = result.amountPiastres == null
         ? ''
@@ -166,12 +166,11 @@ class _PasteMessageDialogState extends ConsumerState<PasteMessageDialog> {
   void _onMerchantChanged(String value) {
     final memory = ref.read(merchantCategoryMemoryIndexProvider).valueOrNull;
     setState(() {
-      _merchantSuggestion = _direction == TxType.expense
-          ? memory?.suggest(value)
-          : null;
+      _merchantSuggestion =
+          _direction == TxType.expense ? memory?.suggest(value) : null;
       if (!_categoryManuallySelected) {
-        _category =
-            _defaultCategoryForSuggestion(_merchantSuggestion, _rankedCategories);
+        _category = _defaultCategoryForSuggestion(
+            _merchantSuggestion, _rankedCategories);
       }
     });
   }

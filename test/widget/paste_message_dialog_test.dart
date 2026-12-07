@@ -75,7 +75,8 @@ Widget host(
             .overrideWith(() => FakeCategories(categoryRows)),
         quickAddSuggestedCategoriesProvider
             .overrideWith((ref) async => rankedCategories ?? categoryRows),
-        safeToSpendClockProvider.overrideWith((ref) => () => DateTime(2026, 12, 7)),
+        safeToSpendClockProvider
+            .overrideWith((ref) => () => DateTime(2026, 12, 7)),
         quickAddPreviewProvider.overrideWith((ref, amount) async => null),
         transactionListNotifierProvider.overrideWith(() => transactions),
       ],
@@ -246,12 +247,14 @@ void main() {
     await openPaste(tester);
     await parseText(tester, 'Purchase at Metro Market EGP 10.00');
 
-    expect(find.text('You used Food for this merchant 3 times.'),
-        findsOneWidget);
     expect(
-      tester.widget<ChoiceChip>(
-        find.byKey(const ValueKey('paste-category-chip-food')),
-      ).selected,
+        find.text('You used Food for this merchant 3 times.'), findsOneWidget);
+    expect(
+      tester
+          .widget<ChoiceChip>(
+            find.byKey(const ValueKey('paste-category-chip-food')),
+          )
+          .selected,
       isTrue,
     );
   });
@@ -287,9 +290,11 @@ void main() {
     await openPaste(tester);
     await parseText(tester, 'Purchase at Corner Cafe EGP 10.00');
 
-    expect(find.text('You used Food for this merchant once. Check before saving.'),
+    expect(
+        find.text('You used Food for this merchant once. Check before saving.'),
         findsOneWidget);
-    final chips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).toList();
+    final chips =
+        tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).toList();
     expect(chips.first.key, const ValueKey('paste-category-chip-food'));
     expect(chips.first.selected, isFalse);
   });
@@ -316,9 +321,11 @@ void main() {
 
     expect(find.byKey(const ValueKey('merchant-memory-reason')), findsNothing);
     expect(
-      tester.widget<ChoiceChip>(
-        find.byKey(const ValueKey('paste-category-chip-transport')),
-      ).selected,
+      tester
+          .widget<ChoiceChip>(
+            find.byKey(const ValueKey('paste-category-chip-transport')),
+          )
+          .selected,
       isTrue,
     );
   });

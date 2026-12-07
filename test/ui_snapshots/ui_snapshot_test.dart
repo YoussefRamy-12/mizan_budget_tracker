@@ -398,12 +398,10 @@ ProviderScope scope({
 }) {
   final fixtureCategories = empty
       ? const <BudgetCategory>[]
-      : categoriesOverride ??
-          (bucketed ? bucketCategories : categories);
+      : categoriesOverride ?? (bucketed ? bucketCategories : categories);
   final fixtureTransactions = empty
       ? const <MoneyTransaction>[]
-      : transactionsOverride ??
-          (bucketed ? bucketTransactions : transactions);
+      : transactionsOverride ?? (bucketed ? bucketTransactions : transactions);
   return ProviderScope(overrides: [
     sharedPreferencesProvider.overrideWith((ref) => prefs),
     safeToSpendClockProvider.overrideWith((ref) => () => snapshotDate),

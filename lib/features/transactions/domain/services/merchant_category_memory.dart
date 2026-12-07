@@ -146,8 +146,9 @@ class MerchantCategoryMemoryIndex {
         );
         if (date.isBefore(firstDay) || date.isAfter(today)) continue;
 
-        final source =
-            transaction.note.trim().isNotEmpty ? transaction.note : transaction.title;
+        final source = transaction.note.trim().isNotEmpty
+            ? transaction.note
+            : transaction.title;
         final key = normalizeMerchant(source);
         if (key.length < 3) continue;
 
@@ -214,8 +215,7 @@ class MerchantCategoryMemoryIndex {
 
     var tokens = normalized
         .split(RegExp(r'\s+'))
-        .where((token) =>
-            token.isNotEmpty && !_referenceTokens.contains(token))
+        .where((token) => token.isNotEmpty && !_referenceTokens.contains(token))
         .toList();
 
     while (tokens.isNotEmpty &&
@@ -274,8 +274,7 @@ class MerchantCategoryMemoryIndex {
             ))
         .toList()
       ..sort((a, b) {
-        final weightOrder =
-            b.weightedMatches.compareTo(a.weightedMatches);
+        final weightOrder = b.weightedMatches.compareTo(a.weightedMatches);
         if (weightOrder != 0) return weightOrder;
         final nameOrder = a.category.name
             .toLowerCase()

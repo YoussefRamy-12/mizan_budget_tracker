@@ -93,8 +93,7 @@ void main() {
       final index = await buildIndex([
         expense('short', 'food', 'A1'),
       ]);
-      expect(index.suggest('A1').confidence,
-          MerchantCategoryConfidence.none);
+      expect(index.suggest('A1').confidence, MerchantCategoryConfidence.none);
     });
   });
 
@@ -165,7 +164,8 @@ void main() {
           MerchantCategoryConfidence.none);
     });
 
-    test('50/50 conflicting history returns no confident suggestion and top two',
+    test(
+        '50/50 conflicting history returns no confident suggestion and top two',
         () async {
       final index = await buildIndex([
         expense('food', 'food', 'Mixed Merchant'),
@@ -217,8 +217,7 @@ void main() {
     test('ignores income and deleted category IDs', () async {
       final index = await buildIndex(
         [
-          expense('income', 'food', 'Filtered Merchant',
-              type: TxType.income),
+          expense('income', 'food', 'Filtered Merchant', type: TxType.income),
           expense('deleted', 'deleted-category', 'Filtered Merchant'),
         ],
         categories: [category('food', 'Groceries')],

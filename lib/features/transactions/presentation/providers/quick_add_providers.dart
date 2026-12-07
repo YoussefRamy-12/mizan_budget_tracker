@@ -30,10 +30,8 @@ final quickAddSuggestedCategoriesProvider =
 /// injected clock changes. The index is never persisted or logged.
 final merchantCategoryMemoryIndexProvider =
     FutureProvider<MerchantCategoryMemoryIndex>((ref) async {
-  final transactions =
-      await ref.watch(transactionListNotifierProvider.future);
-  final categories =
-      await ref.watch(categoryListNotifierProvider.future);
+  final transactions = await ref.watch(transactionListNotifierProvider.future);
+  final categories = await ref.watch(categoryListNotifierProvider.future);
   return MerchantCategoryMemoryIndex.build(
     transactions: transactions,
     categories: categories,
