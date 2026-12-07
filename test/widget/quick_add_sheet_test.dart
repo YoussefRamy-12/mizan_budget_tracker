@@ -161,6 +161,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
     await tester.pump(const Duration(seconds: 5, milliseconds: 600));
+    await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.quickAddUndo), findsNothing);
     expect(notifier.saved, hasLength(1));
@@ -199,6 +200,9 @@ void main() {
     expect(notifier.saved, hasLength(1));
     expect(notifier.addCalls, 1);
     expect(find.text(AppStrings.quickAddUndo), findsOneWidget);
+    await tester.tap(find.text(AppStrings.quickAddUndo));
+    await tester.pumpAndSettle();
+    expect(notifier.saved, isEmpty);
   });
 
   testWidgets('failed category save re-enables the amount field and chips',
