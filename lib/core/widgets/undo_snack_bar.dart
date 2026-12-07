@@ -45,7 +45,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
         // starts only once this particular SnackBar is visible, so queued
         // SnackBars retain their own full duration.
         visibilityFallback = Timer(
-          duration + const Duration(milliseconds: 300),
+          duration,
           () {
             if (!closed && !undoInvoked) controller.close();
           },
