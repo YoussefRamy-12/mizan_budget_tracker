@@ -8,6 +8,7 @@ import '../../../../core/theme/app_design_tokens.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
 import '../../../transactions/domain/services/quick_add_amount_parser.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
+import '../../domain/entities/goal.dart';
 import '../../domain/services/goal_calculator.dart';
 import '../providers/goal_providers.dart';
 
