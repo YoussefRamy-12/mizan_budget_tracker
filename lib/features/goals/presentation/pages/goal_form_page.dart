@@ -5,7 +5,7 @@ import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
 import '../../domain/entities/goal.dart';
-import '../../presentation/providers/goal_providers.dart';
+import '../providers/goal_providers.dart';
 import '../../../transactions/domain/services/quick_add_amount_parser.dart';
 
 class GoalFormPage extends ConsumerStatefulWidget {
@@ -153,7 +153,6 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(savingGoalCategoriesProvider);
-    final categories = categoriesAsync.valueOrNull ?? [];
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
