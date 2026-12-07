@@ -538,11 +538,8 @@ Future<void> pumpShell(WidgetTester t, bool empty, AppTab tab) async {
               theme: snapshotTheme(activeViewport), home: const HomeShell())),
       activeViewport));
   await t.pumpAndSettle();
-  if (tab > 0) {
-    final labels = activeViewport.size.width >= 900
-        ? ['Overview', 'Transactions', 'Budgets', 'Goals', 'Analysis']
-        : ['Home', 'Activity', 'Budgets', 'Goals', 'Analysis'];
-    final f = find.text(labels[tab]);
+  if (tab != AppTab.home) {
+    final f = find.text(tab.label);
     if (f.evaluate().isNotEmpty) await t.tap(f.last);
     await t.pumpAndSettle();
   }
@@ -962,7 +959,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
         'month selector Text': monthLabel,
         'next month IconButton': find.byTooltip('Next month'),
         'backup IconButton': find.byTooltip('Backup & Restore'),
-        'profile PopupMenuButton': find.byTooltip('Appearance and information'),
+        'profile PopupMenuButton': find.byTooltip('Profile menu'),
       };
       for (final entry in widgets.entries) {
         if (entry.value.evaluate().isEmpty) continue;
