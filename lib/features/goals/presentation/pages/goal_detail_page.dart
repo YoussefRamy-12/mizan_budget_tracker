@@ -186,6 +186,7 @@ class GoalDetailPage extends ConsumerWidget {
           CurrencyFormatters.formatMinorUnits(transaction.amountMinorUnits),
         )),
         duration: const Duration(seconds: 5),
+        persist: false,
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
           label: AppStrings.quickAddUndo,
