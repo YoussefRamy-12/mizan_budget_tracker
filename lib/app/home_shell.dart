@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
+import '../core/strings/app_strings.dart';
 import '../core/constants/app_colors.dart';
 import '../core/widgets/glass_card.dart';
 import '../core/widgets/orb_background.dart';
@@ -476,9 +478,8 @@ class _HomeShellState extends ConsumerState<HomeShell>
     BuildContext context,
     WidgetRef ref,
     bool dark,
-    int currentTab,
+    AppTab currentTab,
   ) {
-
     return Container(
       width: 230,
       padding: const EdgeInsets.fromLTRB(18, 22, 14, 18),
