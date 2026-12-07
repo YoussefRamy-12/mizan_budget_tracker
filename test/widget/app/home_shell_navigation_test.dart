@@ -123,7 +123,11 @@ void main() {
 
     testWidgets('wide side navigation matches the same five destinations',
         (tester) async {
-      await _pumpHomeShell(tester, size: const Size(1280, 800));
+      await _pumpHomeShell(
+        tester,
+        size: const Size(1280, 800),
+        initialTab: AppTab.budgets,
+      );
 
       expect(find.byType(NavigationBar), findsNothing);
       for (final tab in AppTab.values) {
@@ -141,12 +145,11 @@ void main() {
         initialTab: AppTab.budgets,
       );
 
-      await tester.tap(find.text(AppTab.budgets.label).last);
+      final entry = find.byKey(const ValueKey('recurring-bills-entry'));
+      expect(entry, findsOneWidget);
+      await tester.ensureVisible(entry);
       await tester.pumpAndSettle();
-      expect(
-          find.byKey(const ValueKey('recurring-bills-entry')), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('recurring-bills-entry')));
+      await tester.tap(entry);
       await tester.pumpAndSettle();
 
       expect(find.byType(RecurringPage), findsOneWidget);
@@ -164,8 +167,8 @@ void main() {
 
       await tester.tap(find.byTooltip('Profile menu'));
       await tester.pumpAndSettle();
-      expect(find.text('Recurring bills'), findsOneWidget);
-      await tester.tap(find.text('Recurring bills'));
+      expect(find.text('Recurring bills'), findsNWidgets(2));
+      await tester.tap(find.text('Recurring bills').last);
       await tester.pumpAndSettle();
 
       expect(find.byType(RecurringPage), findsOneWidget);
