@@ -109,7 +109,6 @@ abstract final class QuickAddAmountParser {
     return result.toString();
   }
 }
-).hasMatch(parts[0])) {
         return null;
       }
       return '${parts[0]}.${parts[1]}';
