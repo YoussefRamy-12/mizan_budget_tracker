@@ -195,7 +195,7 @@ void main() {
       targetPiastres: 100000,
       createdAt: DateTime(2026, 12, 1),
     );
-    var state = await storage.loadState();
+    final state = await storage.loadState();
     await storage.saveState(state.copyWith(
       categories: const [saveB],
       settings: const {
