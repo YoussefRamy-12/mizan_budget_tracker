@@ -186,6 +186,14 @@ class MerchantCategoryMemoryIndex {
         .replaceAll('ة', 'ه')
         .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]'), '');
 
+    normalized = normalized.replaceAll(
+      RegExp(
+        r'\b(?:ref(?:erence)?|rrn|auth(?:orization)?|trace|txn|stan)\s*[:#-]?\s*[a-z0-9]+',
+        caseSensitive: false,
+      ),
+      ' ',
+    );
+
     normalized = normalized.replaceAllMapped(
       RegExp(r'[\u0660-\u0669\u06F0-\u06F9]'),
       (match) {
