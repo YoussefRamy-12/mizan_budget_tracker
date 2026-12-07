@@ -34,7 +34,7 @@ void main() {
       );
 
       final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
-      expect(decoded['version'], 4);
+      expect(decoded['version'], 5);
       expect(decoded['app'], 'mizan');
       expect(decoded.containsKey('exportedAt'), isTrue);
       expect(decoded.containsKey('data'), isTrue);
@@ -54,7 +54,7 @@ void main() {
       );
 
       final backup = BackupParser.parseAndValidate(jsonStr);
-      expect(backup.version, 4);
+      expect(backup.version, 5);
       expect(backup.app, 'mizan');
       expect(backup.categories.length, 1);
       expect(backup.transactions.length, 1);
@@ -72,7 +72,7 @@ void main() {
       expect(parsedTx.type, testTx.type);
     });
 
-    test('v4 backup round-trips recurring rules with date-only fields', () {
+    test('v5 backup round-trips recurring rules with date-only fields', () {
       final rule = RecurringRule(
         id: 'rent-rule',
         type: TxType.expense,
