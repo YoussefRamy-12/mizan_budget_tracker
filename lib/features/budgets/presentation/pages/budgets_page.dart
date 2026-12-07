@@ -47,13 +47,16 @@ class BudgetsPage extends ConsumerWidget {
         const SizedBox(height: 12),
         GlassCard(
           dark: dark,
-          child: ListTile(
-            key: const ValueKey('recurring-bills-entry'),
+          child: Material(
+            color: Colors.transparent,
+            child: ListTile(
+              key: const ValueKey('recurring-bills-entry'),
             leading: const Icon(Icons.event_repeat_outlined),
             title: const Text(AppStrings.recurringBillsEntry),
             subtitle: const Text(AppStrings.recurringBillsDescription),
             trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: onOpenRecurringBills,
+              onTap: onOpenRecurringBills,
+            ),
           ),
         ),
         const SizedBox(height: 16),
