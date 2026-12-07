@@ -15,7 +15,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final storage = SharedPreferencesBudgetDataSource(prefs);
     final state = await storage.loadState();
-    final category = BudgetCategory.minorUnits(
+    const category = BudgetCategory.minorUnits(
       id: 'savings',
       name: 'Savings',
       iconCode: 1,
