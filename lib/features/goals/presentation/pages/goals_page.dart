@@ -243,21 +243,21 @@ class _GoalCard extends StatelessWidget {
                 child: Text('${(progress.progressFraction * 100).round()}%',
                     style: Theme.of(context).textTheme.labelMedium),
               ),
-              if (progress.goal.targetDate != null &&
-                  progress.suggestedMonthlyPiastres != null) ...[
+              if (progress.goal.targetDate != null) ...[
                 const SizedBox(height: AppDesignTokens.space2),
                 Text(
-                  AppStrings.goalSuggestedMonthly(
-                    CurrencyFormatters.formatMinorUnits(
-                      progress.suggestedMonthlyPiastres!,
-                    ),
-                  ),
+                  progress.suggestedMonthlyPiastres == null
+                      ? AppStrings.goalSuggestedMonthlyUnavailable
+                      : AppStrings.goalSuggestedMonthly(
+                          CurrencyFormatters.formatMinorUnits(
+                            progress.suggestedMonthlyPiastres!,
+                          ),
+                        ),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                 ),
-              ],
-            ],
+              ],           ],
           ),
         ),
       ),
