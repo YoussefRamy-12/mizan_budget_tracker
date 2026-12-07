@@ -294,7 +294,7 @@ void main() {
 
   test('snapshot failure becomes a readable provider error state', () async {
     final original = jsonEncode(_v4Payload());
-    final backend = _RecordingBackend({storageKeyForTest: original})
+    final backend = _RecordingBackend({SharedPreferencesBudgetDataSource.storageKey: original})
       ..throwOnWriteKey = SharedPreferencesBudgetDataSource.preV5SnapshotKey;
     final storage = SharedPreferencesBudgetDataSource.withBackend(backend);
     final container = ProviderContainer(
