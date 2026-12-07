@@ -285,7 +285,8 @@ class SharedPreferencesBudgetDataSource implements BudgetStorageDataSource {
           'Your browser storage is full. Nothing was changed. Export a backup and free up storage before retrying the migration.',
         );
       }
-      throw StorageFailure('Could not save migration snapshot. Migration was not applied and the original data was not changed: $error');
+      throw StorageFailure(
+          'Could not save migration snapshot. Migration was not applied and the original data was not changed: $error');
     }
   }
 

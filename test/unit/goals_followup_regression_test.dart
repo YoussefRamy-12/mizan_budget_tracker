@@ -16,7 +16,13 @@ import 'package:budget_glass/features/transactions/domain/services/csv_exporter.
 Map<String, dynamic> _v4Payload() => {
       'schemaVersion': 4,
       'categories': [
-        {'id': 'savings', 'name': 'Savings', 'iconCode': 1, 'colorValue': 1, 'monthlyLimit': 0},
+        {
+          'id': 'savings',
+          'name': 'Savings',
+          'iconCode': 1,
+          'colorValue': 1,
+          'monthlyLimit': 0
+        },
       ],
       'transactions': [
         {
@@ -63,7 +69,8 @@ class _RecordingBackend implements BudgetStorageBackend {
   @override
   Future<bool> setString(String key, String value) async {
     operations.add('write:$key');
-    if (key == throwOnWriteKey) throw writeError ?? StateError('injected write failure');
+    if (key == throwOnWriteKey)
+      throw writeError ?? StateError('injected write failure');
     if (key == returnFalseOnWriteKey) return false;
     values[key] = value;
     return true;
@@ -186,7 +193,8 @@ void main() {
       expect(jsonDecode(backend.values[storageKey]!)['schemaVersion'], 5);
     });
 
-    test('thrown snapshot failure preserves original and returns an error state',
+    test(
+        'thrown snapshot failure preserves original and returns an error state',
         () async {
       final original = jsonEncode(_v4Payload());
       final backend = _RecordingBackend({storageKey: original})
@@ -198,7 +206,8 @@ void main() {
         throwsA(isA<StorageFailure>().having(
           (failure) => failure.message,
           'message',
-          allOf(contains('snapshot'), contains('original data was not changed')),
+          allOf(
+              contains('snapshot'), contains('original data was not changed')),
         )),
       );
       expect(backend.values[storageKey], original);
@@ -227,7 +236,8 @@ void main() {
     });
 
     for (final mode in ['throw', 'false']) {
-      test('payload write $mode retries without duplicating snapshot', () async {
+      test('payload write $mode retries without duplicating snapshot',
+          () async {
         final original = jsonEncode(_v4Payload());
         final backend = _RecordingBackend({storageKey: original});
         if (mode == 'throw') {
@@ -240,7 +250,8 @@ void main() {
         await expectLater(storage.loadState(), throwsA(isA<StorageFailure>()));
         expect(backend.values[storageKey], original);
         expect(backend.values[snapshotKey], original);
-        expect(backend.operations.where((op) => op == 'write:$snapshotKey'), hasLength(1));
+        expect(backend.operations.where((op) => op == 'write:$snapshotKey'),
+            hasLength(1));
 
         backend.throwOnWriteKey = null;
         backend.returnFalseOnWriteKey = null;
@@ -248,16 +259,19 @@ void main() {
         expect(migrated.goals, isEmpty);
         expect(jsonDecode(backend.values[storageKey]!)['schemaVersion'], 5);
         expect(backend.values[snapshotKey], original);
-        expect(backend.operations.where((op) => op == 'write:$snapshotKey'), hasLength(1));
+        expect(backend.operations.where((op) => op == 'write:$snapshotKey'),
+            hasLength(1));
       });
     }
 
-    test('browser quota exception during snapshot says storage is full and unchanged',
+    test(
+        'browser quota exception during snapshot says storage is full and unchanged',
         () async {
       final original = jsonEncode(_v4Payload());
       final backend = _RecordingBackend({storageKey: original})
         ..throwOnWriteKey = snapshotKey
-        ..writeError = StateError('QuotaExceededError: The quota has been exceeded.');
+        ..writeError =
+            StateError('QuotaExceededError: The quota has been exceeded.');
       final storage = SharedPreferencesBudgetDataSource.withBackend(backend);
 
       await expectLater(
@@ -281,7 +295,8 @@ void main() {
       for (final name in ['', '   ', '\t  \n']) {
         final invalid = {...validGoal, 'name': name};
         expect(
-          () => BackupParser.parseAndValidate(jsonEncode(_backup(goal: invalid))),
+          () =>
+              BackupParser.parseAndValidate(jsonEncode(_backup(goal: invalid))),
           throwsA(isA<ValidationFailure>()),
           reason: 'name "$name" must be rejected',
         );
@@ -291,12 +306,16 @@ void main() {
     test('accepts 40-character name and rejects 41 characters', () {
       final forty = {...validGoal, 'name': 'x' * 40};
       expect(
-        BackupParser.parseAndValidate(jsonEncode(_backup(goal: forty))).goals.single.name,
+        BackupParser.parseAndValidate(jsonEncode(_backup(goal: forty)))
+            .goals
+            .single
+            .name,
         'x' * 40,
       );
       final fortyOne = {...validGoal, 'name': 'x' * 41};
       expect(
-        () => BackupParser.parseAndValidate(jsonEncode(_backup(goal: fortyOne))),
+        () =>
+            BackupParser.parseAndValidate(jsonEncode(_backup(goal: fortyOne))),
         throwsA(isA<ValidationFailure>()),
       );
     });
@@ -328,12 +347,21 @@ void main() {
     });
 
     test('accepts exact money ceiling and rejects one piastre above', () {
-      final atCeiling = {...validGoal, 'targetPiastres': MoneyUnits.maximumSafeMinorUnits};
+      final atCeiling = {
+        ...validGoal,
+        'targetPiastres': MoneyUnits.maximumSafeMinorUnits
+      };
       expect(
-        BackupParser.parseAndValidate(jsonEncode(_backup(goal: atCeiling))).goals.single.targetPiastres,
+        BackupParser.parseAndValidate(jsonEncode(_backup(goal: atCeiling)))
+            .goals
+            .single
+            .targetPiastres,
         MoneyUnits.maximumSafeMinorUnits,
       );
-      final above = {...validGoal, 'targetPiastres': MoneyUnits.maximumSafeMinorUnits + 1};
+      final above = {
+        ...validGoal,
+        'targetPiastres': MoneyUnits.maximumSafeMinorUnits + 1
+      };
       expect(
         () => BackupParser.parseAndValidate(jsonEncode(_backup(goal: above))),
         throwsA(isA<ValidationFailure>()),
@@ -355,7 +383,8 @@ void main() {
       categories: const [_savingsCategory],
       now: DateTime(2026, 12, 7),
     );
-    expect(result.content!.split('\r\n')[1], '2026-12-07,expense,2.50,Savings,,no,');
+    expect(result.content!.split('\r\n')[1],
+        '2026-12-07,expense,2.50,Savings,,no,');
   });
 
   group('goal repository storage error propagation', () {
