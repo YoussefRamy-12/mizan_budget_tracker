@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/formatting/currency_formatters.dart';
 import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
@@ -80,10 +79,10 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
     final nameError = _validateName();
     final amountError = _validateAmount();
     final now = dateOnly(ref.read(goalClockProvider)());
-    final dateError = !_isEditing &&
-            _targetDate != null &&
-            dateOnly(_targetDate!).isBefore(now)
-        ? AppStrings.goalDateMustBeTodayOrLater
+    final dateError = _targetDate != null &&
+            ((_isEditing && dateOnly(_targetDate!).isBefore(dateOnly(widget.goal!.createdAt))) ||
+                (!_isEditing && dateOnly(_targetDate!).isBefore(now)))
+        ? (_isEditing ? AppStrings.goalDateBeforeCreation : AppStrings.goalDateMustBeTodayOrLater)
         : null;
     if (nameError != null || amountError != null || dateError != null) {
       setState(() {
@@ -191,7 +190,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                   OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    child: const Text(AppStrings.cancel),
+                    child: const Text(AppStrings.csvCancel),
                   ),
                 ] else ...[
                   TextField(
