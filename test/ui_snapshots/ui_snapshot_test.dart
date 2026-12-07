@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:budget_glass/app/app_tab.dart';
 import 'package:budget_glass/app/home_shell.dart';
 import 'package:budget_glass/core/theme/app_theme.dart';
 import 'package:budget_glass/core/strings/app_strings.dart';
@@ -28,6 +29,13 @@ import 'package:budget_glass/features/transactions/domain/entities/tx_type.dart'
 import 'package:budget_glass/features/transactions/presentation/dialogs/add_transaction_dialog.dart';
 import 'package:budget_glass/features/transactions/presentation/dialogs/quick_add_sheet.dart';
 import 'package:budget_glass/features/transactions/presentation/providers/transaction_providers.dart';
+import 'package:budget_glass/features/goals/domain/entities/goal.dart';
+import 'package:budget_glass/features/goals/domain/services/goal_calculator.dart';
+import 'package:budget_glass/features/goals/presentation/pages/goal_detail_page.dart';
+import 'package:budget_glass/features/goals/presentation/pages/goal_form_page.dart';
+import 'package:budget_glass/features/goals/presentation/pages/goals_page.dart';
+import 'package:budget_glass/features/goals/presentation/providers/goal_providers.dart';
+import 'package:budget_glass/features/goals/presentation/sheets/goal_contribution_sheet.dart';
 
 final snapshotDate = DateTime(2026, 3, 15, 10);
 
@@ -278,9 +286,14 @@ void main() {
   final scenarios = <String, Future<void> Function(WidgetTester)>{
     for (var step = 0; step < 7; step++)
       'setup_step_${step + 1}': (t) => pumpSetup(t, step),
-    'dashboard_empty': (t) => pumpShell(t, true, 0),
-    'dashboard_populated': (t) => pumpShell(t, false, 0),
-    'dashboard_buckets': (t) => pumpBucketShell(t, 0),
+    'goals_empty': (t) => pumpGoalScenario(t, 'empty'),
+    'goals_all_statuses': (t) => pumpGoalScenario(t, 'list'),
+    'goal_detail': (t) => pumpGoalScenario(t, 'detail'),
+    'goal_contribution_sheet': (t) => pumpGoalScenario(t, 'contribution'),
+    'goal_create_validation_error': (t) => pumpGoalScenario(t, 'form_error'),
+    'dashboard_empty': (t) => pumpShell(t, true, AppTab.home),
+    'dashboard_populated': (t) => pumpShell(t, false, AppTab.home),
+    'dashboard_buckets': (t) => pumpBucketShell(t, AppTab.home),
     'add_transaction_sheet': pumpAdd,
     'quick_add_expense_sheet': pumpQuickAdd,
     'paste_review_single_expense': (t) =>
@@ -325,12 +338,14 @@ void main() {
           'Purchase at Unknown Shop EGP 125.00',
           history: transactions,
         ),
-    'transactions_empty': (t) => pumpShell(t, true, 1),
-    'transactions_populated': (t) => pumpShell(t, false, 1),
-    'budgets': (t) => pumpShell(t, false, 2),
-    'budgets_buckets': (t) => pumpBucketShell(t, 2),
-    'analytics_empty': (t) => pumpShell(t, true, 3),
-    'analytics_populated': (t) => pumpShell(t, false, 3),
+    'transactions_empty': (t) => pumpShell(t, true, AppTab.activity),
+    'transactions_populated': (t) => pumpShell(t, false, AppTab.activity),
+    'budgets': (t) => pumpShell(t, false, AppTab.budgets),
+    'budgets_buckets': (t) => pumpBucketShell(t, AppTab.budgets),
+    'analytics_empty': (t) => pumpShell(t, true, AppTab.analysis),
+    'analytics_populated': (t) => pumpShell(t, false, AppTab.analysis),
+    'navigation_five_items': (t) => pumpShell(t, false, AppTab.budgets),
+    'budgets_recurring_entry': (t) => pumpShell(t, false, AppTab.budgets),
     'backup': pumpBackup,
     'about': pumpAbout,
     'profile_menu': pumpMenu,
@@ -383,18 +398,24 @@ Future<void> configure(WidgetTester t, Viewport v) async {
   prefs = await SharedPreferences.getInstance();
 }
 
-Widget capture(Widget child, Viewport v) => RepaintBoundary(
-    key: const ValueKey('snapshot-capture'),
-    child: MediaQuery(
-        data: MediaQueryData(
-            size: v.size, textScaler: TextScaler.linear(v.scale)),
-        child: Theme(data: snapshotTheme(v), child: child)));
+Widget capture(Widget child, Viewport v, {bool keyboardOpen = false}) =>
+    RepaintBoundary(
+        key: const ValueKey('snapshot-capture'),
+        child: MediaQuery(
+            data: MediaQueryData(
+                size: v.size,
+                textScaler: TextScaler.linear(v.scale),
+                viewInsets: keyboardOpen
+                    ? const EdgeInsets.only(bottom: 280)
+                    : EdgeInsets.zero),
+            child: Theme(data: snapshotTheme(v), child: child)));
 ProviderScope scope({
   required bool empty,
   required Widget child,
   bool bucketed = false,
   List<BudgetCategory>? categoriesOverride,
   List<MoneyTransaction>? transactionsOverride,
+  AppTab? selectedTab,
 }) {
   final fixtureCategories = empty
       ? const <BudgetCategory>[]
@@ -403,6 +424,8 @@ ProviderScope scope({
       ? const <MoneyTransaction>[]
       : transactionsOverride ?? (bucketed ? bucketTransactions : transactions);
   return ProviderScope(overrides: [
+    if (selectedTab != null)
+      currentTabProvider.overrideWith((ref) => selectedTab),
     sharedPreferencesProvider.overrideWith((ref) => prefs),
     safeToSpendClockProvider.overrideWith((ref) => () => snapshotDate),
     categoryListNotifierProvider
@@ -475,7 +498,7 @@ Future<void> pumpSetup(WidgetTester t, int step) async {
   ));
 }
 
-Future<void> pumpBucketShell(WidgetTester t, int tab) async {
+Future<void> pumpBucketShell(WidgetTester t, AppTab tab) async {
   await SharedPreferencesBudgetDataSource(prefs).saveState(
     BudgetStoredState(
       categories: bucketCategories,
@@ -495,6 +518,7 @@ Future<void> pumpBucketShell(WidgetTester t, int tab) async {
     scope(
       empty: false,
       bucketed: true,
+      selectedTab: tab,
       child: MaterialApp(
         theme: snapshotTheme(activeViewport),
         home: const HomeShell(),
@@ -503,32 +527,17 @@ Future<void> pumpBucketShell(WidgetTester t, int tab) async {
     activeViewport,
   ));
   await t.pumpAndSettle();
-  if (tab > 0) {
-    final labels = activeViewport.size.width >= 900
-        ? ['Overview', 'Transactions', 'Budgets', 'Budget Analysis']
-        : ['Home', 'Activity', 'Budgets', 'Analysis'];
-    final f = find.text(labels[tab]);
-    if (f.evaluate().isNotEmpty) await t.tap(f.last);
-    await t.pumpAndSettle();
-  }
 }
 
-Future<void> pumpShell(WidgetTester t, bool empty, int tab) async {
+Future<void> pumpShell(WidgetTester t, bool empty, AppTab tab) async {
   await t.pumpWidget(capture(
       scope(
           empty: empty,
+          selectedTab: tab,
           child: MaterialApp(
               theme: snapshotTheme(activeViewport), home: const HomeShell())),
       activeViewport));
   await t.pumpAndSettle();
-  if (tab > 0) {
-    final labels = activeViewport.size.width >= 900
-        ? ['Overview', 'Transactions', 'Budgets', 'Analysis']
-        : ['Home', 'Activity', 'Budgets', 'Analysis'];
-    final f = find.text(labels[tab]);
-    if (f.evaluate().isNotEmpty) await t.tap(f.last);
-    await t.pumpAndSettle();
-  }
 }
 
 Future<void> pumpAdd(WidgetTester t) async {
@@ -656,6 +665,120 @@ Future<void> pumpMerchantMemoryPasteReview(
   await t.pumpAndSettle();
 }
 
+Future<void> pumpGoalScenario(WidgetTester t, String scenario) async {
+  final goals = <Goal>[
+    Goal(
+      id: 'goal-on-track',
+      name: 'Emergency fund',
+      targetPiastres: 1000000,
+      targetDate: DateTime(2026, 4, 15),
+      categoryId: 'savings',
+      createdAt: DateTime(2026, 3, 1),
+    ),
+    Goal(
+      id: 'goal-behind',
+      name: 'New laptop',
+      targetPiastres: 800000,
+      targetDate: DateTime(2026, 4, 15),
+      categoryId: 'savings',
+      createdAt: DateTime(2026, 3, 1),
+    ),
+    Goal(
+      id: 'goal-overdue',
+      name: 'Car repair',
+      targetPiastres: 500000,
+      targetDate: DateTime(2026, 3, 14),
+      categoryId: 'savings',
+      createdAt: DateTime(2026, 3, 1),
+    ),
+    Goal(
+      id: 'goal-completed',
+      name: 'Weekend trip',
+      targetPiastres: 200000,
+      targetDate: DateTime(2026, 4, 15),
+      categoryId: 'savings',
+      createdAt: DateTime(2026, 3, 1),
+    ),
+  ];
+  final linkedTransactions = <MoneyTransaction>[
+    MoneyTransaction.minorUnits(
+      id: 'goal-on-track-tx',
+      title: 'Emergency fund',
+      categoryId: 'savings',
+      amountMinorUnits: 500000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 12),
+      note: 'Monthly transfer',
+      goalId: 'goal-on-track',
+    ),
+    MoneyTransaction.minorUnits(
+      id: 'goal-completed-tx',
+      title: 'Weekend trip',
+      categoryId: 'savings',
+      amountMinorUnits: 200000,
+      type: TxType.expense,
+      date: DateTime(2026, 3, 10),
+      note: 'Trip savings',
+      goalId: 'goal-completed',
+    ),
+  ];
+  final progress = goals
+      .map((goal) => GoalCalculator.calculate(
+            goal: goal,
+            transactions: linkedTransactions,
+            now: snapshotDate,
+            resolvedCategoryId: 'savings',
+          ))
+      .toList();
+  final selected = progress.first;
+  final child = switch (scenario) {
+    'empty' => const Scaffold(
+        body: SingleChildScrollView(child: GoalsPage()),
+      ),
+    'list' => const Scaffold(
+        body: SingleChildScrollView(child: GoalsPage()),
+      ),
+    'detail' => const GoalDetailPage(goalId: 'goal-on-track'),
+    'form_error' => const GoalFormPage(),
+    _ => Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: FilledButton(
+              onPressed: () => GoalContributionSheet.show(context, selected),
+              child: const Text('Open goal contribution'),
+            ),
+          ),
+        ),
+      ),
+  };
+  await t.pumpWidget(capture(
+    ProviderScope(
+      overrides: [
+        goalClockProvider.overrideWith((ref) => () => snapshotDate),
+        allGoalProgressProvider.overrideWith((ref) async =>
+            scenario == 'empty' ? const <GoalProgress>[] : progress),
+        savingGoalCategoriesProvider.overrideWith(
+          (ref) async => [bucketCategories.last],
+        ),
+        transactionListNotifierProvider.overrideWith(
+          () => FakeTransactions(linkedTransactions),
+        ),
+      ],
+      child: MaterialApp(theme: snapshotTheme(activeViewport), home: child),
+    ),
+    activeViewport,
+    keyboardOpen: scenario == 'contribution' || scenario == 'form_error',
+  ));
+  await t.pumpAndSettle();
+  if (scenario == 'contribution') {
+    await t.tap(find.text('Open goal contribution'));
+    await t.pumpAndSettle();
+  } else if (scenario == 'form_error') {
+    await t.tap(find.text('Save goal'));
+    await t.pumpAndSettle();
+  }
+}
+
 Future<void> pumpBackup(WidgetTester t) async {
   await t.pumpWidget(capture(
       scope(
@@ -687,35 +810,8 @@ Future<void> pumpAbout(WidgetTester t) async {
 }
 
 Future<void> pumpMenu(WidgetTester t) async {
-  await t.pumpWidget(capture(
-    MaterialApp(
-      theme: snapshotTheme(activeViewport),
-      home: Scaffold(
-        body: Center(
-          child: PopupMenuButton<String>(
-            tooltip: 'Appearance and information',
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'system', child: Text('System theme')),
-              PopupMenuItem(value: 'light', child: Text('Light theme')),
-              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'budget_plan',
-                child: Text('Manage budget plan'),
-              ),
-              PopupMenuItem(
-                value: 'export_plan',
-                child: Text('Export budget plan'),
-              ),
-              PopupMenuItem(value: 'about', child: Text('About Mizan')),
-            ],
-          ),
-        ),
-      ),
-    ),
-    activeViewport,
-  ));
-  await t.tap(find.byTooltip('Appearance and information'));
+  await pumpShell(t, false, AppTab.budgets);
+  await t.tap(find.byTooltip('Profile menu'));
   await t.pumpAndSettle();
 }
 
@@ -858,7 +954,7 @@ String buildReport(WidgetTester t, Viewport v, String scenario,
         'month selector Text': monthLabel,
         'next month IconButton': find.byTooltip('Next month'),
         'backup IconButton': find.byTooltip('Backup & Restore'),
-        'profile PopupMenuButton': find.byTooltip('Appearance and information'),
+        'profile PopupMenuButton': find.byTooltip('Profile menu'),
       };
       for (final entry in widgets.entries) {
         if (entry.value.evaluate().isEmpty) continue;

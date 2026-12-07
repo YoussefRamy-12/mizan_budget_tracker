@@ -4,6 +4,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/formatting/currency_formatters.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/strings/app_strings.dart';
 import '../../../categories/presentation/dialogs/manage_categories_dialog.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
@@ -16,9 +17,11 @@ class BudgetsPage extends ConsumerWidget {
   const BudgetsPage({
     super.key,
     required this.dark,
+    this.onOpenRecurringBills,
   });
 
   final bool dark;
+  final VoidCallback? onOpenRecurringBills;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,6 +42,21 @@ class BudgetsPage extends ConsumerWidget {
             onPressed: () => ManageCategoriesDialog.show(context),
             icon: const Icon(Icons.tune, size: 17),
             label: const Text('Categories'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        GlassCard(
+          dark: dark,
+          child: Material(
+            color: Colors.transparent,
+            child: ListTile(
+              key: const ValueKey('recurring-bills-entry'),
+              leading: const Icon(Icons.event_repeat_outlined),
+              title: const Text(AppStrings.recurringBillsEntry),
+              subtitle: const Text(AppStrings.recurringBillsDescription),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: onOpenRecurringBills,
+            ),
           ),
         ),
         const SizedBox(height: 16),

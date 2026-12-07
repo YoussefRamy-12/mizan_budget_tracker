@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
+import '../core/strings/app_strings.dart';
+import '../core/theme/app_design_tokens.dart';
 import '../core/constants/app_colors.dart';
 import '../core/widgets/glass_card.dart';
 import '../core/widgets/orb_background.dart';
@@ -12,6 +15,7 @@ import '../features/backup/presentation/dialogs/backup_dialog.dart';
 import '../features/budgets/presentation/pages/budgets_page.dart';
 import '../features/categories/presentation/providers/category_providers.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../features/goals/presentation/pages/goals_page.dart';
 import '../features/data_protection/presentation/widgets/data_protection_banners.dart';
 import '../features/onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
 import '../features/budget_plan/data/services/budget_plan_file_service.dart';
@@ -22,9 +26,10 @@ import '../features/transactions/presentation/pages/transactions_page.dart';
 import '../features/recurring/presentation/pages/recurring_page.dart';
 import '../features/recurring/presentation/providers/recurring_providers.dart';
 import '../features/transactions/presentation/providers/transaction_providers.dart';
+import 'app_tab.dart';
 import 'theme_provider.dart';
 
-final currentTabProvider = StateProvider<int>((ref) => 0);
+final currentTabProvider = StateProvider<AppTab>((ref) => AppTab.home);
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
@@ -95,18 +100,21 @@ class _HomeShellState extends ConsumerState<HomeShell>
       );
     }
 
-    final pages = [
-      DashboardPage(
+    final pages = <AppTab, Widget>{
+      AppTab.home: DashboardPage(
         dark: dark,
-        onNavigateToActivity: () {
-          ref.read(currentTabProvider.notifier).state = 1;
+        onNavigateToTab: (tab) {
+          ref.read(currentTabProvider.notifier).state = tab;
         },
       ),
-      TransactionsPage(dark: dark),
-      BudgetsPage(dark: dark),
-      AnalysisPage(dark: dark),
-      const RecurringPage(),
-    ];
+      AppTab.activity: TransactionsPage(dark: dark),
+      AppTab.budgets: BudgetsPage(
+        dark: dark,
+        onOpenRecurringBills: () => _openRecurringBills(context),
+      ),
+      AppTab.goals: const GoalsPage(),
+      AppTab.analysis: AnalysisPage(dark: dark),
+    };
 
     return Scaffold(
       body: Stack(
@@ -140,7 +148,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
                 Expanded(
                   child: Column(
                     children: [
-                      _buildTopBar(context, ref, dark, wide, currentTab),
+                      _buildTopBar(context, ref, wide, currentTab),
                       DataProtectionBanners(
                         transactionCount:
                             transactionsAsync.valueOrNull?.length ?? 0,
@@ -159,7 +167,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
                             ),
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 1200),
-                              child: pages[currentTab],
+                              child: pages[currentTab]!,
                             ),
                           ),
                         ),
@@ -172,47 +180,38 @@ class _HomeShellState extends ConsumerState<HomeShell>
           ),
         ],
       ),
-      floatingActionButton: currentTab == 4
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: () => QuickAddSheet.show(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Add expense'),
-              backgroundColor: AppColors.violet,
-              foregroundColor: Colors.white,
-            ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => QuickAddSheet.show(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Add expense'),
+        backgroundColor: AppColors.violet,
+        foregroundColor: Colors.white,
+      ),
       bottomNavigationBar: wide
           ? null
-          : NavigationBar(
-              selectedIndex: currentTab,
-              onDestinationSelected: (v) {
-                ref.read(currentTabProvider.notifier).state = v;
+          : AppTabNavigationBar(
+              selectedTab: currentTab,
+              onSelected: (tab) {
+                ref.read(currentTabProvider.notifier).state = tab;
               },
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.grid_view_rounded),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.receipt_long_rounded),
-                  label: 'Activity',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.account_balance_wallet_outlined),
-                  label: 'Budgets',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.insights_rounded),
-                  label: 'Analysis',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.event_repeat_outlined),
-                  label: 'Recurring',
-                ),
-              ],
             ),
     );
   }
+
+  Future<void> _openRecurringBills(BuildContext context) =>
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(title: const Text(AppStrings.recurringBillsEntry)),
+            body: const SafeArea(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppDesignTokens.space5),
+                child: RecurringPage(),
+              ),
+            ),
+          ),
+        ),
+      );
 
   Widget _buildStartupError(
     BuildContext context,
@@ -329,11 +328,141 @@ class _HomeShellState extends ConsumerState<HomeShell>
   Widget _buildTopBar(
     BuildContext context,
     WidgetRef ref,
-    bool dark,
     bool wide,
-    int currentTab,
+    AppTab currentTab,
   ) {
     final month = ref.watch(selectedMonthProvider);
+    final monthSwitcher = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Previous month',
+          onPressed: () {
+            ref.read(selectedMonthProvider.notifier).state =
+                DateTime(month.year, month.month - 1);
+          },
+          icon: const Icon(Icons.chevron_left),
+        ),
+        Text(
+          DateFormat('MMM yyyy').format(month),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        IconButton(
+          tooltip: 'Next month',
+          onPressed: () {
+            ref.read(selectedMonthProvider.notifier).state =
+                DateTime(month.year, month.month + 1);
+          },
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ],
+    );
+    final backupButton = IconButton(
+      tooltip: 'Backup & Restore',
+      onPressed: () => BackupDialog.show(context),
+      icon: const Icon(Icons.backup_outlined),
+    );
+    final profileMenu = PopupMenuButton<String>(
+      tooltip: 'Profile menu',
+      icon: const Icon(Icons.account_circle_outlined),
+      onSelected: (value) async {
+        if (value == 'recurring_bills') {
+          await _openRecurringBills(context);
+        } else if (value == 'export_plan') {
+          try {
+            await BudgetPlanFileService(
+              ref.read(budgetStorageDataSourceProvider),
+            ).downloadCurrentPlan();
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text(QuickSetupStrings.backupExportStarted)),
+              );
+            }
+          } catch (error) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text('${QuickSetupStrings.exportFailed} $error')),
+              );
+            }
+          }
+        } else if (value == 'about') {
+          AboutScreen.show(context);
+        } else if (value == 'budget_plan') {
+          BudgetPlanManagementDialog.show(context, ref);
+        } else {
+          final mode = switch (value) {
+            'light' => ThemeMode.light,
+            'dark' => ThemeMode.dark,
+            _ => ThemeMode.system,
+          };
+          ref.read(themeModeProvider.notifier).state = mode;
+        }
+      },
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 'system', child: Text('System theme')),
+        PopupMenuItem(value: 'light', child: Text('Light theme')),
+        PopupMenuItem(value: 'dark', child: Text('Dark theme')),
+        PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'recurring_bills',
+          child: Row(children: [
+            Icon(Icons.event_repeat_outlined, size: 18),
+            SizedBox(width: 10),
+            Text(AppStrings.recurringBillsEntry),
+          ]),
+        ),
+        PopupMenuItem(
+          value: 'budget_plan',
+          child: Row(children: [
+            Icon(Icons.account_balance_wallet_outlined, size: 18),
+            SizedBox(width: 10),
+            Text(QuickSetupStrings.menuBudgetPlan),
+          ]),
+        ),
+        PopupMenuItem(
+          value: 'export_plan',
+          child: Row(children: [
+            Icon(Icons.file_download_outlined, size: 18),
+            SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                QuickSetupStrings.exportBudgetPlan,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ]),
+        ),
+        PopupMenuItem(
+          value: 'about',
+          child: Row(children: [
+            Icon(Icons.info_outline_rounded, size: 18),
+            SizedBox(width: 10),
+            Text('About Mizan'),
+          ]),
+        ),
+      ],
+    );
+    final brand = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: AppColors.violet,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.auto_graph_rounded, color: Colors.white),
+        ),
+        const SizedBox(width: 10),
+        const Text(
+          'mizan',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+        ),
+      ],
+    );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -342,136 +471,45 @@ class _HomeShellState extends ConsumerState<HomeShell>
         wide ? 28 : 18,
         10,
       ),
-      child: Row(
-        children: [
-          if (!wide) ...[
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColors.violet,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.auto_graph_rounded, color: Colors.white),
+      child: wide
+          ? Row(
+              children: [
+                Text(
+                  currentTab.title,
+                  style: const TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Spacer(),
+                monthSwitcher,
+                const SizedBox(width: 4),
+                backupButton,
+                const SizedBox(width: 4),
+                profileMenu,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    brand,
+                    const Spacer(),
+                    profileMenu,
+                  ],
+                ),
+                const SizedBox(height: AppDesignTokens.space2),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    monthSwitcher,
+                    const SizedBox(width: 4),
+                    backupButton,
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(width: 10),
-            const Text(
-              'mizan',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-            ),
-            const Spacer(),
-          ],
-          if (wide) ...[
-            Text(
-              [
-                'Overview',
-                'Transactions',
-                'Budgets',
-                'Budget Analysis',
-                'Recurring'
-              ][currentTab],
-              style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
-            ),
-            const Spacer(),
-          ],
-          IconButton(
-            tooltip: 'Previous month',
-            onPressed: () {
-              ref.read(selectedMonthProvider.notifier).state =
-                  DateTime(month.year, month.month - 1);
-            },
-            icon: const Icon(Icons.chevron_left),
-          ),
-          Text(
-            DateFormat('MMM yyyy').format(month),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          IconButton(
-            tooltip: 'Next month',
-            onPressed: () {
-              ref.read(selectedMonthProvider.notifier).state =
-                  DateTime(month.year, month.month + 1);
-            },
-            icon: const Icon(Icons.chevron_right),
-          ),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'Backup & Restore',
-            onPressed: () => BackupDialog.show(context),
-            icon: const Icon(Icons.backup_outlined),
-          ),
-          const SizedBox(width: 4),
-          PopupMenuButton<String>(
-            tooltip: 'Appearance and information',
-            icon: Icon(
-                dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
-            onSelected: (value) async {
-              if (value == 'export_plan') {
-                try {
-                  await BudgetPlanFileService(
-                    ref.read(budgetStorageDataSourceProvider),
-                  ).downloadCurrentPlan();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(QuickSetupStrings.backupExportStarted)),
-                    );
-                  }
-                } catch (error) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                          content:
-                              Text('${QuickSetupStrings.exportFailed} $error')),
-                    );
-                  }
-                }
-              } else if (value == 'about') {
-                AboutScreen.show(context);
-              } else if (value == 'budget_plan') {
-                BudgetPlanManagementDialog.show(context, ref);
-              } else {
-                final mode = switch (value) {
-                  'light' => ThemeMode.light,
-                  'dark' => ThemeMode.dark,
-                  _ => ThemeMode.system,
-                };
-                ref.read(themeModeProvider.notifier).state = mode;
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'system', child: Text('System theme')),
-              PopupMenuItem(value: 'light', child: Text('Light theme')),
-              PopupMenuItem(value: 'dark', child: Text('Dark theme')),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'budget_plan',
-                child: Row(children: [
-                  Icon(Icons.account_balance_wallet_outlined, size: 18),
-                  SizedBox(width: 10),
-                  Text(QuickSetupStrings.menuBudgetPlan),
-                ]),
-              ),
-              PopupMenuItem(
-                value: 'export_plan',
-                child: Row(children: [
-                  Icon(Icons.file_download_outlined, size: 18),
-                  SizedBox(width: 10),
-                  Text(QuickSetupStrings.exportBudgetPlan),
-                ]),
-              ),
-              PopupMenuItem(
-                value: 'about',
-                child: Row(children: [
-                  Icon(Icons.info_outline_rounded, size: 18),
-                  SizedBox(width: 10),
-                  Text('About Mizan'),
-                ]),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
@@ -479,24 +517,10 @@ class _HomeShellState extends ConsumerState<HomeShell>
     BuildContext context,
     WidgetRef ref,
     bool dark,
-    int currentTab,
+    AppTab currentTab,
   ) {
-    const tabs = [
-      'Overview',
-      'Transactions',
-      'Budgets',
-      'Analysis',
-      'Recurring'
-    ];
-    const icons = [
-      Icons.grid_view_rounded,
-      Icons.receipt_long_rounded,
-      Icons.account_balance_wallet_outlined,
-      Icons.insights_rounded,
-      Icons.event_repeat_outlined,
-    ];
-
     return Container(
+      key: const ValueKey('app-tab-side-navigation'),
       width: 230,
       padding: const EdgeInsets.fromLTRB(18, 22, 14, 18),
       child: Column(
@@ -517,30 +541,35 @@ class _HomeShellState extends ConsumerState<HomeShell>
                     const Icon(Icons.auto_graph_rounded, color: Colors.white),
               ),
               const SizedBox(width: 11),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'mizan',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    'PERSONAL FINANCE',
-                    style: TextStyle(fontSize: 9, letterSpacing: 1.3),
-                  ),
-                ],
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'mizan',
+                      style:
+                          TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      'PERSONAL FINANCE',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 9, letterSpacing: 1.3),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
           const SizedBox(height: 36),
-          ...tabs.asMap().entries.map((e) {
-            final isSelected = currentTab == e.key;
+          ...AppTab.values.map((tab) {
+            final isSelected = currentTab == tab;
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
                 onTap: () {
-                  ref.read(currentTabProvider.notifier).state = e.key;
+                  ref.read(currentTabProvider.notifier).state = tab;
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -556,13 +585,13 @@ class _HomeShellState extends ConsumerState<HomeShell>
                   child: Row(
                     children: [
                       Icon(
-                        icons[e.key],
+                        tab.icon,
                         color: isSelected ? AppColors.violet : null,
                         size: 20,
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        e.value,
+                        tab.label,
                         style: TextStyle(
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -606,9 +635,17 @@ class _HomeShellState extends ConsumerState<HomeShell>
                   Icon(Icons.backup_outlined,
                       size: 18, color: AppColors.violet),
                   SizedBox(width: 10),
-                  Text('Backup & Restore',
-                      style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  Expanded(
+                    child: Text(
+                      'Backup & Restore',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
