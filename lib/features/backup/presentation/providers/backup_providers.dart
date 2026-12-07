@@ -79,7 +79,7 @@ class BackupService {
   /// The regular restore path writes the final undo snapshot again immediately
   /// before applying the imported state.
   Future<({int recurringRuleCount, int goalCount})>
-      savePreRestoreConfirmationSnapshot() async {
+      savePreRestoreConfirmationSnapshot(BackupData incomingBackup) async {
     final state = await _storage.loadState();
     final snapshotJson = BackupParser.serializeBackup(
       categories: state.categories,
@@ -108,9 +108,15 @@ class BackupService {
       );
     }
 
+    final incomingRuleIds = incomingBackup.recurringRules.map((r) => r.id).toSet();
+    final incomingGoalIds = incomingBackup.goals.map((g) => g.id).toSet();
     return (
-      recurringRuleCount: state.recurringRules.length,
-      goalCount: state.goals.length,
+      recurringRuleCount: state.recurringRules
+          .where((rule) => !incomingRuleIds.contains(rule.id))
+          .length,
+      goalCount: state.goals
+          .where((goal) => !incomingGoalIds.contains(goal.id))
+          .length,
     );
   }
 
