@@ -62,15 +62,14 @@ abstract final class QuickAddAmountParser {
     }
 
     if (comma >= 0) {
-      final parts = normalized.split(',');
-      if (parts.length == 2 && parts[1].length == 3) {
-        if (!_isValidGroupedInteger(normalized, ',')) return null;
+      if (_isValidGroupedInteger(normalized, ',')) {
         return normalized.replaceAll(',', '');
       }
+      final parts = normalized.split(',');
       if (parts.length != 2 ||
           parts[1].isEmpty ||
           parts[1].length > 2 ||
-          !RegExp(r'^\d+$').hasMatch(parts[0])) {
+          !RegExp(r'^\\d+$').hasMatch(parts[0])) {
         return null;
       }
       return '${parts[0]}.${parts[1]}';
