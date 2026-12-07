@@ -33,7 +33,10 @@ class GoalSummaryCard extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: AppDesignTokens.space3),
           child: Semantics(
             button: true,
-            label: '${AppStrings.goalSummaryTitle}. ${AppStrings.goalSummaryCount(goals.length)}. ${(fraction * 100).round()}%.',
+            label: AppStrings.goalSummarySemantics(
+              AppStrings.goalSummaryCount(goals.length),
+              (fraction * 100).round(),
+            ),
             child: InkWell(
               onTap: onOpenGoals,
               borderRadius: BorderRadius.circular(AppDesignTokens.radiusLarge),
@@ -62,7 +65,7 @@ class GoalSummaryCard extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(AppDesignTokens.radiusPill),
                       child: LinearProgressIndicator(
                         value: fraction,
-                        minHeight: 9,
+                        minHeight: AppDesignTokens.space2,
                         backgroundColor: colors.onSurface.withValues(alpha: .08),
                       ),
                     ),
