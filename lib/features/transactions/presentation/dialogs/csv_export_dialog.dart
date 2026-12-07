@@ -6,6 +6,7 @@ import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../backup/data/services/file_handler.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
+import '../../../goals/presentation/providers/goal_providers.dart';
 import '../../domain/services/csv_exporter.dart';
 import '../providers/transaction_providers.dart';
 
@@ -71,6 +72,7 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
     final transactions =
         ref.read(transactionListNotifierProvider).valueOrNull ?? [];
     final categories = ref.read(categoryListNotifierProvider).valueOrNull ?? [];
+    final goals = await ref.read(goalRepositoryProvider).getGoals();
 
     if (_preset == CsvDateFilterPreset.custom &&
         (_startDate == null || _endDate == null)) {
@@ -87,6 +89,7 @@ class _CsvExportDialogState extends ConsumerState<CsvExportDialog> {
       final result = CsvExporter.exportTransactions(
         transactions: transactions,
         categories: categories,
+        goals: goals,
         filter: CsvExportFilter(
           preset: _preset,
           startDate: _startDate,
