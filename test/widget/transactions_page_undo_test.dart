@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:budget_glass/core/widgets/undo_snack_bar.dart';
 import 'package:budget_glass/features/categories/domain/entities/budget_category.dart';
 import 'package:budget_glass/features/categories/presentation/providers/category_providers.dart';
 import 'package:budget_glass/features/transactions/domain/entities/money_transaction.dart';
@@ -72,6 +73,32 @@ Future<void> _deleteTransaction(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Undo SnackBars reject durations shorter than five seconds',
+      (tester) async {
+    BuildContext? hostContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            hostContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(
+      () => showUndoSnackBar(
+        hostContext!,
+        content: const Text('Saved'),
+        undoLabel: 'Undo',
+        onUndo: () {},
+        duration: const Duration(seconds: 4),
+      ),
+      throwsArgumentError,
+    );
+  });
+
   testWidgets('transaction delete Undo works immediately', (tester) async {
     final notifier = _FakeTransactionNotifier([_transaction()]);
     await tester.pumpWidget(_testHost(notifier));
