@@ -156,7 +156,11 @@ void main() {
 
     testWidgets('profile menu recurring bills entry pushes RecurringPage',
         (tester) async {
-      await _pumpHomeShell(tester, size: const Size(375, 812));
+      await _pumpHomeShell(
+        tester,
+        size: const Size(375, 812),
+        initialTab: AppTab.budgets,
+      );
 
       await tester.tap(find.byTooltip('Profile menu'));
       await tester.pumpAndSettle();
