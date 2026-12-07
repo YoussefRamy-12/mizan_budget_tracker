@@ -313,10 +313,10 @@ void main() {
 
     testWidgets('list displays all four goal statuses with text and icons',
         (tester) async {
-      final onTrack = makeProgress(makeGoal(id: 'on', name: 'On track', targetDate: DateTime(2027, 1, 31)), saved: 50000);
-      final behind = makeProgress(makeGoal(id: 'behind', name: 'Behind', targetDate: DateTime(2027, 1, 31)));
-      final overdue = makeProgress(makeGoal(id: 'late', name: 'Overdue', targetDate: DateTime(2026, 12, 6)));
-      final completed = makeProgress(makeGoal(id: 'done', name: 'Completed', target: 1000), saved: 1000);
+      final onTrack = makeProgress(makeGoal(id: 'on', name: 'Emergency fund', targetDate: DateTime(2027, 1, 31)), saved: 50000);
+      final behind = makeProgress(makeGoal(id: 'behind', name: 'New laptop', targetDate: DateTime(2027, 1, 31)));
+      final overdue = makeProgress(makeGoal(id: 'late', name: 'Car repair', targetDate: DateTime(2026, 12, 6)));
+      final completed = makeProgress(makeGoal(id: 'done', name: 'Weekend trip', target: 1000), saved: 1000);
       await tester.pumpWidget(testApp(
         const GoalsPage(),
         repository: FakeGoalRepository(),
