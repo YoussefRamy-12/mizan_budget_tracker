@@ -7,6 +7,7 @@ import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
+import '../../../transactions/domain/entities/money_transaction.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
 import '../../domain/services/goal_calculator.dart';
 import '../providers/goal_providers.dart';
