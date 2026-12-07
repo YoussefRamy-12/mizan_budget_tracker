@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/data/data_sources/budget_storage_data_source.dart';
 import '../../../shared/presentation/providers/storage_providers.dart';
 import '../../data/repositories/goal_repository_impl.dart';
-import '../../domain/entities/goal.dart';
 import '../../domain/repositories/goal_repository.dart';
 import '../../domain/services/goal_calculator.dart';
 
