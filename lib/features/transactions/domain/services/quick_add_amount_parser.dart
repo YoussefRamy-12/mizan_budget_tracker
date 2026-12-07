@@ -91,7 +91,8 @@ abstract final class QuickAddAmountParser {
 
   static bool _isValidGroupedInteger(String value, String separator) {
     final escaped = RegExp.escape(separator);
-    return RegExp('^\\d{1,3}(?:$escaped\\d{3})+$').hasMatch(value) ||
+    final grouped = RegExp(r'^\d{1,3}(?:' + escaped + r'\d{3})+$');
+    return grouped.hasMatch(value) ||
         (separator == ',' && RegExp(r'^\d+$').hasMatch(value));
   }
 
