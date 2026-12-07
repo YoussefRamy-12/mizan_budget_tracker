@@ -24,7 +24,7 @@ final categories = [
 ];
 
 class FakeCategories extends CategoryListNotifier {
-  FakeCategories([this.rows = categories]);
+  FakeCategories([List<BudgetCategory>? rows]) : rows = rows ?? categories;
   final List<BudgetCategory> rows;
 
   @override
@@ -66,33 +66,34 @@ class FakeTransactions extends TransactionListNotifier {
 
 Widget host(
   FakeTransactions transactions, {
-  List<BudgetCategory> categoryRows = categories,
+  List<BudgetCategory>? categoryRows,
   List<BudgetCategory>? rankedCategories,
-}) =>
-    ProviderScope(
-      overrides: [
-        categoryListNotifierProvider
-            .overrideWith(() => FakeCategories(categoryRows)),
-        quickAddSuggestedCategoriesProvider
-            .overrideWith((ref) async => rankedCategories ?? categoryRows),
-        safeToSpendClockProvider
-            .overrideWith((ref) => () => DateTime(2026, 12, 7)),
-        quickAddPreviewProvider.overrideWith((ref, amount) async => null),
-        transactionListNotifierProvider.overrideWith(() => transactions),
-      ],
-      child: MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => Center(
-              child: FilledButton(
-                onPressed: () => QuickAddSheet.show(context),
-                child: const Text('Open quick add'),
-              ),
+}) {
+  final resolvedCategories = categoryRows ?? categories;
+  return ProviderScope(
+    overrides: [
+      categoryListNotifierProvider
+          .overrideWith(() => FakeCategories(resolvedCategories)),
+      quickAddSuggestedCategoriesProvider
+          .overrideWith((ref) async => rankedCategories ?? resolvedCategories),
+      safeToSpendClockProvider.overrideWith((ref) => () => DateTime(2026, 12, 7)),
+      quickAddPreviewProvider.overrideWith((ref, amount) async => null),
+      transactionListNotifierProvider.overrideWith(() => transactions),
+    ],
+    child: MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Center(
+            child: FilledButton(
+              onPressed: () => QuickAddSheet.show(context),
+              child: const Text('Open quick add'),
             ),
           ),
         ),
       ),
-    );
+    ),
+  );
+}
 
 Future<void> openPaste(WidgetTester tester) async {
   await tester.tap(find.text('Open quick add'));
