@@ -130,7 +130,7 @@ class MerchantCategoryMemoryIndex {
       for (final category in categories) category.id: category
     };
     final today = DateTime(now.year, now.month, now.day);
-    final firstDay = DateTime(now.year, now.month - lookbackMonths, now.day);
+    final firstDay = _subtractCalendarMonths(today, lookbackMonths);
     final index = <String, Map<String, _CategoryMatches>>{};
     final keysByToken = <String, Set<String>>{};
 
@@ -186,6 +186,18 @@ class MerchantCategoryMemoryIndex {
     }
 
     return MerchantCategoryMemoryIndex._(index, activeCategories, keysByToken);
+  }
+
+  static DateTime _subtractCalendarMonths(DateTime value, int months) {
+    final absoluteMonth = value.year * 12 + value.month - 1 - months;
+    final year = absoluteMonth ~/ 12;
+    final month = absoluteMonth % 12 + 1;
+    final lastDay = DateTime(year, month + 1, 0).day;
+    return DateTime(
+      year,
+      month,
+      value.day > lastDay ? lastDay : value.day,
+    );
   }
 
   /// Shared merchant/note normalization used for both index keys and queries.
