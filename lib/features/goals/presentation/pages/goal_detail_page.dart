@@ -6,6 +6,7 @@ import '../../../../core/formatting/currency_formatters.dart';
 import '../../../../core/strings/app_strings.dart';
 import '../../../../core/theme/app_design_tokens.dart';
 import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/undo_snack_bar.dart';
 import '../../../onboarding/presentation/dialogs/budget_plan_management_dialog.dart';
 import '../../../transactions/domain/entities/money_transaction.dart';
 import '../../../transactions/presentation/providers/transaction_providers.dart';
@@ -180,32 +181,27 @@ class GoalDetailPage extends ConsumerWidget {
     final transaction = await GoalContributionSheet.show(context, progress);
     if (transaction == null || !context.mounted) return;
     ref.invalidate(allGoalProgressProvider);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppStrings.goalContributionSaved(
-          CurrencyFormatters.formatMinorUnits(transaction.amountMinorUnits),
-        )),
-        duration: const Duration(seconds: 5),
-        persist: false,
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
-          label: AppStrings.quickAddUndo,
-          onPressed: () async {
-            try {
-              await ref
-                  .read(transactionListNotifierProvider.notifier)
-                  .deleteTransaction(transaction.id);
-              ref.invalidate(allGoalProgressProvider);
-            } catch (_) {
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text(AppStrings.goalUndoFailed)),
-                );
-              }
-            }
-          },
-        ),
-      ),
+    showUndoSnackBar(
+      context,
+      content: Text(AppStrings.goalContributionSaved(
+        CurrencyFormatters.formatMinorUnits(transaction.amountMinorUnits),
+      )),
+      undoLabel: AppStrings.quickAddUndo,
+      duration: const Duration(seconds: 5),
+      onUndo: () async {
+        try {
+          await ref
+              .read(transactionListNotifierProvider.notifier)
+              .deleteTransaction(transaction.id);
+          ref.invalidate(allGoalProgressProvider);
+        } catch (_) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text(AppStrings.goalUndoFailed)),
+            );
+          }
+        }
+      },
     );
   }
 
