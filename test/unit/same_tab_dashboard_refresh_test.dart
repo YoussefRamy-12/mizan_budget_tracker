@@ -100,7 +100,6 @@ ProviderContainer _container(_MemoryStorage storage) => ProviderContainer(
         safeToSpendClockProvider.overrideWithValue(() => _now),
         paceClockProvider.overrideWithValue(() => _now),
         goalClockProvider.overrideWithValue(() => _now),
-        recurringClockProvider.overrideWithValue(() => _now),
       ],
     );
 
