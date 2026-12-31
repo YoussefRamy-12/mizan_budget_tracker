@@ -143,7 +143,7 @@ void main() {
       1000,
     );
 
-    final edited = const MoneyTransaction.minorUnits(
+    final edited = MoneyTransaction.minorUnits(
       id: 'tx-1',
       title: 'Groceries',
       categoryId: 'food',
