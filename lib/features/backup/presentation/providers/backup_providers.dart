@@ -173,6 +173,7 @@ class BackupService {
 
     try {
       await _storage.saveState(newState);
+      _invalidateDataProviders();
     } catch (restoreError) {
       try {
         await _storage.saveState(previousState);
@@ -194,7 +195,6 @@ class BackupService {
 
     await _preferences.remove(pendingRestoreConfirmationSnapshotKey);
     await _syncBackupTimestamp(restoredSettings);
-    _invalidateDataProviders();
     _ref.invalidate(restoreSnapshotExistsProvider);
   }
 
@@ -219,6 +219,7 @@ class BackupService {
 
     // Keep the snapshot until the restored state is fully persisted.
     await _storage.saveState(previousState);
+    _invalidateDataProviders();
     final removed = await _preferences.remove(restoreSnapshotKey);
     if (!removed) {
       throw const StorageFailure(
@@ -227,7 +228,6 @@ class BackupService {
     }
 
     await _syncBackupTimestamp(previousState.settings);
-    _invalidateDataProviders();
     _ref.invalidate(restoreSnapshotExistsProvider);
   }
 
