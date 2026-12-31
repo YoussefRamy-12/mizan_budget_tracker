@@ -195,31 +195,41 @@ void main() {
     addTearDown(container.dispose);
 
     expect(
-      (await container.read(allGoalProgressProvider.future)).single.savedPiastres,
+      (await container.read(allGoalProgressProvider.future))
+          .single
+          .savedPiastres,
       0,
     );
 
-    final contribution = await container.read(goalRepositoryProvider).addContribution(
-          goalId: 'goal',
-          amountPiastres: 1200,
-          date: _yesterday,
-          transactionId: 'goal-contribution',
-        );
+    final contribution =
+        await container.read(goalRepositoryProvider).addContribution(
+              goalId: 'goal',
+              amountPiastres: 1200,
+              date: _yesterday,
+              transactionId: 'goal-contribution',
+            );
     expect(
-      (await container.read(allGoalProgressProvider.future)).single.savedPiastres,
+      (await container.read(allGoalProgressProvider.future))
+          .single
+          .savedPiastres,
       1200,
     );
 
-    final transactions = container.read(transactionListNotifierProvider.notifier);
+    final transactions =
+        container.read(transactionListNotifierProvider.notifier);
     await transactions.deleteTransaction(contribution.id);
     expect(
-      (await container.read(allGoalProgressProvider.future)).single.savedPiastres,
+      (await container.read(allGoalProgressProvider.future))
+          .single
+          .savedPiastres,
       0,
     );
 
     await transactions.restoreTransaction(contribution);
     expect(
-      (await container.read(allGoalProgressProvider.future)).single.savedPiastres,
+      (await container.read(allGoalProgressProvider.future))
+          .single
+          .savedPiastres,
       1200,
     );
   });
@@ -286,7 +296,9 @@ void main() {
     expect(safe.upcomingBills.map((bill) => bill.ruleId), ['rent']);
     expect(pace.categoriesById['food']!.fixedBudgetMinorUnits, 1000);
 
-    await container.read(recurringRulesProvider.notifier).setPaused('rent', true);
+    await container
+        .read(recurringRulesProvider.notifier)
+        .setPaused('rent', true);
     expect(
       (await container.read(safeToSpendResultProvider.future)).upcomingBills,
       isEmpty,
@@ -299,7 +311,8 @@ void main() {
     );
   });
 
-  test('quick setup merge and replace writes refresh saving categories', () async {
+  test('quick setup merge and replace writes refresh saving categories',
+      () async {
     final storage = _MemoryStorage(_initialState());
     final container = _container(storage);
     addTearDown(container.dispose);
