@@ -9,6 +9,10 @@ final safeToSpendClockProvider =
 final safeToSpendResultProvider =
     FutureProvider<SafeToSpendResult>((ref) async {
   ref.watch(storageChangesProvider);
+  ref.watch(localTransactionChangesProvider);
+  ref.watch(localCategoryChangesProvider);
+  ref.watch(localRecurringRuleChangesProvider);
+  ref.watch(localBudgetPlanChangesProvider);
   final state = await ref.watch(budgetStorageDataSourceProvider).loadState();
   return SafeToSpendCalculator(
     clock: ref.watch(safeToSpendClockProvider),

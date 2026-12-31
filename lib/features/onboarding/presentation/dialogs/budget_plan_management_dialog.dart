@@ -187,6 +187,7 @@ abstract final class BudgetPlanManagementDialog {
         if (confirmed == true && context.mounted) {
           await service.apply();
           ref.invalidate(categoryListNotifierProvider);
+          ref.read(localCategoryChangesProvider.notifier).state++;
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text(QuickSetupStrings.limitsUpdated)),

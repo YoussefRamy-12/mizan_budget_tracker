@@ -50,6 +50,7 @@ class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
     });
     state = result;
     if (result.hasError) throw result.error!;
+    notifyLocalTransactionChanged(ref);
     return true;
   }
 
@@ -62,6 +63,7 @@ class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
     });
     state = result;
     if (result.hasError) throw result.error!;
+    notifyLocalTransactionChanged(ref);
     return true;
   }
 
@@ -74,6 +76,7 @@ class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
     });
     state = result;
     if (result.hasError) throw result.error!;
+    notifyLocalTransactionChanged(ref);
     return true;
   }
 
@@ -88,6 +91,7 @@ class TransactionListNotifier extends AsyncNotifier<List<MoneyTransaction>> {
     });
     state = result;
     if (result.hasError) throw result.error!;
+    notifyLocalTransactionChanged(ref);
     return true;
   }
 }

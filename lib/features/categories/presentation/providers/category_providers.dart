@@ -26,6 +26,7 @@ class CategoryListNotifier extends AsyncNotifier<List<BudgetCategory>> {
     try {
       await repo.addCategory(category);
       state = AsyncData(await repo.getCategories());
+      notifyLocalCategoryChanged(ref);
     } catch (error, stackTrace) {
       state = previousState;
       Error.throwWithStackTrace(error, stackTrace);
@@ -39,6 +40,7 @@ class CategoryListNotifier extends AsyncNotifier<List<BudgetCategory>> {
     try {
       await repo.updateCategory(category);
       state = AsyncData(await repo.getCategories());
+      notifyLocalCategoryChanged(ref);
     } catch (error, stackTrace) {
       state = previousState;
       Error.throwWithStackTrace(error, stackTrace);

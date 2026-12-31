@@ -19,6 +19,8 @@ class GoalsPage extends ConsumerWidget {
     final goalsAsync = ref.watch(allGoalProgressProvider);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return goalsAsync.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, __) => Center(
         child: Column(

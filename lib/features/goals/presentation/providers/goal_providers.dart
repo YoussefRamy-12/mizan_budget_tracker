@@ -11,11 +11,19 @@ import '../../domain/services/goal_calculator.dart';
 final goalClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 final goalRepositoryProvider = Provider<GoalRepository>((ref) {
-  return GoalRepositoryImpl(ref.watch(budgetStorageDataSourceProvider));
+  return GoalRepositoryImpl(
+    ref.watch(budgetStorageDataSourceProvider),
+    onGoalsChanged: () => notifyLocalGoalsChanged(ref),
+    onTransactionsChanged: () => notifyLocalTransactionChanged(ref),
+  );
 });
 
 final allGoalProgressProvider = FutureProvider<List<GoalProgress>>((ref) async {
   ref.watch(storageChangesProvider);
+  ref.watch(localTransactionChangesProvider);
+  ref.watch(localCategoryChangesProvider);
+  ref.watch(localBudgetPlanChangesProvider);
+  ref.watch(localGoalChangesProvider);
   final state = await ref.watch(budgetStorageDataSourceProvider).loadState();
   final now = ref.watch(goalClockProvider)();
   final savingIds = _savingCategoryIds(state);
@@ -39,6 +47,8 @@ final allGoalProgressProvider = FutureProvider<List<GoalProgress>>((ref) async {
 final savingGoalCategoriesProvider =
     FutureProvider<List<BudgetCategory>>((ref) async {
   ref.watch(storageChangesProvider);
+  ref.watch(localCategoryChangesProvider);
+  ref.watch(localBudgetPlanChangesProvider);
   final state = await ref.watch(budgetStorageDataSourceProvider).loadState();
   final byId = {for (final category in state.categories) category.id: category};
   final plan = state.settings['plan'];
@@ -62,10 +72,16 @@ final savingGoalCategoriesProvider =
 
 final activeGoalProgressProvider =
     Provider<AsyncValue<List<GoalProgress>>>((ref) {
-  return ref.watch(allGoalProgressProvider).whenData(
-        (goals) =>
-            goals.where((progress) => !progress.goal.isArchived).toList(),
-      );
+  final goalsAsync = ref.watch(allGoalProgressProvider);
+  return goalsAsync.when<AsyncValue<List<GoalProgress>>>(
+    skipLoadingOnRefresh: true,
+    skipLoadingOnReload: true,
+    data: (goals) => AsyncData(
+      goals.where((progress) => !progress.goal.isArchived).toList(),
+    ),
+    loading: () => const AsyncLoading(),
+    error: (error, stackTrace) => AsyncError(error, stackTrace),
+  );
 });
 
 List<String> _savingCategoryIds(BudgetStoredState state) {

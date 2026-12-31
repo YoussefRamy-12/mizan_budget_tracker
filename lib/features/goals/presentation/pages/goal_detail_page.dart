@@ -27,6 +27,8 @@ class GoalDetailPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.goalDetailTitle)),
       body: goalsAsync.when(
+        skipLoadingOnReload: true,
+        skipLoadingOnRefresh: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const Center(child: Text(AppStrings.goalLoadFailed)),
         data: (goals) {

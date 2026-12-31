@@ -19,6 +19,8 @@ class SafeToSpendCard extends ConsumerWidget {
       loading: () => const SizedBox.shrink(),
       error: (_, __) => const SizedBox.shrink(),
       data: (value) => _SafeToSpendCardContent(result: value),
+      skipLoadingOnRefresh: true,
+      skipLoadingOnReload: true,
     );
   }
 }

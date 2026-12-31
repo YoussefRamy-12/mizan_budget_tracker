@@ -252,8 +252,146 @@ Widget testApp(
   );
 }
 
+final _goalReloadRevisionProvider = StateProvider<int>((ref) => 0);
+
+ProviderContainer _goalReloadContainer({
+  required GoalProgress progress,
+  required Completer<List<GoalProgress>> pendingGoals,
+  Completer<List<BudgetCategory>>? pendingCategories,
+}) {
+  return ProviderContainer(overrides: [
+    allGoalProgressProvider.overrideWith((ref) async {
+      final revision = ref.watch(_goalReloadRevisionProvider);
+      if (revision == 0) return [progress];
+      return pendingGoals.future;
+    }),
+    savingGoalCategoriesProvider.overrideWith((ref) async {
+      final revision = ref.watch(_goalReloadRevisionProvider);
+      if (revision == 0) return [savingCategory];
+      return pendingCategories?.future ?? Future.value([savingCategory]);
+    }),
+    transactionListNotifierProvider.overrideWith(
+      () => FakeTransactionNotifier([]),
+    ),
+  ]);
+}
+
 void main() {
   group('Savings goals UI', () {
+    testWidgets('goal summary stays visible while progress reloads',
+        (tester) async {
+      final goal = makeGoal();
+      final pending = Completer<List<GoalProgress>>();
+      final container = _goalReloadContainer(
+        progress: makeProgress(goal),
+        pendingGoals: pending,
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(Brightness.light),
+          home: const Scaffold(
+            body: _SummaryHarness(),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.goalSummaryTitle), findsOneWidget);
+
+      container.read(_goalReloadRevisionProvider.notifier).state++;
+      await tester.pump();
+      expect(find.text(AppStrings.goalSummaryTitle), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      pending.complete([makeProgress(goal, saved: 2500)]);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('goals page stays visible while progress reloads',
+        (tester) async {
+      final goal = makeGoal();
+      final pending = Completer<List<GoalProgress>>();
+      final container = _goalReloadContainer(
+        progress: makeProgress(goal),
+        pendingGoals: pending,
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(Brightness.light),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: GoalsPage()),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Emergency fund'), findsOneWidget);
+
+      container.read(_goalReloadRevisionProvider.notifier).state++;
+      await tester.pump();
+      expect(find.text('Emergency fund'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      pending.complete([makeProgress(goal, saved: 2500)]);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('goal detail stays visible while progress reloads',
+        (tester) async {
+      final goal = makeGoal();
+      final pending = Completer<List<GoalProgress>>();
+      final container = _goalReloadContainer(
+        progress: makeProgress(goal),
+        pendingGoals: pending,
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(Brightness.light),
+          home: GoalDetailPage(goalId: goal.id),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Emergency fund'), findsOneWidget);
+
+      container.read(_goalReloadRevisionProvider.notifier).state++;
+      await tester.pump();
+      expect(find.text('Emergency fund'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      pending.complete([makeProgress(goal, saved: 2500)]);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('goal form stays visible while saving categories reload',
+        (tester) async {
+      final pendingGoals = Completer<List<GoalProgress>>();
+      final pendingCategories = Completer<List<BudgetCategory>>();
+      final container = _goalReloadContainer(
+        progress: makeProgress(makeGoal()),
+        pendingGoals: pendingGoals,
+        pendingCategories: pendingCategories,
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.buildTheme(Brightness.light),
+          home: const GoalFormPage(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('goal-name')), findsOneWidget);
+
+      container.read(_goalReloadRevisionProvider.notifier).state++;
+      await tester.pump();
+      expect(find.byKey(const ValueKey('goal-name')), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      pendingCategories.complete([savingCategory]);
+      pendingGoals.complete([makeProgress(makeGoal())]);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('create form validates name and amount without clearing input',
         (tester) async {
       final repository = FakeGoalRepository();
