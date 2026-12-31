@@ -166,6 +166,8 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
       ),
       body: SafeArea(
         child: categoriesAsync.when(
+          skipLoadingOnReload: true,
+          skipLoadingOnRefresh: true,
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, __) =>
               const Center(child: Text(AppStrings.goalLoadCategoriesFailed)),
