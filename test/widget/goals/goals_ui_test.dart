@@ -268,8 +268,7 @@ ProviderContainer _goalReloadContainer({
     savingGoalCategoriesProvider.overrideWith((ref) async {
       final revision = ref.watch(_goalReloadRevisionProvider);
       if (revision == 0) return [savingCategory];
-      return pendingCategories?.future ??
-          Future.value([savingCategory]);
+      return pendingCategories?.future ?? Future.value([savingCategory]);
     }),
     transactionListNotifierProvider.overrideWith(
       () => FakeTransactionNotifier([]),
