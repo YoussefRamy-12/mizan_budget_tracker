@@ -36,8 +36,8 @@ class _MemoryStorage implements BudgetStorageDataSource {
   }
 }
 
-const _now = DateTime(2026, 12, 15);
-const _yesterday = DateTime(2026, 12, 14);
+final _now = DateTime(2026, 12, 15);
+final _yesterday = DateTime(2026, 12, 14);
 
 BudgetCategory _category(String id, String name, int limit) =>
     BudgetCategory.minorUnits(
@@ -143,7 +143,7 @@ void main() {
       1000,
     );
 
-    final edited = MoneyTransaction.minorUnits(
+    final edited = const MoneyTransaction.minorUnits(
       id: 'tx-1',
       title: 'Groceries',
       categoryId: 'food',
@@ -417,6 +417,7 @@ void main() {
         _category('food', 'Food', 15000),
         _category('savings', 'Savings', 3000),
       ],
+      transactions: const [],
       settings: {
         'setupCompleted': true,
         'setupStep': 'finish',
