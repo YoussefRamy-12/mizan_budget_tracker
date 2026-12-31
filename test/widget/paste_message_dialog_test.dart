@@ -181,7 +181,7 @@ void main() {
       categoryId: 'food',
       amountMinorUnits: 1000,
       type: TxType.expense,
-      date: DateTime.now(),
+      date: DateTime(2026, 12, 7),
       note: 'Store',
     );
     await tester.pumpWidget(host(FakeTransactions([existing])));
