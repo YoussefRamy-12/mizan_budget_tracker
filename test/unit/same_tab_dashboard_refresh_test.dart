@@ -351,6 +351,11 @@ void main() {
 
   testWidgets('recalculating limits refreshes dashboard values after save',
       (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final initial = _initialState();
     final storage = _MemoryStorage(initial.copyWith(
       categories: [
