@@ -242,6 +242,7 @@ class BackupService {
   }
 
   void _invalidateDataProviders() {
+    notifyAllLocalBudgetDataChanged(_ref);
     _ref.invalidate(categoryListNotifierProvider);
     _ref.invalidate(transactionListNotifierProvider);
     _ref.invalidate(recurringRulesProvider);

@@ -6,9 +6,16 @@ import '../../domain/entities/goal.dart';
 import '../../domain/repositories/goal_repository.dart';
 
 class GoalRepositoryImpl implements GoalRepository {
-  GoalRepositoryImpl(this._storage);
+  GoalRepositoryImpl(
+    this._storage, {
+    void Function()? onGoalsChanged,
+    void Function()? onTransactionsChanged,
+  })  : _onGoalsChanged = onGoalsChanged,
+        _onTransactionsChanged = onTransactionsChanged;
 
   final BudgetStorageDataSource _storage;
+  final void Function()? _onGoalsChanged;
+  final void Function()? _onTransactionsChanged;
 
   List<String> _savingCategoryIds(BudgetStoredState state) {
     final plan = state.settings['plan'];
@@ -76,6 +83,7 @@ class GoalRepositoryImpl implements GoalRepository {
       throw ArgumentError('Goal $id already exists.');
     }
     await _storage.saveState(state.copyWith(goals: [...state.goals, goal]));
+    _onGoalsChanged?.call();
     return goal;
   }
 
@@ -92,6 +100,7 @@ class GoalRepositoryImpl implements GoalRepository {
     );
     final goals = [...state.goals]..[index] = updated;
     await _storage.saveState(state.copyWith(goals: goals));
+    _onGoalsChanged?.call();
   }
 
   @override
@@ -107,6 +116,8 @@ class GoalRepositoryImpl implements GoalRepository {
       goals: state.goals.where((goal) => goal.id != id).toList(),
       transactions: transactions,
     ));
+    _onGoalsChanged?.call();
+    _onTransactionsChanged?.call();
   }
 
   @override
@@ -117,6 +128,7 @@ class GoalRepositoryImpl implements GoalRepository {
     final goals = [...state.goals]..[index] =
         state.goals[index].copyWith(isArchived: isArchived);
     await _storage.saveState(state.copyWith(goals: goals));
+    _onGoalsChanged?.call();
   }
 
   @override
@@ -158,6 +170,7 @@ class GoalRepositoryImpl implements GoalRepository {
     await _storage.saveState(
       state.copyWith(transactions: [transaction, ...state.transactions]),
     );
+    _onTransactionsChanged?.call();
     return transaction;
   }
 }

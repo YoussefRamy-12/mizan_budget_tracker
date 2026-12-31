@@ -8,6 +8,10 @@ final paceClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 final paceResultProvider = FutureProvider<PaceResult>((ref) async {
   ref.watch(storageChangesProvider);
+  ref.watch(localTransactionChangesProvider);
+  ref.watch(localCategoryChangesProvider);
+  ref.watch(localRecurringRuleChangesProvider);
+  ref.watch(localBudgetPlanChangesProvider);
   final state = await ref.watch(budgetStorageDataSourceProvider).loadState();
   final clock = ref.watch(paceClockProvider);
   final now = clock();

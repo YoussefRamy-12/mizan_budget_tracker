@@ -121,6 +121,8 @@ class QuickSetupController {
     );
     _ref.invalidate(categoryListNotifierProvider);
     _ref.invalidate(transactionListNotifierProvider);
+    notifyLocalCategoryChanged(_ref);
+    notifyLocalBudgetPlanChanged(_ref);
     _ref.invalidate(quickSetupStateProvider);
   }
 }

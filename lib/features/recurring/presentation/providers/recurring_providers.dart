@@ -23,6 +23,9 @@ class RecurringRulesNotifier extends AsyncNotifier<List<RecurringRule>> {
     });
     final repository = ref.watch(recurringRepositoryProvider);
     await repository.processDue(today: ref.read(recurringClockProvider)());
+    // Catch-up may post transactions as well as advance recurring rules.
+    notifyLocalRecurringRulesChanged(ref);
+    notifyLocalTransactionChanged(ref);
     return repository.getRules();
   }
 
@@ -30,6 +33,8 @@ class RecurringRulesNotifier extends AsyncNotifier<List<RecurringRule>> {
     final repository = ref.read(recurringRepositoryProvider);
     await repository.processDue(today: ref.read(recurringClockProvider)());
     ref.invalidate(transactionListNotifierProvider);
+    notifyLocalRecurringRulesChanged(ref);
+    notifyLocalTransactionChanged(ref);
     state = AsyncData(await repository.getRules());
   }
 
@@ -38,6 +43,8 @@ class RecurringRulesNotifier extends AsyncNotifier<List<RecurringRule>> {
     await repository.saveRule(rule);
     await repository.processDue(today: ref.read(recurringClockProvider)());
     ref.invalidate(transactionListNotifierProvider);
+    notifyLocalRecurringRulesChanged(ref);
+    notifyLocalTransactionChanged(ref);
     state = AsyncData(await repository.getRules());
   }
 
@@ -48,7 +55,9 @@ class RecurringRulesNotifier extends AsyncNotifier<List<RecurringRule>> {
     if (!paused) {
       await repository.processDue(today: today);
       ref.invalidate(transactionListNotifierProvider);
+      notifyLocalTransactionChanged(ref);
     }
+    notifyLocalRecurringRulesChanged(ref);
     state = AsyncData(await repository.getRules());
   }
 
@@ -63,7 +72,9 @@ class RecurringRulesNotifier extends AsyncNotifier<List<RecurringRule>> {
     );
     if (deletePostedTransactions) {
       ref.invalidate(transactionListNotifierProvider);
+      notifyLocalTransactionChanged(ref);
     }
+    notifyLocalRecurringRulesChanged(ref);
     state = AsyncData(await repository.getRules());
   }
 }
